@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:minikdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+jwt:
+  secret-key: ${JWT_SECRET:3z8Bz1C7kI8o3nZp2yQf5uL8wN1rT6vX0wYpQz1s9dE=}
+  expiration: ${JWT_EXPIRATION:3600000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000000}
