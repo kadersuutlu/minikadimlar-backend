@@ -25,23 +25,28 @@ public class JwtService {
     @Value("${jwt.refresh-expiration}")
     private long refreshExpiration;
 
-    public String generateToken(String username, List<String> roles){
-        return generateAccessToken(username, roles);
+    @Value("${jwt.password-reset-expiration:900000}")
+    private long passwordResetExpiration;
+
+    public String generateToken(String email, List<String> roles){
+        return generateAccessToken(email, roles);
     }
 
     public List<String> extractRoles(String token){
-        return getClaimsFromToken(token).get("roles",List.class);
+        @SuppressWarnings("unchecked")
+        List<String> roles = getClaimsFromToken(token).get("roles", List.class);
+        return roles;
     }
 
-    public Boolean validateToken(String token,String username){
-        return username.equals(extractUsername(token)) && !isTokenExpired(token);
+    public Boolean validateToken(String token,String email){
+        return email.equals(extractEmail(token)) && !isTokenExpired(token);
     }
 
     public boolean isTokenExpired(String token){
         return extractExpiration(token).before(new Date());
     }
 
-    public String extractUsername(String token){
+    public String extractEmail(String token){
         return getClaimsFromToken(token).getSubject();
     }
 
@@ -53,15 +58,15 @@ public class JwtService {
         return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
     }
 
-    public String createToken(Map<String,Object> claims,String username){
-        return createToken(claims, username, expiration);
+    public String createToken(Map<String,Object> claims,String email){
+        return createToken(claims, email, expiration);
     }
 
-    public String createToken(Map<String,Object> claims,String username,long ttlMillis){
+    public String createToken(Map<String,Object> claims,String email,long ttlMillis){
         long now = System.currentTimeMillis();
         return Jwts.builder()
                 .claims(claims)
-                .subject(username)
+                .subject(email)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + ttlMillis))
                 .signWith(getSigningKey(),Jwts.SIG.HS256)
@@ -73,24 +78,39 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String generateAccessToken(String username, List<String> roles){
+    public String generateAccessToken(String email, List<String> roles){
         Map<String,Object> claims = new HashMap<>();
         claims.put("roles",roles);
         claims.put("tokenType","access");
-        return createToken(claims, username, expiration);
+        return createToken(claims, email, expiration);
     }
 
-    public String generateRefreshToken(String username){
+    public String generateRefreshToken(String email){
         Map<String,Object> claims = new HashMap<>();
         claims.put("tokenType","refresh");
-        return createToken(claims, username, refreshExpiration);
+        return createToken(claims, email, refreshExpiration);
     }
 
-    public boolean validateRefreshToken(String token, String username){
+    public boolean validateRefreshToken(String token, String email){
         Claims claims = getClaimsFromToken(token);
         String type = claims.get("tokenType", String.class);
         return "refresh".equals(type)
-                && username.equals(claims.getSubject())
+                && email.equals(claims.getSubject())
                 && claims.getExpiration().after(new Date());
     }
+
+    public String generatePasswordResetToken(String email){
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("tokenType", "password-reset");
+        return createToken(claims, email, passwordResetExpiration);
+    }
+
+    public boolean validatePasswordResetToken(String token, String email){
+        Claims claims = getClaimsFromToken(token);
+        String type = claims.get("tokenType", String.class);
+        return "password-reset".equals(type)
+                && email.equals(claims.getSubject())
+                && claims.getExpiration().after(new Date());
+    }
+
 }

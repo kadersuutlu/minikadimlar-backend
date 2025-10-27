@@ -12,6 +12,20 @@ spring:
     console:
       enabled: true
       path: /h2-console
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: minikadimlarprj@gmail.com
+    password: sqzr ymhp wdfz pfrf
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  messages:
+    encoding: UTF-8
+    basename: messages
 jwt:
   secret-key: ${JWT_SECRET:3z8Bz1C7kI8o3nZp2yQf5uL8wN1rT6vX0wYpQz1s9dE=}
   expiration: ${JWT_EXPIRATION:3600000}

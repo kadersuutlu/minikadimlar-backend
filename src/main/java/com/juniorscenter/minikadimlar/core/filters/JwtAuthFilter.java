@@ -29,11 +29,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String jwtHeader = request.getHeader("Authorization");
         if (jwtHeader!=null && jwtHeader.startsWith("Bearer ")){
             String jwt = jwtHeader.substring(7);
-            String username = jwtService.extractUsername(jwt);
+            String email = jwtService.extractEmail(jwt);
             List<String> roles = jwtService.extractRoles(jwt);
             List<SimpleGrantedAuthority> authorities = roles.stream().map(SimpleGrantedAuthority::new).toList();
-            if (jwtService.validateToken(jwt,username)){
-                UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(username,null,authorities);
+            if (jwtService.validateToken(jwt,email)){
+                UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email,null,authorities);
                 token.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(token);
             }
