@@ -1,4 +1,4 @@
-package com.juniorscenter.minikadimlar.service.dtos.responses;
+package com.juniorscenter.minikadimlar.service.dtos.responses.auth;
 
 public record AuthResponse(
         String accessToken,

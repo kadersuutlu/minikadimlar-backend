@@ -1,4 +1,4 @@
-package com.juniorscenter.minikadimlar.service.dtos.requests;
+package com.juniorscenter.minikadimlar.service.dtos.requests.auth;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

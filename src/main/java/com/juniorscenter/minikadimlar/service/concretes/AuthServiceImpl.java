@@ -7,13 +7,17 @@ import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.UserRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.AuthService;
 import com.juniorscenter.minikadimlar.service.abstracts.EmailService;
-import com.juniorscenter.minikadimlar.service.dtos.requests.LoginRequest;
-import com.juniorscenter.minikadimlar.service.dtos.requests.RegisterRequest;
-import com.juniorscenter.minikadimlar.service.dtos.requests.ForgotPasswordRequest;
-import com.juniorscenter.minikadimlar.service.dtos.requests.ResetPasswordRequest;
-import com.juniorscenter.minikadimlar.service.dtos.responses.AuthResponse;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.LoginRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.RegisterRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ForgotPasswordRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResetPasswordRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordRequest;
+import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
+import com.juniorscenter.minikadimlar.service.rules.PasswordRules;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +48,9 @@ public class AuthServiceImpl implements AuthService {
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new BusinessException(msg("user.email.exists"));
+        }
+        if (!PasswordRules.strongEnough(request.password())) {
+            throw new BusinessException(msg("auth.password.weak"));
         }
         User user = new User();
         user.setUserName(request.userName());
@@ -104,8 +111,35 @@ public class AuthServiceImpl implements AuthService {
         if (!jwtService.validatePasswordResetToken(request.token(), email)) {
             throw new AuthorizationException(msg("auth.invalid.token"));
         }
+        if (!PasswordRules.strongEnough(request.newPassword())) {
+            throw new BusinessException(msg("auth.password.weak"));
+        }
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
+
+    @Override
+    public void changePassword(ChangePasswordRequest request) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new AuthorizationException(msg("auth.unauthorized"));
+        }
+        String email = auth.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
+            throw new AuthorizationException(msg("auth.invalid.currentpassword"));
+        }
+        if (!request.newPassword().equals(request.confirmPassword())) {
+            throw new BusinessException(msg("auth.password.mismatch"));
+        }
+        if (!PasswordRules.strongEnough(request.newPassword())) {
+            throw new BusinessException(msg("auth.password.weak"));
+        }
+
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
     }

@@ -6,11 +6,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.core.env.Environment;
+import java.util.Arrays;
 
 @Configuration
 public class BaseSecurityService {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final Environment environment;
 
     private static final String[] WHITE_LIST_URLS = {
             "/",
@@ -22,8 +25,9 @@ public class BaseSecurityService {
             "/api/auth/**"
     };
 
-    public BaseSecurityService(JwtAuthFilter jwtAuthFilter) {
+    public BaseSecurityService(JwtAuthFilter jwtAuthFilter, Environment environment) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.environment = environment;
     }
 
     public HttpSecurity configureCoreSecurity(HttpSecurity httpSecurity) throws Exception {
@@ -31,9 +35,16 @@ public class BaseSecurityService {
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(req -> req
-                        .requestMatchers(WHITE_LIST_URLS).permitAll()
-                )
+                .authorizeHttpRequests(req -> {
+                    boolean isDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
+                    if (isDev) {
+                        req.requestMatchers(WHITE_LIST_URLS).permitAll()
+                           .requestMatchers("/api/baby/**").permitAll();
+                    } else {
+                        req.requestMatchers(WHITE_LIST_URLS).permitAll();
+                    }
+                    // any other requests will be secured by SecurityConfiguration
+                })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity;
     }

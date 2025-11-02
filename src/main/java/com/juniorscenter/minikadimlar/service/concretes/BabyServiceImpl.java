@@ -1,0 +1,81 @@
+package com.juniorscenter.minikadimlar.service.concretes;
+
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.entity.Baby;
+import com.juniorscenter.minikadimlar.repository.BabyRepository;
+import com.juniorscenter.minikadimlar.service.abstracts.BabyService;
+import com.juniorscenter.minikadimlar.service.dtos.requests.baby.AddBabyRequest;
+import com.juniorscenter.minikadimlar.service.dtos.responses.baby.AddBabyResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.baby.GetBabyResponse;
+import com.juniorscenter.minikadimlar.service.dtos.requests.baby.UpdateBabyRequest;
+import com.juniorscenter.minikadimlar.service.dtos.responses.baby.UpdateBabyResponse;
+import com.juniorscenter.minikadimlar.service.mappers.BabyMapper;
+import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class BabyServiceImpl implements BabyService {
+
+    private final BabyRepository repository;
+    private final BabyMapper mapper;
+    private final BabyBusinessRules businessRules;
+    private final MessageSource messageSource;
+
+    public BabyServiceImpl(BabyRepository repository, BabyMapper mapper, BabyBusinessRules businessRules, MessageSource messageSource) {
+        this.repository = repository;
+        this.mapper = mapper;
+        this.businessRules = businessRules;
+        this.messageSource = messageSource;
+    }
+
+    @Override
+    public AddBabyResponse addBaby(AddBabyRequest request) {
+        businessRules.checkIfUserExists(request.userId());
+        Baby baby = mapper.babyFromAddRequest(request);
+        baby.setUser(businessRules.checkIfUserExists(request.userId()));
+
+        Baby savedBaby = repository.save(baby);
+
+        return mapper.addBabyResponseFromBaby(savedBaby);
+    }
+
+    @Override
+    public GetBabyResponse getById(Long id) {
+        Baby baby = businessRules.checkIfBabyExists(id);
+
+        return mapper.getBabyResponseFromBaby(baby);
+    }
+
+    @Override
+    public List<GetBabyResponse> getByUserId(Long userId) {
+        businessRules.checkIfUserExists(userId);
+
+        var babies = repository.findAllByUserId(userId);
+        if (babies.isEmpty()) {
+            throw new BusinessException(msg("baby.notfound"));
+        }
+
+        return babies.stream()
+                .map(mapper::getBabyResponseFromBaby)
+                .toList();
+    }
+
+
+    @Override
+    public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request) {
+        Baby existing = businessRules.checkIfBabyExists(id);
+        mapper.updateBabyFromRequest(request, existing);
+        existing.setUser(businessRules.checkIfUserExists(request.userId()));
+        Baby saved = repository.save(existing);
+        return mapper.updateBabyResponseFromBaby(saved);
+    }
+
+
+    private String msg(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+    }
+}

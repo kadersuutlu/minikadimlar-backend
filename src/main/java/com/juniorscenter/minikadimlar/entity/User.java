@@ -3,6 +3,9 @@ package com.juniorscenter.minikadimlar.entity;
 import com.juniorscenter.minikadimlar.core.entities.BaseEntity;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "users")
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -25,15 +28,19 @@ public class User extends BaseEntity {
     @Column(name = "password", nullable = false)
     private String password;
 
+    @OneToMany(mappedBy = "user",cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Baby> babies = new ArrayList<>();
+
     public User() {
     }
 
-    public User(Long id, String userName, String email, String phoneNumber, String password) {
+    public User(Long id, String userName, String email, String phoneNumber, String password, List<Baby> babies) {
         this.id = id;
         this.userName = userName;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.password = password;
+        this.babies = babies;
     }
 
     public Long getId() {
@@ -74,5 +81,13 @@ public class User extends BaseEntity {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public List<Baby> getBabies() {
+        return babies;
+    }
+
+    public void setBabies(List<Baby> babies) {
+        this.babies = babies;
     }
 }
