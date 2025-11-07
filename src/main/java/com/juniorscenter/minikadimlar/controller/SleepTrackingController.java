@@ -45,7 +45,7 @@ public class SleepTrackingController {
             @RequestParam String date
     ){
         LocalDate localDate = parseDateFlexible(date);
-        ZoneId zone = ZoneId.systemDefault();
+        ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime zdt = localDate.atStartOfDay(zone);
         Date queryDate = Date.from(zdt.toInstant());
         List<SleepTrackingListResponse> response = sleepTrackingService.getSleepTrackingListByBabyIdAndDate(babyId, queryDate);
@@ -53,11 +53,9 @@ public class SleepTrackingController {
     }
 
     private LocalDate parseDateFlexible(String value) {
-        // Try ISO (yyyy-MM-dd)
         try {
             return LocalDate.parse(value);
         } catch (DateTimeParseException ignored) {}
-        // Try dd.MM.yyyy
         try {
             DateTimeFormatter trFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy");
             return LocalDate.parse(value, trFmt);

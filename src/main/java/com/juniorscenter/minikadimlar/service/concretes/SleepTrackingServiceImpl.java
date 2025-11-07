@@ -87,7 +87,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date) {
         sleepTrackingRules.checkIfBabyHasSleepRecords(babyId);
 
-        ZoneId zone = ZoneId.systemDefault();
+        ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
         ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
