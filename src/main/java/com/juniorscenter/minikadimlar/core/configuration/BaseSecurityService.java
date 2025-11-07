@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.core.env.Environment;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpMethod;
 import java.util.Arrays;
 
 @Configuration
@@ -35,15 +37,30 @@ public class BaseSecurityService {
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"detail\":\"Unauthorized\"}");
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.getWriter().write("{\"detail\":\"Forbidden\"}");
+                        })
+                )
                 .authorizeHttpRequests(req -> {
                     boolean isDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
                     if (isDev) {
-                        req.requestMatchers(WHITE_LIST_URLS).permitAll()
-                           .requestMatchers("/api/baby/**").permitAll();
+                        req.requestMatchers(WHITE_LIST_URLS).permitAll();
                     } else {
                         req.requestMatchers(WHITE_LIST_URLS).permitAll();
                     }
-                    // any other requests will be secured by SecurityConfiguration
+                    // CORS preflight
+                    req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                    // Public access to uploaded files
+                    req.requestMatchers(HttpMethod.GET, "/uploads/**").permitAll();
+                    req.anyRequest().authenticated();
                 })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity;

@@ -15,6 +15,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordR
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
 import com.juniorscenter.minikadimlar.service.rules.PasswordRules;
 import org.springframework.context.MessageSource;
+import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -145,6 +147,14 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private String msg(String key) {
-        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+        try {
+            return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+        } catch (NoSuchMessageException ex) {
+            try {
+                return messageSource.getMessage(key, null, Locale.ENGLISH);
+            } catch (NoSuchMessageException ex2) {
+                return key;
+            }
+        }
     }
 }

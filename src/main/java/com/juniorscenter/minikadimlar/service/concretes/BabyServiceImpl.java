@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.file.FileHelper;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.BabyService;
@@ -11,9 +12,11 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.baby.UpdateBabyReque
 import com.juniorscenter.minikadimlar.service.dtos.responses.baby.UpdateBabyResponse;
 import com.juniorscenter.minikadimlar.service.mappers.BabyMapper;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -24,22 +27,34 @@ public class BabyServiceImpl implements BabyService {
     private final BabyMapper mapper;
     private final BabyBusinessRules businessRules;
     private final MessageSource messageSource;
+    private final FileHelper fileHelper;
 
-    public BabyServiceImpl(BabyRepository repository, BabyMapper mapper, BabyBusinessRules businessRules, MessageSource messageSource) {
+    public BabyServiceImpl(BabyRepository repository, 
+                          BabyMapper mapper, 
+                          BabyBusinessRules businessRules, 
+                          MessageSource messageSource,
+                          @Value("${file.upload-dir:uploads}") String uploadDir) {
         this.repository = repository;
         this.mapper = mapper;
         this.businessRules = businessRules;
         this.messageSource = messageSource;
+        this.fileHelper = new FileHelper(uploadDir);
     }
 
     @Override
-    public AddBabyResponse addBaby(AddBabyRequest request) {
+    public AddBabyResponse addBaby(AddBabyRequest request, MultipartFile photoFile) {
         businessRules.checkIfUserExists(request.userId());
+        
         Baby baby = mapper.babyFromAddRequest(request);
         baby.setUser(businessRules.checkIfUserExists(request.userId()));
+        
+        // Handle photo upload
+        if (photoFile != null && !photoFile.isEmpty()) {
+            String photoFileName = fileHelper.saveFile(photoFile);
+            baby.setPhoto(photoFileName);
+        }
 
         Baby savedBaby = repository.save(baby);
-
         return mapper.addBabyResponseFromBaby(savedBaby);
     }
 
@@ -66,10 +81,23 @@ public class BabyServiceImpl implements BabyService {
 
 
     @Override
-    public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request) {
+    public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile) {
         Baby existing = businessRules.checkIfBabyExists(id);
+        
+        // Delete old photo if a new one is provided
+        if (photoFile != null && !photoFile.isEmpty()) {
+            // Delete old photo if exists
+            if (existing.getPhoto() != null && !existing.getPhoto().isEmpty()) {
+                fileHelper.deleteFile(existing.getPhoto());
+            }
+            // Save new photo
+            String photoFileName = fileHelper.saveFile(photoFile);
+            existing.setPhoto(photoFileName);
+        }
+        
         mapper.updateBabyFromRequest(request, existing);
         existing.setUser(businessRules.checkIfUserExists(request.userId()));
+        
         Baby saved = repository.save(existing);
         return mapper.updateBabyResponseFromBaby(saved);
     }

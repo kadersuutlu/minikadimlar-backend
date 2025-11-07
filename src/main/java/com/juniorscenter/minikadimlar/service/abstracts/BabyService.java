@@ -5,15 +5,15 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.baby.AddBabyRespons
 import com.juniorscenter.minikadimlar.service.dtos.responses.baby.GetBabyResponse;
 import com.juniorscenter.minikadimlar.service.dtos.requests.baby.UpdateBabyRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.baby.UpdateBabyResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface BabyService {
-    AddBabyResponse addBaby(AddBabyRequest request);
+    AddBabyResponse addBaby(AddBabyRequest request, MultipartFile photoFile);
 
     GetBabyResponse getById(Long id);
     List<GetBabyResponse> getByUserId(Long userId);
 
-    UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request);
-
+    UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile);
 }

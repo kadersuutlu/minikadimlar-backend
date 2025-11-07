@@ -1,19 +1,23 @@
 spring:
   profiles:
     active: dev
+
   datasource:
     url: jdbc:h2:mem:minikdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password:
+
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
+
   h2:
     console:
       enabled: true
       path: /h2-console
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -24,9 +28,22 @@ spring:
         smtp:
           auth: true
           starttls:
-            enable:true
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+
 jwt:
   secret-key: ${JWT_SECRET:3z8Bz1C7kI8o3nZp2yQf5uL8wN1rT6vX0wYpQz1s9dE=}
   expiration: ${JWT_EXPIRATION:3600000}
   refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000000}
   password-reset-expiration: ${JWT_PASSWORD_RESET_EXPIRATION:900000}
+
+file:
+  upload-dir: uploads

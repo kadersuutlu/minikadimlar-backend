@@ -60,3 +60,6 @@ out/
 *.key
 *.crt
 serviceAccount.json
+
+# Local file uploads 
+uploads/

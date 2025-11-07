@@ -3,6 +3,7 @@ package com.juniorscenter.minikadimlar.service.dtos.requests.baby;
 import com.juniorscenter.minikadimlar.entity.enums.Gender;
 import com.juniorscenter.minikadimlar.entity.enums.Relationship;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -22,6 +23,7 @@ public record AddBabyRequest(
         @NotNull(message = "{baby.relationship.required}")
         Relationship relationship,
 
+        @Schema(hidden = true)
         String photo,
 
         @NotNull(message = "{baby.userId.required}")
