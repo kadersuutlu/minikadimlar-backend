@@ -8,6 +8,7 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.Diap
 import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingResponse;
 import com.juniorscenter.minikadimlar.service.mappers.DiaperTrackingMapper;
 import com.juniorscenter.minikadimlar.service.rules.DiaperTrackingRules;
+import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,19 +21,22 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
     private final DiaperTrackingRepository diaperTrackingRepository;
     private final DiaperTrackingMapper diaperTrackingMapper;
     private final DiaperTrackingRules diaperTrackingRules;
+    private final BabyBusinessRules babyBusinessRules;
     private final MessageSource messageSource;
 
-    public DiaperTrackingServiceImpl(DiaperTrackingRepository diaperTrackingRepository, DiaperTrackingMapper diaperTrackingMapper, DiaperTrackingRules diaperTrackingRules, MessageSource messageSource) {
+    public DiaperTrackingServiceImpl(DiaperTrackingRepository diaperTrackingRepository, DiaperTrackingMapper diaperTrackingMapper, DiaperTrackingRules diaperTrackingRules, MessageSource messageSource, BabyBusinessRules babyBusinessRules) {
         this.diaperTrackingRepository = diaperTrackingRepository;
         this.diaperTrackingMapper = diaperTrackingMapper;
         this.diaperTrackingRules = diaperTrackingRules;
         this.messageSource = messageSource;
+        this.babyBusinessRules = babyBusinessRules;
     }
 
 
     @Override
     public DiaperTrackingResponse createDiaperTracking(CreateDiaperTrackingRequest request) {
-        DiaperTracking entity= diaperTrackingMapper.diaperTrackingFromCreateRequest(request);
+        babyBusinessRules.checkIfBabyExists(request.babyId());
+        DiaperTracking entity = diaperTrackingMapper.diaperTrackingFromCreateRequest(request);
         DiaperTracking saved = diaperTrackingRepository.save(entity);
 
         return diaperTrackingMapper.toResponse(saved);
@@ -40,20 +44,19 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
     @Override
     public List<DiaperTrackingListResponse> getDiaperTrackingListByBabyId(Long babyId) {
+        babyBusinessRules.checkIfBabyExists(babyId);
         diaperTrackingRules.checkIfBabyHasDiaperRecords(babyId);
 
         List<DiaperTracking> sessions = diaperTrackingRepository.findByBabyId(babyId);
         List<DiaperTrackingResponse> sessionResponses = diaperTrackingMapper.toListResponse(sessions);
-
 
         return List.of(new DiaperTrackingListResponse(babyId, sessionResponses));
     }
 
     @Override
     public List<DiaperTrackingListResponse> getDiaperTrackingListByBabyIdAndDate(Long babyId, Date date) {
-        diaperTrackingRules.checkIfBabyHasDiaperRecords(babyId);
+        babyBusinessRules.checkIfBabyExists(babyId);
 
-        // Normalize to the start and end of the requested day in UTC
         java.time.ZoneId zone = java.time.ZoneId.of("UTC");
         java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
@@ -62,8 +65,9 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
         List<DiaperTracking> sessions = diaperTrackingRepository.findByBabyIdAndDateBetween(babyId, startOfDay, endOfDay);
         List<DiaperTrackingResponse> sessionsResponse = diaperTrackingMapper.toListResponse(sessions);
+        diaperTrackingRules.checkIfNoDiaperRecordsForDate(sessionsResponse);
 
-        return List.of(new DiaperTrackingListResponse(babyId,sessionsResponse));
+        return List.of(new DiaperTrackingListResponse(babyId, sessionsResponse));
     }
 
 

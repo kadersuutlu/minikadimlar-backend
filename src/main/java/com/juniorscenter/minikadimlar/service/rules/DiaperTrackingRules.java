@@ -3,6 +3,7 @@ package com.juniorscenter.minikadimlar.service.rules;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.entity.DiaperTracking;
 import com.juniorscenter.minikadimlar.repository.DiaperTrackingRepository;
+import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingResponse;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,12 @@ public class DiaperTrackingRules {
     public DiaperTracking checkIfDiaperTrackingExists(Long id){
         return diaperTrackingRepository.findById(id)
                 .orElseThrow(()-> new BusinessException(msg("diaperTracking.notFound")));
+    }
+
+    public void checkIfNoDiaperRecordsForDate(java.util.List<DiaperTrackingResponse> sessionsForDay) {
+        if (sessionsForDay == null || sessionsForDay.isEmpty()) {
+            throw new BusinessException(msg("diaperTracking.noRecordsForDate"));
+        }
     }
 
 

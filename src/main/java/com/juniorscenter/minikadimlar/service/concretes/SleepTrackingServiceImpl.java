@@ -9,6 +9,7 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.Sleep
 import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.SleepTrackingResponse;
 import com.juniorscenter.minikadimlar.service.mappers.SleepTrackingMapper;
 import com.juniorscenter.minikadimlar.service.rules.SleepTrackingRules;
+import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -25,18 +26,21 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     private final SleepTrackingRules sleepTrackingRules;
     private final SleepTrackingMapper sleepTrackingMapper;
     private final SleepTrackingRepository sleepTrackingRepository;
+    private final BabyBusinessRules babyBusinessRules;
     private final MessageSource messageSource;
 
-    public SleepTrackingServiceImpl(SleepTrackingRules sleepTrackingRules, SleepTrackingMapper sleepTrackingMapper, SleepTrackingRepository sleepTrackingRepository, MessageSource messageSource) {
+    public SleepTrackingServiceImpl(SleepTrackingRules sleepTrackingRules, SleepTrackingMapper sleepTrackingMapper, SleepTrackingRepository sleepTrackingRepository, MessageSource messageSource, BabyBusinessRules babyBusinessRules) {
         this.sleepTrackingRules = sleepTrackingRules;
         this.sleepTrackingMapper = sleepTrackingMapper;
         this.sleepTrackingRepository = sleepTrackingRepository;
         this.messageSource = messageSource;
+        this.babyBusinessRules = babyBusinessRules;
     }
 
 
     @Override
     public SleepTrackingResponse addSleepTrackingManuel(CreateSleepTrackingRequest request) {
+        babyBusinessRules.checkIfBabyExists(request.babyId());
         sleepTrackingRules.checkIfEndDateAfterStartDate(
                 request.startedAt() == null ? null : java.util.Date.from(request.startedAt()),
                 request.endedAt() == null ? null : java.util.Date.from(request.endedAt())
@@ -51,6 +55,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
 
     @Override
     public SleepTrackingResponse startSleepTracking(StartSleepTrackingRequest request) {
+        babyBusinessRules.checkIfBabyExists(request.babyId());
         SleepTracking entity = sleepTrackingMapper.sleepTrackingFromStartRequest(request);
         SleepTracking saved = sleepTrackingRepository.save(entity);
 
@@ -75,6 +80,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
 
     @Override
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyId(Long babyId) {
+        babyBusinessRules.checkIfBabyExists(babyId);
         sleepTrackingRules.checkIfBabyHasSleepRecords(babyId);
 
         List<SleepTracking> sessions = sleepTrackingRepository.findByBabyId(babyId);
@@ -85,7 +91,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
 
     @Override
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date) {
-        sleepTrackingRules.checkIfBabyHasSleepRecords(babyId);
+        babyBusinessRules.checkIfBabyExists(babyId);
 
         ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
@@ -96,6 +102,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
         List<SleepTracking> allSessions = sleepTrackingRepository.findByBabyId(babyId);
 
         List<SleepTrackingResponse> clippedResponses = sleepTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
+        sleepTrackingRules.checkIfNoSleepRecordsForDate(clippedResponses);
 
         return List.of(new SleepTrackingListResponse(babyId, clippedResponses));
     }

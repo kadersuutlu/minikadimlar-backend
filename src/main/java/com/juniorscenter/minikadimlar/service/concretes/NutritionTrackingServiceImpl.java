@@ -1,0 +1,105 @@
+package com.juniorscenter.minikadimlar.service.concretes;
+
+import com.juniorscenter.minikadimlar.entity.BottleFeedingTracking;
+import com.juniorscenter.minikadimlar.entity.BreastFeedingTracking;
+import com.juniorscenter.minikadimlar.entity.NutritionTracking;
+import com.juniorscenter.minikadimlar.repository.NutritionTrackingRepository;
+import com.juniorscenter.minikadimlar.service.abstracts.NutritionTrackingService;
+import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.CreateBottleFeedingTrackingRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.CreateBreastFeedingTrackingManuelRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.EndBreastFeedingTrackingRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.StartBreastFeedingTrackingRequest;
+import com.juniorscenter.minikadimlar.service.dtos.responses.nutritionTracking.NutritionTrackingListResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.nutritionTracking.NutritionTrackingResponse;
+import com.juniorscenter.minikadimlar.service.mappers.NutritionTrackingMapper;
+import com.juniorscenter.minikadimlar.service.rules.NutritionTrackingRules;
+import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
+import org.springframework.stereotype.Service;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Date;
+import java.util.List;
+
+@Service
+public class NutritionTrackingServiceImpl implements NutritionTrackingService {
+    private final NutritionTrackingMapper nutritionTrackingMapper;
+    private final NutritionTrackingRules nutritionTrackingRules;
+    private final NutritionTrackingRepository nutritionTrackingRepository;
+    private final BabyBusinessRules babyBusinessRules;
+
+    public NutritionTrackingServiceImpl(
+            NutritionTrackingMapper nutritionTrackingMapper,
+            NutritionTrackingRules nutritionTrackingRules,
+            NutritionTrackingRepository nutritionTrackingRepository,
+            BabyBusinessRules babyBusinessRules
+    ) {
+        this.nutritionTrackingMapper = nutritionTrackingMapper;
+        this.nutritionTrackingRules = nutritionTrackingRules;
+        this.nutritionTrackingRepository = nutritionTrackingRepository;
+        this.babyBusinessRules = babyBusinessRules;
+    }
+
+    @Override
+    public NutritionTrackingResponse addBreastFeedingTrackingManuel(CreateBreastFeedingTrackingManuelRequest request) {
+        babyBusinessRules.checkIfBabyExists(request.babyId());
+        nutritionTrackingRules.checkIfEndDateAfterStartDate(request.startedAt(), request.endedAt());
+
+        BreastFeedingTracking entity = nutritionTrackingMapper.breastFromManual(request);
+        BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
+        return nutritionTrackingMapper.toResponse(saved);
+    }
+
+    @Override
+    public NutritionTrackingResponse startBreastFeedingTracking(StartBreastFeedingTrackingRequest request) {
+        babyBusinessRules.checkIfBabyExists(request.babyId());
+        BreastFeedingTracking entity = nutritionTrackingMapper.breastFromStart(request);
+        BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
+        return nutritionTrackingMapper.toResponse(saved);
+    }
+
+    @Override
+    public NutritionTrackingResponse endBreastFeedingTracking(EndBreastFeedingTrackingRequest request) {
+        BreastFeedingTracking entity = (BreastFeedingTracking) nutritionTrackingRules.checkIfNutritionTrackingExists(request.id());
+        nutritionTrackingRules.checkIfEndDateAfterStartDate(entity.getStartedAt(), Date.from(request.endedAt()));
+        entity.setEndedAt(Date.from(request.endedAt()));
+        BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
+        return nutritionTrackingMapper.toResponse(saved);
+    }
+
+    @Override
+    public NutritionTrackingResponse addBottleFeedingTracking(CreateBottleFeedingTrackingRequest request) {
+        babyBusinessRules.checkIfBabyExists(request.babyId());
+        BottleFeedingTracking entity = nutritionTrackingMapper.bottleFromCreate(request);
+        BottleFeedingTracking saved = nutritionTrackingRepository.save(entity);
+        return nutritionTrackingMapper.toResponse(saved);
+    }
+
+    @Override
+    public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyId(Long babyId) {
+        babyBusinessRules.checkIfBabyExists(babyId);
+        nutritionTrackingRules.checkIfBabyHasNutritionRecords(babyId);
+        List<NutritionTracking> sessions = nutritionTrackingRepository.findByBabyId(babyId);
+        List<NutritionTrackingResponse> responses = nutritionTrackingMapper.toResponseList(sessions);
+        Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
+        return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));
+    }
+
+    @Override
+    public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyIdAndDate(Long babyId, Date date) {
+        babyBusinessRules.checkIfBabyExists(babyId);
+
+        ZoneId zone = ZoneId.of("UTC");
+        ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
+        Date startOfDay = Date.from(startZdt.toInstant());
+        Date endOfDay = Date.from(endZdt.toInstant());
+
+        List<NutritionTracking> allSessions = nutritionTrackingRepository.findByBabyId(babyId);
+        List<NutritionTrackingResponse> responses = nutritionTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
+        Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
+        nutritionTrackingRules.checkIfNoNutritionRecordsForDate(responses);
+        return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));
+
+    }
+}

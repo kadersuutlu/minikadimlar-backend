@@ -18,6 +18,14 @@ spring:
       enabled: true
       path: /h2-console
 
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+  web:
+    locale: tr_TR
+    locale-resolver: fixed
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -38,6 +46,10 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
       enabled: true
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 jwt:
   secret-key: ${JWT_SECRET:3z8Bz1C7kI8o3nZp2yQf5uL8wN1rT6vX0wYpQz1s9dE=}

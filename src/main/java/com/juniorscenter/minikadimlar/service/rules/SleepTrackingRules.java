@@ -68,6 +68,12 @@ public class SleepTrackingRules {
                 .toList();
     }
 
+    public void checkIfNoSleepRecordsForDate(List<SleepTrackingResponse> sessionsForDay) {
+        if (sessionsForDay == null || sessionsForDay.isEmpty()) {
+            throw new BusinessException(msg("sleepTracking.noRecordsForDate"));
+        }
+    }
+
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }
