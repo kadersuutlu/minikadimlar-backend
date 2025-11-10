@@ -1,0 +1,52 @@
+package com.juniorscenter.minikadimlar.service.rules;
+
+import com.juniorscenter.minikadimlar.repository.HeightRecordRepository;
+import com.juniorscenter.minikadimlar.repository.WeightRecordRepository;
+import com.juniorscenter.minikadimlar.repository.HeadCircumferenceRecordRepository;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.stereotype.Service;
+
+@Service
+public class GrowthTrackingRules {
+    private final MessageSource messageSource;
+    private final HeightRecordRepository heightRecordRepository;
+    private final WeightRecordRepository weightRecordRepository;
+    private final HeadCircumferenceRecordRepository headCircumferenceRecordRepository;
+
+
+    public GrowthTrackingRules(MessageSource messageSource,
+                               HeightRecordRepository heightRecordRepository,
+                               WeightRecordRepository weightRecordRepository,
+                               HeadCircumferenceRecordRepository headCircumferenceRecordRepository) {
+        this.messageSource = messageSource;
+        this.heightRecordRepository = heightRecordRepository;
+        this.weightRecordRepository = weightRecordRepository;
+        this.headCircumferenceRecordRepository = headCircumferenceRecordRepository;
+    }
+
+    public void checkIfBabyHasWeightRecords(Long babyId){
+        boolean exists = weightRecordRepository.existsByBabyId(babyId);
+        if(!exists){
+            throw new BusinessException(msg("growthTracking.weight.notFoundForBaby"));
+        }
+    }
+
+    public void checkIfBabyHasHeightRecords(Long babyId){
+        boolean exists = heightRecordRepository.existsByBabyId(babyId);
+        if(!exists){
+            throw new BusinessException(msg("growthTracking.height.notFoundForBaby"));
+        }
+    }
+
+    public void checkIfBabyHasHeadCircumferenceRecords(Long babyId){
+        boolean exists = headCircumferenceRecordRepository.existsByBabyId(babyId);
+        if(!exists){
+            throw new BusinessException(msg("growthTracking.head.notFoundForBaby"));
+        }
+    }
+
+    private String msg(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());}
+}

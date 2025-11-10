@@ -1,0 +1,60 @@
+package com.juniorscenter.minikadimlar.controller;
+
+import com.juniorscenter.minikadimlar.service.abstracts.GrowthTrackingService;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateHeadCircumferenceRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateHeightRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateWeightRequest;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.HeadCircumferenceListResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.HeadCircumferenceResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.HeightListResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.HeightResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.WeightListResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.WeightResponse;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/growth-tracking")
+public class GrowthTrackingController {
+    private final GrowthTrackingService growthTrackingService;
+
+    public GrowthTrackingController(GrowthTrackingService growthTrackingService) {
+        this.growthTrackingService = growthTrackingService;
+    }
+
+    @GetMapping("/heights/babies/{babyId}")
+    public ResponseEntity<java.util.List<HeightListResponse>> getHeightsByBaby(@PathVariable Long babyId) {
+        java.util.List<HeightListResponse> response = growthTrackingService.getHeightTrackingListByBabyId(babyId);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/weights/babies/{babyId}")
+    public ResponseEntity<java.util.List<WeightListResponse>> getWeightsByBaby(@PathVariable Long babyId) {
+        java.util.List<WeightListResponse> response = growthTrackingService.getWeightTrackingListByBabyId(babyId);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/heads/babies/{babyId}")
+    public ResponseEntity<java.util.List<HeadCircumferenceListResponse>> getHeadsByBaby(@PathVariable Long babyId) {
+        java.util.List<HeadCircumferenceListResponse> response = growthTrackingService.getHeadCircumferenceTrackingListByBabyId(babyId);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/height")
+    public ResponseEntity<HeightResponse> createHeight(@RequestBody CreateHeightRequest request) {
+        HeightResponse response = growthTrackingService.createHeight(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/weight")
+    public ResponseEntity<WeightResponse> createWeight(@RequestBody CreateWeightRequest request) {
+        WeightResponse response = growthTrackingService.createWeight(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/head-circumference")
+    public ResponseEntity<HeadCircumferenceResponse> createHeadCircumference(@RequestBody CreateHeadCircumferenceRequest request) {
+        HeadCircumferenceResponse response = growthTrackingService.createHeadCircumference(request);
+        return ResponseEntity.ok(response);
+    }
+}

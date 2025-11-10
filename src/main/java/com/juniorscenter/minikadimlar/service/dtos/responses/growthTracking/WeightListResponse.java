@@ -1,0 +1,10 @@
+package com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking;
+
+
+import java.util.List;
+
+public record WeightListResponse(
+        Long babyId,
+        List<WeightResponse> sessions
+) {
+}
