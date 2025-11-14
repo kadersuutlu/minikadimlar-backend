@@ -7,6 +7,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.En
 import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.StartBreastFeedingTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.nutritionTracking.NutritionTrackingListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.nutritionTracking.NutritionTrackingResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,13 +23,13 @@ public class NutritionTrackingController {
     @PostMapping("/breast/manual")
     public ResponseEntity<NutritionTrackingResponse> addBreastManual(@RequestBody CreateBreastFeedingTrackingManuelRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.addBreastFeedingTrackingManuel(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping("/breast/start")
     public ResponseEntity<NutritionTrackingResponse> startBreast(@RequestBody StartBreastFeedingTrackingRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.startBreastFeedingTracking(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PatchMapping("/breast/end")
@@ -40,13 +41,13 @@ public class NutritionTrackingController {
     @PostMapping("/bottle/manual")
     public ResponseEntity<NutritionTrackingResponse> addBottleManual(@RequestBody CreateBottleFeedingTrackingRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.addBottleFeedingTracking(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping("/babies/{babyId}")
     public ResponseEntity<java.util.List<NutritionTrackingListResponse>> getListByBaby(@PathVariable Long babyId) {
         java.util.List<NutritionTrackingListResponse> response = nutritionTrackingService.getNutritionTrackingListByBabyId(babyId);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/babies/{babyId}/by-date")
@@ -59,7 +60,7 @@ public class NutritionTrackingController {
         java.time.ZonedDateTime zdt = localDate.atStartOfDay(zone);
         java.util.Date queryDate = java.util.Date.from(zdt.toInstant());
         java.util.List<NutritionTrackingListResponse> response = nutritionTrackingService.getNutritionTrackingListByBabyIdAndDate(babyId, queryDate);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     private java.time.LocalDate parseDateFlexible(String value) {

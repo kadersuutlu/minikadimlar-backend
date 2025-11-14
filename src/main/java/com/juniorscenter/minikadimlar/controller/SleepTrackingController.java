@@ -6,6 +6,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.StartSl
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.UpdateSleepTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.SleepTrackingListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.SleepTrackingResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,7 +37,7 @@ public class SleepTrackingController {
     @GetMapping("/babies/{babyId}")
     public ResponseEntity<List<SleepTrackingListResponse>> getSleepTrackingListByBabyId(@PathVariable Long babyId){
         List<SleepTrackingListResponse> response = sleepTrackingService.getSleepTrackingListByBabyId(babyId);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/babies/{babyId}/by-date")
@@ -49,7 +50,7 @@ public class SleepTrackingController {
         ZonedDateTime zdt = localDate.atStartOfDay(zone);
         Date queryDate = Date.from(zdt.toInstant());
         List<SleepTrackingListResponse> response = sleepTrackingService.getSleepTrackingListByBabyIdAndDate(babyId, queryDate);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     private LocalDate parseDateFlexible(String value) {
@@ -67,13 +68,13 @@ public class SleepTrackingController {
     @PostMapping("/manual")
     public ResponseEntity<SleepTrackingResponse> addSleepTrackingManual(@RequestBody CreateSleepTrackingRequest request){
         SleepTrackingResponse response = sleepTrackingService.addSleepTrackingManuel(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping("/start")
     public ResponseEntity<SleepTrackingResponse> startSleepTracking(@RequestBody StartSleepTrackingRequest request){
         SleepTrackingResponse response = sleepTrackingService.startSleepTracking(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PatchMapping("/end")

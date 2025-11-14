@@ -4,6 +4,7 @@ import com.juniorscenter.minikadimlar.service.abstracts.DiaperTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.diaperTracking.CreateDiaperTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +29,7 @@ public class DiaperTrackingController {
     public ResponseEntity<List<DiaperTrackingListResponse>> getDiaperTrackingListByBabyId(@PathVariable Long babyId){
         List<DiaperTrackingListResponse> response = diaperTrackingService.getDiaperTrackingListByBabyId(babyId);
 
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @GetMapping("/babies/{babyId}/by-date")
@@ -41,13 +42,13 @@ public class DiaperTrackingController {
         ZonedDateTime zdt = localDate.atStartOfDay(zone);
         Date queryDate = Date.from(zdt.toInstant());
         List<DiaperTrackingListResponse> response = diaperTrackingService.getDiaperTrackingListByBabyIdAndDate(babyId, queryDate);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @PostMapping("/add-diaper-tracking")
     public ResponseEntity<DiaperTrackingResponse> createDiaperTracking(@RequestBody CreateDiaperTrackingRequest request){
         DiaperTrackingResponse response = diaperTrackingService.createDiaperTracking(request);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
 
