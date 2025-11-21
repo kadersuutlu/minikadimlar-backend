@@ -28,16 +28,20 @@ public class Content extends BaseEntity {
     @Column(name = "photo")
     private String photo;
 
+    @Column(name = "reading_time")
+    private Integer readingTime;
+
     public Content(){}
 
 
-    public Content(Long id, ContentAudience contentAudience, String title, String summary, String text, String photo) {
+    public Content(Long id, ContentAudience contentAudience, String title, String summary, String text, String photo, Integer readingTime) {
         this.id = id;
         this.contentAudience = contentAudience;
         this.title = title;
         this.summary = summary;
         this.text = text;
         this.photo = photo;
+        this.readingTime = readingTime;
     }
 
     public Long getId() {
@@ -86,5 +90,27 @@ public class Content extends BaseEntity {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    public Integer getReadingTime() {
+        return readingTime;
+    }
+
+    public void setReadingTime(Integer readingTime) {
+        this.readingTime = readingTime;
+    }
+
+
+    @PrePersist
+    @PreUpdate
+    public void calculateReadingTime(){
+        if(text==null || text.isBlank()){
+            this.readingTime=1;
+            return;
+        }
+        int wordCount = text.trim().split("\\s+").length;
+        int minutes = Math.max(1, wordCount/200);
+
+        this.readingTime=minutes;
     }
 }

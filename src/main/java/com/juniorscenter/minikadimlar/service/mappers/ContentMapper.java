@@ -1,13 +1,23 @@
 package com.juniorscenter.minikadimlar.service.mappers;
 
 import com.juniorscenter.minikadimlar.entity.Content;
+import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+
+import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ContentMapper {
 
     @Mapping(target = "contentAudience", expression = "java(entity.getContentAudience() != null ? entity.getContentAudience().name() : null)")
+    @Mapping(target = "readingTime", source = "readingTime")
     ContentResponse toResponse(Content entity);
+
+    List<ContentResponse> toResponseList(List<Content> entities);
+
+    default ContentListResponse toListResponse(List<Content> entities) {
+        return new ContentListResponse(toResponseList(entities));
+    }
 }

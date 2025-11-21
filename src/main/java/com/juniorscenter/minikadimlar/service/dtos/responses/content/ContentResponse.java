@@ -5,6 +5,7 @@ public record ContentResponse(
         String summary,
         String text,
         String photo,
-        String contentAudience
+        String contentAudience,
+        Integer readingTime
 ) {
 }

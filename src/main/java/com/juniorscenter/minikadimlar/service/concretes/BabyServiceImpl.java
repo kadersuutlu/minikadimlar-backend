@@ -47,8 +47,7 @@ public class BabyServiceImpl implements BabyService {
         
         Baby baby = mapper.babyFromAddRequest(request);
         baby.setUser(businessRules.checkIfUserExists(request.userId()));
-        
-        // Handle photo upload
+
         if (photoFile != null && !photoFile.isEmpty()) {
             String photoFileName = fileHelper.saveFile(photoFile);
             baby.setPhoto(photoFileName);
@@ -83,14 +82,11 @@ public class BabyServiceImpl implements BabyService {
     @Override
     public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile) {
         Baby existing = businessRules.checkIfBabyExists(id);
-        
-        // Delete old photo if a new one is provided
+
         if (photoFile != null && !photoFile.isEmpty()) {
-            // Delete old photo if exists
             if (existing.getPhoto() != null && !existing.getPhoto().isEmpty()) {
                 fileHelper.deleteFile(existing.getPhoto());
             }
-            // Save new photo
             String photoFileName = fileHelper.saveFile(photoFile);
             existing.setPhoto(photoFileName);
         }
