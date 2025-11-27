@@ -29,7 +29,7 @@ public interface HeadCircumferenceRecordMapper {
     List<HeadCircumferenceResponse> toResponseList(List<HeadCircumferenceRecord> entities);
 
     @Mapping(target = "babyId", source = "babyId")
-    @Mapping(target = "sessions", source = "records")
+    @Mapping(target = "data", source = "records")
     HeadCircumferenceListResponse toListResponse(Long babyId, List<HeadCircumferenceRecord> records);
 
     default Date map(Instant value){ return value == null ? null : Date.from(value);}    

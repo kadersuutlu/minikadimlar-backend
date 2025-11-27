@@ -29,7 +29,7 @@ public interface HeightRecordMapper {
     List<HeightResponse> toResponseList(List<HeightRecord> entities);
 
     @Mapping(target = "babyId", source = "babyId")
-    @Mapping(target = "sessions", source = "records")
+    @Mapping(target = "data", source = "records")
     HeightListResponse toListResponse(Long babyId, List<HeightRecord> records);
 
     default Date map(Instant value){ return value == null ? null : Date.from(value);}    

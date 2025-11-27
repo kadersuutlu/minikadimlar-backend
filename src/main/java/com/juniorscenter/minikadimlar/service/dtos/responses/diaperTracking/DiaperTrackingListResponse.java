@@ -6,6 +6,6 @@ import java.util.List;
 
 public record DiaperTrackingListResponse(
         Long babyId,
-        List<DiaperTrackingResponse> sessions
+        List<DiaperTrackingResponse> data
 ) {
 }

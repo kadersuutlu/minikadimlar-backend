@@ -29,7 +29,7 @@ public interface WeightRecordMapper {
     List<WeightResponse> toResponseList(List<WeightRecord> entities);
 
     @Mapping(target = "babyId", source = "babyId")
-    @Mapping(target = "sessions", source = "records")
+    @Mapping(target = "data", source = "records")
     WeightListResponse toListResponse(Long babyId, List<WeightRecord> records);
 
     default Date map(Instant value){ return value == null ? null : Date.from(value);}    

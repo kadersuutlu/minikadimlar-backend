@@ -5,6 +5,6 @@ import java.util.List;
 
 public record WeightListResponse(
         Long babyId,
-        List<WeightResponse> sessions
+        List<WeightResponse> data
 ) {
 }

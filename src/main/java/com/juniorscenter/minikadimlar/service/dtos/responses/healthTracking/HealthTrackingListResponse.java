@@ -4,6 +4,6 @@ import java.util.List;
 
 public record HealthTrackingListResponse(
         Long babyId,
-        List<HealthTrackingResponse> sessions
+        List<HealthTrackingResponse> data
 ) {
 }

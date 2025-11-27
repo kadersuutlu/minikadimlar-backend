@@ -5,6 +5,6 @@ import java.util.List;
 
 public record HeightListResponse(
         Long babyId,
-        List<HeightResponse> sessions
+        List<HeightResponse> data
 ) {
 }

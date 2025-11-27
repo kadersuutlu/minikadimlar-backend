@@ -4,6 +4,6 @@ import java.util.List;
 
 public record NutritionTrackingListResponse(
         Long babyId,
-        List<NutritionTrackingResponse> sessions,
+        List<NutritionTrackingResponse> data,
         Long totalBreastMinutes
 ) {}

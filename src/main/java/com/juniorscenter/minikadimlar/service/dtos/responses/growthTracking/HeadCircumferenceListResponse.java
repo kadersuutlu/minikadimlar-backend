@@ -4,6 +4,6 @@ import java.util.List;
 
 public record HeadCircumferenceListResponse(
         Long babyId,
-        List<HeadCircumferenceResponse> sessions
+        List<HeadCircumferenceResponse> data
 ) {
 }

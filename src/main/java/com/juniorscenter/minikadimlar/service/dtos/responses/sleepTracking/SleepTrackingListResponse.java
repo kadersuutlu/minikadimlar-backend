@@ -4,6 +4,6 @@ import java.util.List;
 
 public record SleepTrackingListResponse(
         Long babyId,
-        List<SleepTrackingResponse> sessions
+        List<SleepTrackingResponse> data
 ) {
 }
