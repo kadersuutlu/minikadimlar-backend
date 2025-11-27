@@ -7,6 +7,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 
 @Service
 public class EventRules {
@@ -40,6 +41,19 @@ public class EventRules {
 
         if (hasConflict) {
             throw new BusinessException(msg("event.timeConflict"));
+        }
+    }
+
+
+    public void checkIfNoAppointmentsForDate(List<?> data) {
+        if (data == null || data.isEmpty()) {
+            throw new BusinessException(msg("event.noAppointmentsForDate"));
+        }
+    }
+
+    public void checkIfNoRemindersForDate(List<?> data) {
+        if (data == null || data.isEmpty()) {
+            throw new BusinessException(msg("event.noRemindersForDate"));
         }
     }
 

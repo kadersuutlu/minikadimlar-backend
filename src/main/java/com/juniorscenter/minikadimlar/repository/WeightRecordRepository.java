@@ -13,4 +13,6 @@ public interface WeightRecordRepository extends JpaRepository<WeightRecord, Long
     List<WeightRecord> findByBabyId(Long babyId);
     boolean existsByBabyId(Long babyId);
     Optional<WeightRecord> findByBabyIdAndWeightDate(Long babyId, Date weightDate);
+
+    List<WeightRecord> findByBabyIdAndWeightDateBetween(Long babyId, Date startOfDay, Date endOfDay);
 }

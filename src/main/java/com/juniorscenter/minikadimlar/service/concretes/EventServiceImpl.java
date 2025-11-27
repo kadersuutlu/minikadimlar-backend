@@ -84,7 +84,7 @@ public class EventServiceImpl implements EventService {
         List<AppointmentResponse> data = events.stream()
                 .map(appointmentMapper::toResponse)
                 .collect(Collectors.toList());
-        eventRules.checkIfNoAppointmentsForDate(data);
+        eventRules.checkIfNoAppointmentsForDate((java.util.List<?>) data);
         return new AppointmentListResponse(babyId, data);
     }
 
@@ -112,7 +112,7 @@ public class EventServiceImpl implements EventService {
         List<ReminderResponse> data = events.stream()
                 .map(reminderMapper::toResponse)
                 .collect(Collectors.toList());
-        eventRules.checkIfNoRemindersForDate(data);
+        eventRules.checkIfNoRemindersForDate((java.util.List<?>) data);
         return new ReminderListResponse(babyId, data);
     }
 }

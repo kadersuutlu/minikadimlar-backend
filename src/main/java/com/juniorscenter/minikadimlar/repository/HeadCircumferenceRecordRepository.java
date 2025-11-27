@@ -13,4 +13,6 @@ public interface HeadCircumferenceRecordRepository extends JpaRepository<HeadCir
     List<HeadCircumferenceRecord> findByBabyId(Long babyId);
     boolean existsByBabyId(Long babyId);
     Optional<HeadCircumferenceRecord> findByBabyIdAndHeadCircumferenceDate(Long babyId, Date headCircumferenceDate);
+
+    List<HeadCircumferenceRecord> findByBabyIdAndHeadCircumferenceDateBetween(Long babyId, Date startOfDay, Date endOfDay);
 }
