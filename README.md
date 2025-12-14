@@ -1,0 +1,673 @@
+﻿# MinikAdimlar Backend API Guide
+
+- Base URL (lokal): http://localhost:8080
+- Content-Type: application/json (Baby add/update ve bazı uçlar: multipart/form-data)
+- Kimlik Doğrulama: JWT
+  - Header: Authorization: Bearer <token>
+- Tarih/Zaman:
+  - Body: ISO‑8601 Instant ("2025-12-14T09:30:00Z" | "2025-12-14T12:30:00+03:00")
+  - Query date: yyyy-MM-dd veya dd.MM.yyyy
+
+---
+
+## 1) Auth
+Base: /api/auth
+
+### 1.1 Register
+- URL: POST /api/auth/register
+- Request
+```json
+{
+  "firstName": "Ada",
+  "lastName": "Yılmaz",
+  "email": "ada@example.com",
+  "password": "StrongP@ss1"
+}
+```
+- Response 200 OK
+```json
+{
+  "accessToken": "<jwt>",
+  "refreshToken": "<jwt>",
+  "userId": 12,
+  "email": "ada@example.com"
+}
+```
+
+### 1.2 Login
+- URL: POST /api/auth/login
+- Request
+```json
+{ "email": "ada@example.com", "password": "StrongP@ss1" }
+```
+- Response 200 OK
+```json
+{
+  "accessToken": "<jwt>",
+  "refreshToken": "<jwt>",
+  "userId": 12,
+  "email": "ada@example.com"
+}
+```
+
+### 1.3 Refresh Token
+- URL: POST /api/auth/refresh
+- Request
+```json
+{ "refreshToken": "<jwt>" }
+```
+- Response 200 OK
+```json
+{
+  "accessToken": "<jwt>",
+  "refreshToken": "<jwt>"
+}
+```
+
+### 1.4 Forgot Password
+- URL: POST /api/auth/forgot-password
+- Request
+```json
+{ "email": "ada@example.com" }
+```
+- Response 200 OK (no body)
+
+### 1.5 Reset Password
+- URL: POST /api/auth/reset-password
+- Request
+```json
+{ "email": "ada@example.com", "token": "<maildeki kod>", "newPassword": "NewP@ss1" }
+```
+- Response 200 OK (no body)
+
+### 1.6 Change Password (Auth gerekir)
+- URL: POST /api/auth/change-password
+- Header: Authorization: Bearer <accessToken>
+- Request
+```json
+{ "oldPassword": "StrongP@ss1", "newPassword": "NewP@ss1" }
+```
+- Response 200 OK (no body)
+
+---
+
+## 2) Baby
+Base: /api/baby
+
+> Çoğu istek kimlik doğrulama ister: Authorization: Bearer <accessToken>
+
+### 2.1 Bebek Ekle (Fotoğraflı)
+- URL: POST /api/baby/addBaby
+- Content-Type: multipart/form-data
+- Form alanları:
+  - request: JSON (AddBabyRequest)
+  - photo: opsiyonel binary (image)
+- request JSON örneği (AddBabyRequest)
+```json
+{
+  "name": "Azra",
+  "birthDate": "2025-01-10T00:00:00Z",
+  "gender": "FEMALE",
+  "relationship": "MOTHER",
+  "userId": 12
+}
+```
+- Response 201 Created (örnek)
+```json
+{
+  "id": 5,
+  "userId": 12,
+  "name": "Azra",
+  "gender": "FEMALE",
+  "birthDate": "2025-01-10T00:00:00Z",
+  "photoUrl": "https://.../photos/5.jpg"
+}
+```
+- Seçenekler
+  - gender: FEMALE, MALE
+  - relationship: MOTHER, FATHER, CAREGIVER, OTHER
+
+### 2.2 Bebek Getir (ID)
+- URL: GET /api/baby/getById/{id}
+- Response 200 OK
+```json
+{
+  "id": 5,
+  "userId": 12,
+  "name": "Azra",
+  "gender": "FEMALE",
+  "birthDate": "2025-01-10T00:00:00Z",
+  "photoUrl": "https://.../photos/5.jpg"
+}
+```
+
+### 2.3 Kullanıcıya Ait Bebekler
+- URL: GET /api/baby/user/{userId}
+- Response 200 OK
+```json
+[
+  { "id": 5, "name": "Azra", "gender": "FEMALE", "birthDate": "2025-01-10T00:00:00Z" }
+]
+```
+
+### 2.4 Bebek Güncelle (Fotoğraf opsiyonel)
+- URL: PUT /api/baby/{id}
+- Content-Type: multipart/form-data
+- Form alanları:
+  - request: JSON (UpdateBabyRequest)
+  - photo: opsiyonel binary
+- request örneği
+```json
+{
+  "name": "Azra Nur",
+  "gender": "FEMALE",
+  "birthDate": "2025-01-10T00:00:00Z"
+}
+```
+- Response 200 OK
+```json
+{
+  "id": 5,
+  "name": "Azra Nur",
+  "gender": "FEMALE",
+  "birthDate": "2025-01-10T00:00:00Z",
+  "photoUrl": "https://.../photos/5_new.jpg"
+}
+```
+
+---
+
+## 3) Sleep Tracking
+Base: /api/sleep-tracking
+
+### 3.1 Liste
+- URL: GET /api/sleep-tracking/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [
+      { "id": 10, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
+    ]
+  }
+]
+```
+
+### 3.2 Belirli Gün
+- URL: GET /api/sleep-tracking/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (yukarıdaki liste formatı)
+
+### 3.3 Manuel Ekle
+- URL: POST /api/sleep-tracking/manual
+- Request
+```json
+{ "babyId": 1, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 10, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
+```
+
+### 3.4 Başlat
+- URL: POST /api/sleep-tracking/start
+- Request
+```json
+{ "babyId": 1, "startedAt": "2025-12-14T09:30:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 11, "startedAt": "2025-12-14T09:30:00Z", "endedAt": null, "durationMinutes": null }
+```
+
+### 3.5 Bitir
+- URL: PATCH /api/sleep-tracking/end
+- Request
+```json
+{ "id": 11, "endedAt": "2025-12-14T11:00:00Z" }
+```
+- Response 200 OK
+```json
+{ "id": 11, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
+```
+
+---
+
+## 4) Nutrition Tracking
+Base: /api/nutrition-tracking
+
+### 4.1 Liste
+- URL: GET /api/nutrition-tracking/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [
+      { "type": "BOTTLE", "startedAt": "2025-12-14T12:00:00Z", "amountMl": 120 }
+    ],
+    "totalBreastMinutes": 45
+  }
+]
+```
+
+### 4.2 Belirli Gün
+- URL: GET /api/nutrition-tracking/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (yukarıdaki liste formatı)
+
+### 4.3 Biberon Ekle
+- URL: POST /api/nutrition-tracking/bottle/manual
+- Request
+```json
+{ "babyId": 1, "startedAt": "2025-12-14T12:00:00Z", "amountMl": 120 }
+```
+- Response 201 Created
+```json
+{ "id": 30, "type": "BOTTLE", "startedAt": "2025-12-14T12:00:00Z", "amountMl": 120 }
+```
+
+### 4.4 Emzirme Manuel
+- URL: POST /api/nutrition-tracking/breast/manual
+- Request (CreateBreastFeedingTrackingManuelRequest)
+```json
+{ "babyId": 1, "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 31, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20 }
+```
+
+### 4.5 Emzirme Başlat
+- URL: POST /api/nutrition-tracking/breast/start
+- Request (StartBreastFeedingTrackingRequest)
+```json
+{ "babyId": 1, "startedAt": "2025-12-14T12:00:00Z", "side": "LEFT" }
+```
+- Response 201 Created
+```json
+{ "id": 32, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": null, "durationMinutes": null, "breastSide": "LEFT" }
+```
+- Seçenekler
+  - side: RIGHT, LEFT
+
+### 4.6 Emzirme Bitir
+- URL: PATCH /api/nutrition-tracking/breast/end
+- Request
+```json
+{ "id": 32, "endedAt": "2025-12-14T12:20:00Z" }
+```
+- Response 200 OK
+```json
+{ "id": 32, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20, "breastSide": "LEFT" }
+```
+
+---
+
+## 5) Growth Tracking
+Base: /api/growth-tracking
+
+### 5.1 Boy Listesi
+- URL: GET /api/growth-tracking/heights/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [ { "height": 62.5, "heightDate": "2025-12-14T00:00:00Z" } ]
+  }
+]
+```
+
+### 5.2 Kilo Listesi
+- URL: GET /api/growth-tracking/weights/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [ { "weight": 7.1, "weightDate": "2025-12-14T00:00:00Z" } ]
+  }
+]
+```
+
+### 5.3 Baş Çevresi Listesi
+- URL: GET /api/growth-tracking/heads/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [ { "headCircumference": 41.2, "headCircumferenceDate": "2025-12-14T00:00:00Z" } ]
+  }
+]
+```
+
+### 5.4 Boy Ekle
+- URL: POST /api/growth-tracking/height
+- Request
+```json
+{ "babyId": 1, "height": 62.5, "heightDate": "2025-12-14T00:00:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 40, "height": 62.5, "heightDate": "2025-12-14T00:00:00Z" }
+```
+
+### 5.5 Kilo Ekle
+- URL: POST /api/growth-tracking/weight
+- Request
+```json
+{ "babyId": 1, "weight": 7.1, "weightDate": "2025-12-14T00:00:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 41, "weight": 7.1, "weightDate": "2025-12-14T00:00:00Z" }
+```
+
+### 5.6 Baş Çevresi Ekle
+- URL: POST /api/growth-tracking/head-circumference
+- Request
+```json
+{ "babyId": 1, "headCircumference": 41.2, "headCircumferenceDate": "2025-12-14T00:00:00Z" }
+```
+- Response 201 Created
+```json
+{ "id": 42, "headCircumference": 41.2, "headCircumferenceDate": "2025-12-14T00:00:00Z" }
+```
+
+---
+
+## 6) Diaper Tracking
+Base: /api/diaper-tracking
+
+### 6.1 Liste
+- URL: GET /api/diaper-tracking/babies/{babyId}
+- Response 200 OK
+```json
+[
+  {
+    "babyId": 1,
+    "data": [ { "id": 50, "date": "2025-12-14T09:00:00Z" } ]
+  }
+]
+```
+
+### 6.2 Belirli Gün
+- URL: GET /api/diaper-tracking/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (liste formatı)
+
+### 6.3 Kayıt Ekle
+- URL: POST /api/diaper-tracking/add-diaper-tracking
+- Request (CreateDiaperTrackingRequest)
+```json
+{ "babyId": 1, "date": "2025-12-14T09:00:00Z" }
+```
+- Response 201 Created (DiaperTrackingResponse)
+```json
+{ "id": 50, "date": "2025-12-14T09:00:00Z" }
+```
+
+---
+
+## 7) Health Tracking
+Base: /api/health-tracking
+
+### 7.1 Kayıt Oluştur
+- URL: POST /api/health-tracking
+- Request (CreateHealthTrackingRequest)
+```json
+{ "babyId": 1, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
+```
+- Response 201 Created (örnek)
+```json
+{ "id": 70, "babyId": 1, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
+```
+- Seçenekler
+  - category: tooth, fever, vaccine, medicine
+
+### 7.2 Bebek Bazında Liste
+- URL: GET /api/health-tracking/babies/{babyId}
+- Response 200 OK
+```json
+[
+  { "id": 70, "babyId": 1, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
+]
+```
+
+### 7.3 Kategoriye Göre Liste
+- URL: GET /api/health-tracking/babies/{babyId}/by-category?category=vaccine
+- Response 200 OK (liste formatı)
+
+---
+
+## 8) First Moments
+Base: /api/first-moments
+
+### 8.1 İlk An Oluştur (Fotoğraf opsiyonel)
+- URL: POST /api/first-moments
+- Content-Type: multipart/form-data
+- Form alanları:
+  - request: JSON (CreateFirstMomentRequest)
+  - photo: opsiyonel binary
+- request örneği (CreateFirstMomentRequest)
+```json
+{ "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z" }
+```
+- Response 201 Created (örnek)
+```json
+{ "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photoUrl": "https://.../first-moments/80.jpg" }
+```
+
+### 8.2 İlk An Güncelle (Fotoğraf opsiyonel)
+- URL: PUT /api/first-moments/{id}
+- Content-Type: multipart/form-data
+- Form alanları:
+  - request: JSON (UpdateFirstMomentRequest)
+  - photo: opsiyonel binary
+- request örneği
+```json
+{ "title": "İlk Kahkaha", "notes": "10. hafta", "date": "2025-12-21T00:00:00Z" }
+```
+- Response 200 OK (örnek)
+```json
+{ "id": 80, "babyId": 1, "title": "İlk Kahkaha", "notes": "10. hafta", "date": "2025-12-21T00:00:00Z", "photoUrl": "https://.../first-moments/80-new.jpg" }
+```
+
+### 8.3 Bebek Bazında Liste
+- URL: GET /api/first-moments/babies/{babyId}
+- Response 200 OK
+```json
+{ "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photoUrl": "..." } ] }
+```
+
+---
+
+## 9) Content
+Base: /api/content
+
+### 9.1 İçerik Detay
+- URL: GET /api/content/{id}
+- Response 200 OK (ContentResponse)
+```json
+{ "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 }
+```
+
+### 9.2 İçerik Listesi
+- URL: GET /api/content
+- Response 200 OK (ContentListResponse[])
+```json
+[
+  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+]
+```
+
+### 9.3 Hedef Kitleye Göre Liste
+- URL: GET /api/content/by-audience?audience=BABY
+- Response 200 OK (liste formatı)
+```json
+[
+  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+]
+```
+- Seçenekler
+  - audience: BABY, PARENT
+
+### 9.4 Arama
+- URL: GET /api/content/search?keyword=uyku
+- Response 200 OK (liste formatı)
+```json
+[
+  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+]
+```
+
+---
+
+## 10) Reading List
+Base: /api/reading-list
+
+### 10.1 Listeye Ekle
+- URL: POST /api/reading-list
+- Request (CreateReadingListRequest)
+```json
+{ "userId": 12, "contentId": 1 }
+```
+- Response 201 Created (ReadingListResponse)
+```json
+{ "userId": 12, "contentId": 1 }
+```
+
+### 10.2 Listeden Çıkar
+- URL: DELETE /api/reading-list
+- Request (DeleteReadingListRequest)
+```json
+{ "userId": 12, "contentId": 1 }
+```
+- Response 204 No Content
+
+### 10.3 Kullanıcı + Audience Bazlı Liste
+- URL: GET /api/reading-list?userId=12&audience=BABY
+- Response 200 OK (ReadingListListResponse)
+```json
+{ "userId": 12, "data": [ { "userId": 12, "contentId": 1 } ] }
+```
+- Seçenekler
+  - audience: BABY, PARENT
+
+---
+
+## 11) Events
+Base: /api/events
+
+### 11.1 Randevu Oluştur
+- URL: POST /api/events/appointments
+- Request (CreateAppointmentRequest)
+```json
+{ "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" }
+```
+- Response 201 Created (AppointmentResponse)
+```json
+{ "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" }
+```
+
+### 11.2 Randevu Liste (Bebek)
+- URL: GET /api/events/appointments/babies/{babyId}
+- Response 200 OK (AppointmentListResponse)
+```json
+{ "babyId": 1, "data": [ { "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" } ] }
+```
+
+### 11.3 Randevu Liste (Belirli Gün)
+- URL: GET /api/events/appointments/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (AppointmentListResponse)
+```json
+{ "babyId": 1, "data": [ { "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" } ] }
+```
+
+### 11.4 Hatırlatıcı Oluştur
+- URL: POST /api/events/reminders
+- Request (CreateReminderRequest)
+```json
+{ "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" }
+```
+- Response 201 Created (ReminderResponse)
+```json
+{ "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" }
+```
+
+### 11.5 Hatırlatıcı Liste (Bebek)
+- URL: GET /api/events/reminders/babies/{babyId}
+- Response 200 OK (ReminderListResponse)
+```json
+{ "babyId": 1, "data": [ { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" } ] }
+```
+
+### 11.6 Hatırlatıcı Liste (Belirli Gün)
+- URL: GET /api/events/reminders/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (ReminderListResponse)
+```json
+{ "babyId": 1, "data": [ { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" } ] }
+```
+
+---
+
+## 12) Calendar
+Base: /api/calendar
+
+### 12.1 Günlük Özet
+- URL: GET /api/calendar/babies/{babyId}/by-date?date=2025-12-14
+- Response 200 OK (CalendarDayResponse)
+- Şema
+  - babyId: Long
+  - date: Date (UTC gün başlangıcı)
+  - items: CalendarItem[]
+    - CalendarItem
+      - category: CalendarCategory
+      - lines: String[]
+    - CalendarCategory: REMINDER, APPOINTMENT, DIAPER, NUTRITION, SLEEP, GROWTH, HEALTH, FIRST_MOMENT
+- Örnek
+```json
+{
+  "babyId": 1,
+  "date": "2025-12-14T00:00:00Z",
+  "items": [
+    { "category": "REMINDER", "lines": ["D Vitamini", "08:00"] },
+    { "category": "APPOINTMENT", "lines": ["Aşı Randevusu", "09:00"] },
+    { "category": "DIAPER", "lines": ["Bez Değişimi", "3 adet"] },
+    { "category": "NUTRITION", "lines": ["Beslenme", "Emzirme: 45 dk", "Biberon: 240 ml"] },
+    { "category": "SLEEP", "lines": ["Uyku", "Toplam: 2 saat 15 dk"] },
+    { "category": "GROWTH", "lines": ["Büyüme", "Kilo: 7.10 kg", "Boy: 62.5 cm", "Baş çevresi: 41.2 cm"] },
+    { "category": "HEALTH", "lines": ["Sağlık", "Aşı"] },
+    { "category": "FIRST_MOMENT", "lines": ["İlk Anlar", "İlk Gülüş"] }
+  ]
+}
+```
+- Not: date query `yyyy-MM-dd` veya `dd.MM.yyyy`; yanıt gün aralığı UTC’ye göre hesaplanır.
+
+---
+
+## 13) Recap
+Base: /api/recap
+
+### 13.1 3 Aylık Özet
+- URL: GET /api/recap/babies/{babyId}?months=3
+- Response 200 OK (QuarterlyRecapResponse)
+```json
+{
+  "babyId": 1,
+  "periodStart": "2025-09-14T00:00:00Z",
+  "periodEnd": "2025-12-14T00:00:00Z",
+  "sleepDays": 65,
+  "totalFedMl": 14850,
+  "weightGainKg": 1.2,
+  "heightGainCm": 3.4
+}
+```
+
+---
+
+## Notlar
+- Body’de ISO‑8601 Instant kullanın (örn. 2025-12-14T09:30:00Z)
+- Multipart isteklerde request JSON string, photo binary dosyadır
+- Query date iki formatı destekler: yyyy-MM-dd veya dd.MM.yyyy
+- Sunucu tarafı hesaplamalarda UTC kullanılır
