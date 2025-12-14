@@ -1,0 +1,95 @@
+package com.juniorscenter.minikadimlar.service.concretes;
+
+import org.springframework.stereotype.Service;
+import com.juniorscenter.minikadimlar.service.abstracts.RecapService;
+import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
+import com.juniorscenter.minikadimlar.service.dtos.requests.quarterlyRecap.QuarterlyRecapRequest;
+import com.juniorscenter.minikadimlar.repository.SleepTrackingRepository;
+import com.juniorscenter.minikadimlar.repository.NutritionTrackingRepository;
+import com.juniorscenter.minikadimlar.repository.HeightRecordRepository;
+import com.juniorscenter.minikadimlar.repository.WeightRecordRepository;
+import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
+import com.juniorscenter.minikadimlar.service.rules.RecapRules;
+import com.juniorscenter.minikadimlar.service.mappers.RecapMapper;
+import com.juniorscenter.minikadimlar.entity.SleepTracking;
+import com.juniorscenter.minikadimlar.entity.NutritionTracking;
+import com.juniorscenter.minikadimlar.entity.BottleFeedingTracking;
+import com.juniorscenter.minikadimlar.entity.HeightRecord;
+import com.juniorscenter.minikadimlar.entity.WeightRecord;
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.Date;
+import java.util.List;
+
+@Service
+public class RecapServiceImpl implements RecapService {
+
+    private final SleepTrackingRepository sleepRepo;
+    private final NutritionTrackingRepository nutritionRepo;
+    private final HeightRecordRepository heightRepo;
+    private final WeightRecordRepository weightRepo;
+    private final BabyBusinessRules babyBusinessRules;
+    private final RecapRules recapRules;
+    private final RecapMapper recapMapper;
+
+    public RecapServiceImpl(
+            SleepTrackingRepository sleepRepo,
+            NutritionTrackingRepository nutritionRepo,
+            HeightRecordRepository heightRepo,
+            WeightRecordRepository weightRepo,
+            BabyBusinessRules babyBusinessRules,
+            RecapRules recapRules,
+            RecapMapper recapMapper
+    ) {
+        this.sleepRepo = sleepRepo;
+        this.nutritionRepo = nutritionRepo;
+        this.heightRepo = heightRepo;
+        this.weightRepo = weightRepo;
+        this.babyBusinessRules = babyBusinessRules;
+        this.recapRules = recapRules;
+        this.recapMapper = recapMapper;
+    }
+
+    @Override
+    public QuarterlyRecapResponse getQuarterlyRecap(QuarterlyRecapRequest request) {
+        Long babyId = request.babyId();
+        Integer months = request.months();
+        babyBusinessRules.checkIfBabyExists(babyId);
+
+        int m = (months == null || months <= 0) ? 3 : months;
+        ZoneId zone = ZoneId.of("UTC");
+        ZonedDateTime endZdt = ZonedDateTime.now(zone).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
+        ZonedDateTime startZdt = endZdt.minusMonths(m).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        Date start = Date.from(startZdt.toInstant());
+        Date end = Date.from(endZdt.toInstant());
+
+        List<SleepTracking> sleeps = sleepRepo.findByBabyIdAndStartedAtBetween(babyId, start, end);
+        long sleepDays = recapRules.computeDistinctSleepDays(sleeps, start, end, zone);
+
+        List<NutritionTracking> nutritions = nutritionRepo.findByBabyIdAndStartedAtBetween(babyId, start, end);
+        long totalBottleMl = 0L;
+        for (NutritionTracking n : nutritions) {
+            if (n instanceof BottleFeedingTracking b) {
+                if (b.getAmountMl() != null) totalBottleMl += b.getAmountMl();
+            }
+        }
+
+        List<WeightRecord> weights = weightRepo.findByBabyIdAndWeightDateBetween(babyId, start, end);
+        double weightGain = recapRules.computeGainKg(weights);
+
+        List<HeightRecord> heights = heightRepo.findByBabyIdAndHeightDateBetween(babyId, start, end);
+        double heightGain = recapRules.computeGainCm(heights);
+
+        return recapMapper.toRecapResponse(
+                babyId,
+                startZdt.toInstant(),
+                endZdt.toInstant(),
+                sleepDays,
+                totalBottleMl,
+                recapRules.round1(weightGain),
+                recapRules.round1(heightGain)
+        );
+    }
+
+}
