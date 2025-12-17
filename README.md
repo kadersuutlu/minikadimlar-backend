@@ -18,10 +18,10 @@ Base: /api/auth
 - Request
 ```json
 {
-  "firstName": "Ada",
-  "lastName": "Yılmaz",
-  "email": "ada@example.com",
-  "password": "StrongP@ss1"
+  "userName": "ceyda",
+  "email": "ceyda@example.com",
+  "password": "Ceyda123",
+  "phoneNumber": "+905551112233"
 }
 ```
 - Response 200 OK
@@ -29,8 +29,8 @@ Base: /api/auth
 {
   "accessToken": "<jwt>",
   "refreshToken": "<jwt>",
-  "userId": 12,
-  "email": "ada@example.com"
+  "tokenType": "Bearer",
+  "expiresIn": 1712345678
 }
 ```
 
@@ -38,15 +38,15 @@ Base: /api/auth
 - URL: POST /api/auth/login
 - Request
 ```json
-{ "email": "ada@example.com", "password": "StrongP@ss1" }
+{ "email": "ceyda@example.com","password": "Ceyda123" }
 ```
 - Response 200 OK
 ```json
 {
   "accessToken": "<jwt>",
   "refreshToken": "<jwt>",
-  "userId": 12,
-  "email": "ada@example.com"
+  "tokenType": "Bearer",
+  "expiresIn": 1712345678
 }
 ```
 
@@ -60,7 +60,9 @@ Base: /api/auth
 ```json
 {
   "accessToken": "<jwt>",
-  "refreshToken": "<jwt>"
+  "refreshToken": "<jwt>",
+  "tokenType": "Bearer",
+  "expiresIn": 1712345678
 }
 ```
 
@@ -68,7 +70,7 @@ Base: /api/auth
 - URL: POST /api/auth/forgot-password
 - Request
 ```json
-{ "email": "ada@example.com" }
+{ "email": "ceyda@example.com" }
 ```
 - Response 200 OK (no body)
 
@@ -76,7 +78,7 @@ Base: /api/auth
 - URL: POST /api/auth/reset-password
 - Request
 ```json
-{ "email": "ada@example.com", "token": "<maildeki kod>", "newPassword": "NewP@ss1" }
+{ "token": "<maildeki kod>", "newPassword": "NewP@ss1", "confirmPassword": "NewP@ss1" }
 ```
 - Response 200 OK (no body)
 
@@ -85,7 +87,7 @@ Base: /api/auth
 - Header: Authorization: Bearer <accessToken>
 - Request
 ```json
-{ "oldPassword": "StrongP@ss1", "newPassword": "NewP@ss1" }
+{ "currentPassword": "StrongP@ss1", "newPassword": "NewP@ss1", "confirmPassword": "NewP@ss1" }
 ```
 - Response 200 OK (no body)
 
@@ -120,7 +122,7 @@ Base: /api/baby
   "name": "Azra",
   "gender": "FEMALE",
   "birthDate": "2025-01-10T00:00:00Z",
-  "photoUrl": "https://.../photos/5.jpg"
+  "photo": "https://.../photos/5.jpg"
 }
 ```
 - Seçenekler
@@ -137,7 +139,7 @@ Base: /api/baby
   "name": "Azra",
   "gender": "FEMALE",
   "birthDate": "2025-01-10T00:00:00Z",
-  "photoUrl": "https://.../photos/5.jpg"
+  "photo": "https://.../photos/5.jpg"
 }
 ```
 
@@ -171,7 +173,7 @@ Base: /api/baby
   "name": "Azra Nur",
   "gender": "FEMALE",
   "birthDate": "2025-01-10T00:00:00Z",
-  "photoUrl": "https://.../photos/5_new.jpg"
+  "photo": "https://.../photos/5_new.jpg"
 }
 ```
 
@@ -420,7 +422,7 @@ Base: /api/health-tracking
 ```
 - Response 201 Created (örnek)
 ```json
-{ "id": 70, "babyId": 1, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
+{ "id": 70, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
 ```
 - Seçenekler
   - category: tooth, fever, vaccine, medicine
@@ -430,7 +432,7 @@ Base: /api/health-tracking
 - Response 200 OK
 ```json
 [
-  { "id": 70, "babyId": 1, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
+  { "id": 70, "category": "vaccine", "trackingDate": "2025-12-14T09:00:00Z", "notes": "1. doz" }
 ]
 ```
 
@@ -455,7 +457,7 @@ Base: /api/first-moments
 ```
 - Response 201 Created (örnek)
 ```json
-{ "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photoUrl": "https://.../first-moments/80.jpg" }
+{ "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photo": "https://.../first-moments/80.jpg" }
 ```
 
 ### 8.2 İlk An Güncelle (Fotoğraf opsiyonel)
@@ -470,14 +472,14 @@ Base: /api/first-moments
 ```
 - Response 200 OK (örnek)
 ```json
-{ "id": 80, "babyId": 1, "title": "İlk Kahkaha", "notes": "10. hafta", "date": "2025-12-21T00:00:00Z", "photoUrl": "https://.../first-moments/80-new.jpg" }
+{ "id": 80, "babyId": 1, "title": "İlk Kahkaha", "notes": "10. hafta", "date": "2025-12-21T00:00:00Z", "photo": "https://.../first-moments/80-new.jpg" }
 ```
 
 ### 8.3 Bebek Bazında Liste
 - URL: GET /api/first-moments/babies/{babyId}
 - Response 200 OK
 ```json
-{ "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photoUrl": "..." } ] }
+{ "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photo": "..." } ] }
 ```
 
 ---
