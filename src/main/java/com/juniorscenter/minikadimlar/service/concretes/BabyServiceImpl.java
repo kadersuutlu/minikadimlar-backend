@@ -1,9 +1,12 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
 import com.juniorscenter.minikadimlar.core.file.FileHelper;
 import com.juniorscenter.minikadimlar.entity.Baby;
+import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
+import com.juniorscenter.minikadimlar.repository.UserRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.BabyService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.baby.AddBabyRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.baby.AddBabyResponse;
@@ -17,6 +20,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.List;
 
@@ -24,17 +29,20 @@ import java.util.List;
 public class BabyServiceImpl implements BabyService {
 
     private final BabyRepository repository;
+    private final UserRepository userRepository;
     private final BabyMapper mapper;
     private final BabyBusinessRules businessRules;
     private final MessageSource messageSource;
     private final FileHelper fileHelper;
 
-    public BabyServiceImpl(BabyRepository repository, 
-                          BabyMapper mapper, 
-                          BabyBusinessRules businessRules, 
-                          MessageSource messageSource,
-                          @Value("${file.upload-dir:uploads}") String uploadDir) {
+    public BabyServiceImpl(BabyRepository repository,
+                           UserRepository userRepository,
+                           BabyMapper mapper,
+                           BabyBusinessRules businessRules,
+                           MessageSource messageSource,
+                           @Value("${file.upload-dir:uploads}") String uploadDir) {
         this.repository = repository;
+        this.userRepository = userRepository;
         this.mapper = mapper;
         this.businessRules = businessRules;
         this.messageSource = messageSource;
@@ -60,6 +68,18 @@ public class BabyServiceImpl implements BabyService {
     @Override
     public GetBabyResponse getById(Long id) {
         Baby baby = businessRules.checkIfBabyExists(id);
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new AuthorizationException(msg("auth.unauthorized"));
+        }
+        String email = auth.getName();
+        User currentUser = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
+
+        if (baby.getUser() == null || !currentUser.getId().equals(baby.getUser().getId())) {
+            throw new AuthorizationException(msg("auth.forbidden"));
+        }
 
         return mapper.getBabyResponseFromBaby(baby);
     }

@@ -5,7 +5,7 @@ import com.juniorscenter.minikadimlar.entity.enums.Gender;
 import com.juniorscenter.minikadimlar.entity.enums.Relationship;
 import jakarta.persistence.*;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "babies")
@@ -19,7 +19,7 @@ public class Baby extends BaseEntity {
     private String name;
 
     @Column(name = "birth_date", nullable = false)
-    private Date birthDate;
+    private LocalDate birthDate;
 
     @Column(name = "gender", nullable = false)
     @Enumerated(EnumType.STRING)
@@ -42,7 +42,7 @@ public class Baby extends BaseEntity {
         this.user = user;
     }
 
-    public Baby(Long id, String name, Date birthDate, Gender gender, Relationship relationship, String photo, User user) {
+    public Baby(Long id, String name, LocalDate birthDate, Gender gender, Relationship relationship, String photo, User user) {
         this.id = id;
         this.name = name;
         this.birthDate = birthDate;
@@ -68,11 +68,11 @@ public class Baby extends BaseEntity {
         this.name = name;
     }
 
-    public Date getBirthDate() {
+    public LocalDate getBirthDate() {
         return birthDate;
     }
 
-    public void setBirthDate(Date birthDate) {
+    public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
     }
 

@@ -108,7 +108,7 @@ Base: /api/baby
 ```json
 {
   "name": "Azra",
-  "birthDate": "2025-01-10T00:00:00Z",
+  "birthDate": "2025-01-10",
   "gender": "FEMALE",
   "relationship": "MOTHER",
   "userId": 12
@@ -121,7 +121,7 @@ Base: /api/baby
   "userId": 12,
   "name": "Azra",
   "gender": "FEMALE",
-  "birthDate": "2025-01-10T00:00:00Z",
+  "birthDate": "2025-01-10",
   "photo": "https://.../photos/5.jpg"
 }
 ```
@@ -138,7 +138,7 @@ Base: /api/baby
   "userId": 12,
   "name": "Azra",
   "gender": "FEMALE",
-  "birthDate": "2025-01-10T00:00:00Z",
+  "birthDate": "2025-01-10",
   "photo": "https://.../photos/5.jpg"
 }
 ```
@@ -148,7 +148,7 @@ Base: /api/baby
 - Response 200 OK
 ```json
 [
-  { "id": 5, "name": "Azra", "gender": "FEMALE", "birthDate": "2025-01-10T00:00:00Z" }
+  { "id": 5, "name": "Azra", "gender": "FEMALE", "birthDate": "2025-01-10" }
 ]
 ```
 
@@ -163,7 +163,7 @@ Base: /api/baby
 {
   "name": "Azra Nur",
   "gender": "FEMALE",
-  "birthDate": "2025-01-10T00:00:00Z"
+  "birthDate": "2025-01-10"
 }
 ```
 - Response 200 OK
@@ -172,7 +172,7 @@ Base: /api/baby
   "id": 5,
   "name": "Azra Nur",
   "gender": "FEMALE",
-  "birthDate": "2025-01-10T00:00:00Z",
+  "birthDate": "2025-01-10",
   "photo": "https://.../photos/5_new.jpg"
 }
 ```

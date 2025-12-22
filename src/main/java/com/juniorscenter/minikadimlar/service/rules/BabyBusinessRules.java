@@ -24,7 +24,7 @@ public class BabyBusinessRules {
 
     public Baby checkIfBabyExists(Long babyId) {
         return repository.findById(babyId)
-                .orElseThrow(() -> new BusinessException(msg("baby.notfound")));
+                .orElseThrow(() -> new com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException(msg("baby.notfound")));
     }
 
     public User getUserById(Long userId) {
