@@ -110,8 +110,7 @@ Base: /api/baby
   "name": "Azra",
   "birthDate": "2025-01-10",
   "gender": "FEMALE",
-  "relationship": "MOTHER",
-  "userId": 12
+  "relationship": "MOTHER"
 }
 ```
 - Response 201 Created (örnek)

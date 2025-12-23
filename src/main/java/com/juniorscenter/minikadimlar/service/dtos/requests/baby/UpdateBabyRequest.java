@@ -24,8 +24,5 @@ public record UpdateBabyRequest(
         Relationship relationship,
 
         @Schema(hidden = true)
-        String photo,
-
-        @NotNull(message = "{baby.userId.required}")
-        Long userId
+        String photo
 ) {}

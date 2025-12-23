@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class BabyController {
             @Parameter(name = "request", description = "AddBabyRequest body", required = true,
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = AddBabyRequest.class)))
-            @RequestPart("request") AddBabyRequest request,
+            @RequestPart("request") @Valid AddBabyRequest request,
             @Parameter(name = "photo", description = "Baby photo", required = false,
                     content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
                             schema = @Schema(type = "string", format = "binary")))
@@ -60,7 +61,7 @@ public class BabyController {
             @Parameter(name = "request", description = "UpdateBabyRequest body", required = true,
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
                             schema = @Schema(implementation = UpdateBabyRequest.class)))
-            @RequestPart("request") UpdateBabyRequest request,
+            @RequestPart(value = "request", required = false) @Valid UpdateBabyRequest request,
             @Parameter(name = "photo", description = "Baby photo (new)", required = false,
                     content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
                             schema = @Schema(type = "string", format = "binary")))

@@ -1,5 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
@@ -8,6 +10,8 @@ import com.juniorscenter.minikadimlar.repository.UserRepository;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import com.juniorscenter.minikadimlar.service.dtos.requests.baby.UpdateBabyRequest;
 
 @Service
 public class BabyBusinessRules {
@@ -24,17 +28,35 @@ public class BabyBusinessRules {
 
     public Baby checkIfBabyExists(Long babyId) {
         return repository.findById(babyId)
-                .orElseThrow(() -> new com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException(msg("baby.notfound")));
+                .orElseThrow(() -> new NotFoundException(msg("baby.notfound")));
     }
 
     public User getUserById(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(msg("baby.userId.required")));
+                .orElseThrow(() -> new NotFoundException(msg("user.notfound")));
     }
 
     public User checkIfUserExists(Long userId) {
         return userRepository.findById(userId)
-                .orElseThrow(() -> new BusinessException(msg("baby.userId.required")));
+                .orElseThrow(() -> new NotFoundException(msg("user.notfound")));
+    }
+
+    public void ensureSameUser(Long callerUserId, Long targetUserId) {
+        if (callerUserId == null || targetUserId == null || !callerUserId.equals(targetUserId)) {
+            throw new AuthorizationException(msg("auth.forbidden"));
+        }
+    }
+
+    public void ensureBabyOwnership(Long callerUserId, Baby baby) {
+        if (baby == null || baby.getUser() == null || callerUserId == null || !callerUserId.equals(baby.getUser().getId())) {
+            throw new AuthorizationException(msg("auth.forbidden"));
+        }
+    }
+
+    public void ensureUpdatePayloadNotEmpty(UpdateBabyRequest request, MultipartFile photoFile) {
+        if (request == null && (photoFile == null || photoFile.isEmpty())) {
+            throw new BusinessException(msg("validation.invalid"));
+        }
     }
 
     private String msg(String key) {

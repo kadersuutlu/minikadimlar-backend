@@ -1,7 +1,7 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthenticationException;
 import com.juniorscenter.minikadimlar.core.file.FileHelper;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
@@ -51,10 +51,12 @@ public class BabyServiceImpl implements BabyService {
 
     @Override
     public AddBabyResponse addBaby(AddBabyRequest request, MultipartFile photoFile) {
-        businessRules.checkIfUserExists(request.userId());
-        
+        User caller = getCurrentUser();
+        Long userId = caller.getId();
+        businessRules.checkIfUserExists(userId);
+
         Baby baby = mapper.babyFromAddRequest(request);
-        baby.setUser(businessRules.checkIfUserExists(request.userId()));
+        baby.setUser(businessRules.checkIfUserExists(userId));
 
         if (photoFile != null && !photoFile.isEmpty()) {
             String photoFileName = fileHelper.saveFile(photoFile);
@@ -68,15 +70,7 @@ public class BabyServiceImpl implements BabyService {
     @Override
     public GetBabyResponse getById(Long id) {
         Baby baby = businessRules.checkIfBabyExists(id);
-
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new AuthorizationException(msg("auth.unauthorized"));
-        }
-        String email = auth.getName();
-        User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
-
+        User currentUser = getCurrentUser();
         if (baby.getUser() == null || !currentUser.getId().equals(baby.getUser().getId())) {
             throw new AuthorizationException(msg("auth.forbidden"));
         }
@@ -87,12 +81,12 @@ public class BabyServiceImpl implements BabyService {
     @Override
     public List<GetBabyResponse> getByUserId(Long userId) {
         businessRules.checkIfUserExists(userId);
-
-        var babies = repository.findAllByUserId(userId);
-        if (babies.isEmpty()) {
-            throw new BusinessException(msg("baby.notfound"));
+        User caller = getCurrentUser();
+        if (!caller.getId().equals(userId)) {
+            throw new AuthorizationException(msg("auth.forbidden"));
         }
 
+        var babies = repository.findAllByUserId(userId);
         return babies.stream()
                 .map(mapper::getBabyResponseFromBaby)
                 .toList();
@@ -102,7 +96,17 @@ public class BabyServiceImpl implements BabyService {
     @Override
     public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile) {
         Baby existing = businessRules.checkIfBabyExists(id);
+        User caller = getCurrentUser();
+        if (existing.getUser() == null || !caller.getId().equals(existing.getUser().getId())) {
+            throw new AuthorizationException(msg("auth.forbidden"));
+        }
 
+        businessRules.ensureUpdatePayloadNotEmpty(request, photoFile);
+
+        if (request != null) {
+            mapper.updateBabyFromRequest(request, existing);
+        }
+        
         if (photoFile != null && !photoFile.isEmpty()) {
             if (existing.getPhoto() != null && !existing.getPhoto().isEmpty()) {
                 fileHelper.deleteFile(existing.getPhoto());
@@ -110,9 +114,7 @@ public class BabyServiceImpl implements BabyService {
             String photoFileName = fileHelper.saveFile(photoFile);
             existing.setPhoto(photoFileName);
         }
-        
-        mapper.updateBabyFromRequest(request, existing);
-        existing.setUser(businessRules.checkIfUserExists(request.userId()));
+        existing.setUser(existing.getUser());
         
         Baby saved = repository.save(existing);
         return mapper.updateBabyResponseFromBaby(saved);
@@ -121,5 +123,15 @@ public class BabyServiceImpl implements BabyService {
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+    }
+
+    private User getCurrentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new AuthenticationException(msg("auth.unauthorized"));
+        }
+        String email = auth.getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthenticationException(msg("user.email.notfound")));
     }
 }

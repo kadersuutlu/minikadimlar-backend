@@ -1,13 +1,12 @@
 package com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.handlers;
 
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.AuthorizationProblemDetails;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.BusinessProblemDetails;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.InternalServerProblemDetails;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.ValidationProblemDetails;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.InternalServerException;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.*;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.*;
+import org.springframework.core.convert.ConversionFailedException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -16,7 +15,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +60,20 @@ public class GlobalExceptionHandler {
         return new AuthorizationProblemDetails(ex.getMessage());
     }
 
+    @ExceptionHandler({AuthenticationException.class})
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public AuthorizationProblemDetails handleAuthenticationException(AuthenticationException ex) {
+        return new AuthorizationProblemDetails(ex.getMessage());
+    }
+
+    @ExceptionHandler({NotFoundException.class})
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public NotFoundProblemDetails handleNotFoundException(NotFoundException ex) {
+        NotFoundProblemDetails details = new NotFoundProblemDetails();
+        details.setDetail(ex.getMessage());
+        return details;
+    }
+
 
     @ExceptionHandler({MethodArgumentNotValidException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -75,4 +90,54 @@ public class GlobalExceptionHandler {
         problemDetails.setErrors(errorDetails);
         return problemDetails;
     }
+
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, ConversionFailedException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ValidationProblemDetails handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        Map<String, String> errors = new HashMap<>();
+        String field = ex.getName() != null ? ex.getName() : "parameter";
+        String resolved = messageSource.getMessage("validation.invalid", null, LocaleContextHolder.getLocale());
+        errors.put(field, resolved);
+
+        ValidationProblemDetails pd = new ValidationProblemDetails();
+        pd.setErrors(errors);
+        return pd;
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class})
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ValidationProblemDetails handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        Map<String, String> errors = new HashMap<>();
+        Throwable cause = ex.getMostSpecificCause();
+
+        if (cause instanceof InvalidFormatException ife) {
+            String field = "request";
+            for (JsonMappingException.Reference ref : ife.getPath()) {
+                if (ref.getFieldName() != null) {
+                    field = ref.getFieldName();
+                }
+            }
+
+            if (ife.getTargetType() != null && ife.getTargetType().isEnum()) {
+                Object[] constants = ife.getTargetType().getEnumConstants();
+                String resolved = messageSource.getMessage("validation.enum.invalid",
+                        new Object[]{field, Arrays.stream(constants).map(Object::toString).toList()},
+                        LocaleContextHolder.getLocale());
+                errors.put(field, resolved);
+            } else {
+                String resolved = messageSource.getMessage("validation.invalid",
+                        null, LocaleContextHolder.getLocale());
+                errors.put(field, resolved);
+            }
+        } else {
+            String resolved = messageSource.getMessage("validation.invalid",
+                    null, LocaleContextHolder.getLocale());
+            errors.put("request", resolved);
+        }
+
+        ValidationProblemDetails pd = new ValidationProblemDetails();
+        pd.setErrors(errors);
+        return pd;
+    }
+
 }
