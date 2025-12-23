@@ -14,6 +14,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResetPasswordRe
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
 import com.juniorscenter.minikadimlar.service.rules.PasswordRules;
+import io.jsonwebtoken.JwtException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -24,6 +25,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.Collections;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -33,6 +37,8 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final MessageSource messageSource;
     private final EmailService emailService;
+
+    private final Set<String> usedRefreshTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
     public AuthServiceImpl(UserRepository userRepository,
                            PasswordEncoder passwordEncoder,
@@ -83,6 +89,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthResponse refresh(String refreshToken) {
+        if (usedRefreshTokens.contains(refreshToken)) {
+            throw new JwtException(msg("auth.invalid.refresh"));
+        }
         String email = jwtService.extractEmail(refreshToken);
         if (!jwtService.validateRefreshToken(refreshToken, email)) {
             throw new AuthorizationException(msg("auth.invalid.refresh"));
@@ -90,6 +99,7 @@ public class AuthServiceImpl implements AuthService {
         List<String> roles = List.of("ROLE_USER");
         String access = jwtService.generateAccessToken(email, roles);
         String newRefresh = jwtService.generateRefreshToken(email);
+        usedRefreshTokens.add(refreshToken);
         return new AuthResponse(access, newRefresh, "Bearer", jwtService.extractExpiration(access).getTime());
     }
 

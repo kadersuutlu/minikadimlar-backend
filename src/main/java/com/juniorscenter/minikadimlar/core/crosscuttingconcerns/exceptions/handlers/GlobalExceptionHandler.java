@@ -14,12 +14,21 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private final MessageSource messageSource;
+
+    public GlobalExceptionHandler(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     @ExceptionHandler({BusinessException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -44,6 +53,12 @@ public class GlobalExceptionHandler {
         return new AuthorizationProblemDetails(ex.getMessage());
     }
 
+    @ExceptionHandler({io.jsonwebtoken.JwtException.class})
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public AuthorizationProblemDetails handleJwtException(io.jsonwebtoken.JwtException ex) {
+        return new AuthorizationProblemDetails(ex.getMessage());
+    }
+
 
     @ExceptionHandler({MethodArgumentNotValidException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -52,7 +67,8 @@ public class GlobalExceptionHandler {
 
         Map<String,String> errorDetails = new HashMap<>();
         for (FieldError error : fieldErrors){
-            errorDetails.put(error.getField(),error.getDefaultMessage());
+            String resolved = messageSource.getMessage(error, LocaleContextHolder.getLocale());
+            errorDetails.put(error.getField(), resolved);
         }
 
         ValidationProblemDetails problemDetails = new ValidationProblemDetails();
