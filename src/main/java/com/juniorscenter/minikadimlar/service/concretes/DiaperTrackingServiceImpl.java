@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.DiaperTracking;
 import com.juniorscenter.minikadimlar.repository.DiaperTrackingRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.DiaperTrackingService;
@@ -35,8 +36,10 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
     @Override
     public DiaperTrackingResponse createDiaperTracking(CreateDiaperTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        Baby baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         DiaperTracking entity = diaperTrackingMapper.diaperTrackingFromCreateRequest(request);
+
+        entity.setBaby(baby);
         DiaperTracking saved = diaperTrackingRepository.save(entity);
 
         return diaperTrackingMapper.toResponse(saved);
@@ -44,8 +47,7 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
     @Override
     public List<DiaperTrackingListResponse> getDiaperTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
-        diaperTrackingRules.checkIfBabyHasDiaperRecords(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         List<DiaperTracking> sessions = diaperTrackingRepository.findByBabyId(babyId);
         List<DiaperTrackingResponse> sessionResponses = diaperTrackingMapper.toListResponse(sessions);
@@ -55,7 +57,7 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
     @Override
     public List<DiaperTrackingListResponse> getDiaperTrackingListByBabyIdAndDate(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         java.time.ZoneId zone = java.time.ZoneId.of("UTC");
         java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);

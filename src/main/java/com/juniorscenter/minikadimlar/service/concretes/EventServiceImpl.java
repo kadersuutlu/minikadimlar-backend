@@ -42,27 +42,32 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public AppointmentResponse createAppointment(CreateAppointmentRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         eventRules.checkForConflictingEvents(request.babyId(), request.date(), null);
 
         Event entity = appointmentMapper.toEntity(request);
+
         Event saved = eventRepository.save(entity);
         return appointmentMapper.toResponse(saved);
     }
 
     @Override
     public ReminderResponse createReminder(CreateReminderRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         eventRules.checkForConflictingEvents(request.babyId(), request.date(), null);
 
         Event entity = reminderMapper.toEntity(request);
+        entity.setBaby(baby);
+
         Event saved = eventRepository.save(entity);
         return reminderMapper.toResponse(saved);
     }
 
     @Override
     public AppointmentListResponse getAppointmentsByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
         List<Event> events = eventRepository.findByBabyIdAndEventType(babyId, EventType.APPOINTMENT);
         List<AppointmentResponse> data = events.stream()
                 .map(appointmentMapper::toResponse)
@@ -72,7 +77,8 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public AppointmentListResponse getAppointmentsByBabyIdAndDate(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
+
         java.time.ZoneId zone = java.time.ZoneId.of("UTC");
         java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
@@ -100,7 +106,7 @@ public class EventServiceImpl implements EventService {
 
     @Override
     public ReminderListResponse getRemindersByBabyIdAndDate(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
         java.time.ZoneId zone = java.time.ZoneId.of("UTC");
         java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);

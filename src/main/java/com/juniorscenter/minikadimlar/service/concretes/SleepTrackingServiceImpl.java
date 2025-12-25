@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.anatations.OwnsBaby;
 import com.juniorscenter.minikadimlar.repository.SleepTrackingRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.SleepTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.CreateSleepTrackingRequest;
@@ -37,46 +38,48 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
         this.babyBusinessRules = babyBusinessRules;
     }
 
-
     @Override
     public SleepTrackingResponse addSleepTrackingManuel(CreateSleepTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         sleepTrackingRules.checkIfEndDateAfterStartDate(
                 request.startedAt() == null ? null : java.util.Date.from(request.startedAt()),
                 request.endedAt() == null ? null : java.util.Date.from(request.endedAt())
         );
 
         SleepTracking entity = sleepTrackingMapper.sleepTrackingFromCreateRequest(request);
+        entity.setBaby(baby);
 
         SleepTracking saved = sleepTrackingRepository.save(entity);
-
         return sleepTrackingMapper.toResponse(saved);
     }
 
     @Override
     public SleepTrackingResponse startSleepTracking(StartSleepTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         sleepTrackingRules.ensureNoActiveSleepForBaby(request.babyId());
-        SleepTracking entity = sleepTrackingMapper.sleepTrackingFromStartRequest(request);
-        SleepTracking saved = sleepTrackingRepository.save(entity);
 
+        SleepTracking entity = sleepTrackingMapper.sleepTrackingFromStartRequest(request);
+        entity.setBaby(baby);
+
+        SleepTracking saved = sleepTrackingRepository.save(entity);
         return sleepTrackingMapper.toResponse(saved);
     }
 
     @Override
     public SleepTrackingResponse endSleepTracking(UpdateSleepTrackingRequest request) {
         SleepTracking entity = sleepTrackingRules.checkIfSleepTrackingExists(request.id());
-        sleepTrackingRules.ensureSleepNotAlreadyEnded(entity);
 
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+
+        sleepTrackingRules.ensureSleepNotAlreadyEnded(entity);
         sleepTrackingRules.checkIfEndDateAfterStartDate(
                 entity.getStartedAt(),
                 request.endedAt() == null ? null : Date.from(request.endedAt())
         );
 
         sleepTrackingMapper.updateSleepSessionFromRequest(request, entity);
-
         SleepTracking saved = sleepTrackingRepository.save(entity);
-
         return sleepTrackingMapper.toResponse(saved);
     }
 
@@ -92,7 +95,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
 
     @Override
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);

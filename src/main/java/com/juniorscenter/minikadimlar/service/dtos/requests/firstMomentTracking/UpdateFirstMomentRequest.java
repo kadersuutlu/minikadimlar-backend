@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Date;
 
 public record UpdateFirstMomentRequest(
-        @NotNull Long babyId,
         @NotBlank String title,
         @NotBlank String notes,
         @NotNull Date date,

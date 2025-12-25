@@ -1,7 +1,9 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.FirstMomentTracking;
+import com.juniorscenter.minikadimlar.repository.BabyRepository;
 import com.juniorscenter.minikadimlar.repository.FirstMomentTrackingRepository;
 import com.juniorscenter.minikadimlar.service.dtos.responses.firstMomentTracking.FirstMomentResponse;
 import org.springframework.context.MessageSource;
@@ -15,11 +17,13 @@ public class FirstMomentTrackingRules {
 
     private final MessageSource messageSource;
     private final FirstMomentTrackingRepository firstMomentTrackingRepository;
+    private  final BabyRepository babyRepository;
 
     public FirstMomentTrackingRules(MessageSource messageSource,
-                                    FirstMomentTrackingRepository firstMomentTrackingRepository) {
+                                    FirstMomentTrackingRepository firstMomentTrackingRepository, BabyRepository babyRepository) {
         this.messageSource = messageSource;
         this.firstMomentTrackingRepository = firstMomentTrackingRepository;
+        this.babyRepository = babyRepository;
     }
 
     public FirstMomentTracking checkIfFirstMomentExists(Long id) {
@@ -32,6 +36,7 @@ public class FirstMomentTrackingRules {
             throw new BusinessException(msg("firstMoment.noRecordsForBaby"));
         }
     }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());

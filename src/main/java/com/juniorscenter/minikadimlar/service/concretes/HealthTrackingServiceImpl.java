@@ -35,36 +35,34 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
 
     @Override
     public HealthTrackingResponse createHealthRecord(CreateHealthTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         var category = healthCategoryRules.getCategoryByNameOrThrow(request.category());
 
         HealthTracking entity = healthTrackingMapper.fromCreateRequest(request);
+        entity.setBaby(baby);
         entity.setCategory(category);
-        HealthTracking saved = healthTrackingRepository.save(entity);
 
+        HealthTracking saved = healthTrackingRepository.save(entity);
         return healthTrackingMapper.toResponse(saved);
     }
 
     @Override
     public List<HealthTrackingResponse> getHealthRecordsByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
 
-        List<HealthTracking> records =
-                healthTrackingRepository.findByBabyId(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
+        List<HealthTracking> records = healthTrackingRepository.findByBabyId(babyId);
         return healthTrackingMapper.toResponseList(records);
     }
 
     @Override
     public List<HealthTrackingResponse> getHealthRecordsByBabyIdAndCategory(Long babyId, String categoryName) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
         var category = healthCategoryRules.getCategoryByNameOrThrow(categoryName);
 
-        List<HealthTracking> records =
-                healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
-
+        List<HealthTracking> records = healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
         return healthTrackingMapper.toResponseList(records);
     }
-
 }
-

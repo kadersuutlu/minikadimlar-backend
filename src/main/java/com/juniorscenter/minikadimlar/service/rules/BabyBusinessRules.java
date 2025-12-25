@@ -3,6 +3,7 @@ package com.juniorscenter.minikadimlar.service.rules;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.utils.SecurityService;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
@@ -19,11 +20,13 @@ public class BabyBusinessRules {
     private final UserRepository userRepository;
     private final MessageSource messageSource;
     private final BabyRepository repository;
+    private final SecurityService securityService;
 
-    public BabyBusinessRules(UserRepository userRepository, MessageSource messageSource, BabyRepository repository) {
+    public BabyBusinessRules(UserRepository userRepository, MessageSource messageSource, BabyRepository repository, SecurityService securityService) {
         this.userRepository = userRepository;
         this.messageSource = messageSource;
         this.repository = repository;
+        this.securityService = securityService;
     }
 
     public Baby checkIfBabyExists(Long babyId) {
@@ -58,6 +61,24 @@ public class BabyBusinessRules {
             throw new BusinessException(msg("validation.invalid"));
         }
     }
+
+    public void checkOwnershipOfBaby(Baby baby) {
+        Long currentUserId = securityService.getAuthenticatedUserId();
+
+        if (baby == null || !baby.getUser().getId().equals(currentUserId)) {
+            throw new AuthorizationException(msg("baby.notaccess"));
+        }
+    }
+
+    public Baby checkOwnershipByBabyId(Long babyId) {
+        Baby baby = repository.findById(babyId)
+                .orElseThrow(() -> new NotFoundException(msg("baby.notfound")));
+
+        checkOwnershipOfBaby(baby);
+
+        return baby;
+    }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());

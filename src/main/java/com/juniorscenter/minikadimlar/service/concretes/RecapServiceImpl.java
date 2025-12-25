@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.anatations.OwnsBaby;
 import org.springframework.stereotype.Service;
 import com.juniorscenter.minikadimlar.service.abstracts.RecapService;
 import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
@@ -53,9 +54,10 @@ public class RecapServiceImpl implements RecapService {
 
     @Override
     public QuarterlyRecapResponse getQuarterlyRecap(QuarterlyRecapRequest request) {
+        babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         Long babyId = request.babyId();
         Integer months = request.months();
-        babyBusinessRules.checkIfBabyExists(babyId);
 
         int m = (months == null || months <= 0) ? 3 : months;
         ZoneId zone = ZoneId.of("UTC");

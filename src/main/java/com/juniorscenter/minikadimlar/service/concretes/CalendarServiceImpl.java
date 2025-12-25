@@ -59,7 +59,7 @@ public class CalendarServiceImpl implements CalendarService {
 
     @Override
     public CalendarDayResponse getDay(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
         ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
         ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);

@@ -21,9 +21,11 @@ public interface FirstMomentTrackingMapper {
     @Mapping(target = "date", expression = "java(toLocalDate(request.date()))")
     FirstMomentTracking fromCreateRequest(CreateFirstMomentRequest request);
 
-    @Mapping(target = "baby.id", source = "babyId")
+    @Mapping(target = "baby", ignore = true)
     @Mapping(target = "date", expression = "java(toLocalDate(request.date()))")
-    void updateFromRequest(UpdateFirstMomentRequest request, @MappingTarget FirstMomentTracking entity);
+    void updateFromRequest(UpdateFirstMomentRequest request,
+                           @MappingTarget FirstMomentTracking entity);
+
 
     @Mapping(target = "babyId", source = "baby.id")
     @Mapping(target = "date", expression = "java(toDate(entity.getDate()))")

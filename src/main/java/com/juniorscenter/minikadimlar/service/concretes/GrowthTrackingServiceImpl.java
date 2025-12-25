@@ -53,31 +53,41 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
 
     @Override
     public HeightResponse createHeight(CreateHeightRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         HeightRecord entity = heightRecordMapper.fromCreateRequest(request);
+        entity.setBaby(baby);
+
         HeightRecord saved = heightRecordRepository.save(entity);
         return heightRecordMapper.toResponse(saved);
     }
 
     @Override
     public WeightResponse createWeight(CreateWeightRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         WeightRecord entity = weightRecordMapper.fromCreateRequest(request);
+        entity.setBaby(baby);
+
         WeightRecord saved = weightRecordRepository.save(entity);
         return weightRecordMapper.toResponse(saved);
     }
 
     @Override
     public HeadCircumferenceResponse createHeadCircumference(CreateHeadCircumferenceRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
         HeadCircumferenceRecord entity = headCircumferenceRecordMapper.fromCreateRequest(request);
+        entity.setBaby(baby);
+
         HeadCircumferenceRecord saved = headCircumferenceRecordRepository.save(entity);
         return headCircumferenceRecordMapper.toResponse(saved);
     }
 
     @Override
     public List<HeightListResponse> getHeightTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
+
         growthTrackingRules.checkIfBabyHasHeightRecords(babyId);
         List<HeightRecord> records = heightRecordRepository.findByBabyId(babyId);
         HeightListResponse response = heightRecordMapper.toListResponse(babyId, records);
@@ -86,7 +96,8 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
 
     @Override
     public List<WeightListResponse> getWeightTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
+
         growthTrackingRules.checkIfBabyHasWeightRecords(babyId);
         List<WeightRecord> records = weightRecordRepository.findByBabyId(babyId);
         WeightListResponse response = weightRecordMapper.toListResponse(babyId, records);
@@ -95,7 +106,9 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
 
     @Override
     public List<HeadCircumferenceListResponse> getHeadCircumferenceTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
+
         growthTrackingRules.checkIfBabyHasHeadCircumferenceRecords(babyId);
         List<HeadCircumferenceRecord> records = headCircumferenceRecordRepository.findByBabyId(babyId);
         HeadCircumferenceListResponse response = headCircumferenceRecordMapper.toListResponse(babyId, records);

@@ -42,19 +42,24 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
 
     @Override
     public NutritionTrackingResponse addBreastFeedingTrackingManuel(CreateBreastFeedingTrackingManuelRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         nutritionTrackingRules.checkIfEndDateAfterStartDate(request.startedAt(), request.endedAt());
 
         BreastFeedingTracking entity = nutritionTrackingMapper.breastFromManual(request);
+        entity.setBaby(baby);
+
         BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);
     }
 
     @Override
     public NutritionTrackingResponse startBreastFeedingTracking(StartBreastFeedingTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         nutritionTrackingRules.ensureNoActiveBreastForBaby(request.babyId());
+
         BreastFeedingTracking entity = nutritionTrackingMapper.breastFromStart(request);
+        entity.setBaby(baby);
+
         BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);
     }
@@ -62,8 +67,12 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public NutritionTrackingResponse endBreastFeedingTracking(EndBreastFeedingTrackingRequest request) {
         BreastFeedingTracking entity = (BreastFeedingTracking) nutritionTrackingRules.checkIfNutritionTrackingExists(request.id());
+
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+
         nutritionTrackingRules.ensureBreastNotAlreadyEnded(entity);
         nutritionTrackingRules.checkIfEndDateAfterStartDate(entity.getStartedAt(), Date.from(request.endedAt()));
+
         entity.setEndedAt(Date.from(request.endedAt()));
         BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);
@@ -71,7 +80,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
 
     @Override
     public NutritionTrackingResponse addBottleFeedingTracking(CreateBottleFeedingTrackingRequest request) {
-        babyBusinessRules.checkIfBabyExists(request.babyId());
+        babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         BottleFeedingTracking entity = nutritionTrackingMapper.bottleFromCreate(request);
         BottleFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);
@@ -79,7 +88,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
 
     @Override
     public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
         List<NutritionTracking> sessions = nutritionTrackingRepository.findByBabyId(babyId);
         List<NutritionTrackingResponse> responses = nutritionTrackingMapper.toResponseList(sessions);
         Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
@@ -88,7 +97,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
 
     @Override
     public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyIdAndDate(Long babyId, Date date) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
