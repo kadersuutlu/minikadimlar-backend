@@ -10,6 +10,7 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.nutritionTracking.N
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/nutrition-tracking")
@@ -21,25 +22,25 @@ public class NutritionTrackingController {
     }
 
     @PostMapping("/breast/manual")
-    public ResponseEntity<NutritionTrackingResponse> addBreastManual(@RequestBody CreateBreastFeedingTrackingManuelRequest request) {
+    public ResponseEntity<NutritionTrackingResponse> addBreastManual(@Valid @RequestBody CreateBreastFeedingTrackingManuelRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.addBreastFeedingTrackingManuel(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PostMapping("/breast/start")
-    public ResponseEntity<NutritionTrackingResponse> startBreast(@RequestBody StartBreastFeedingTrackingRequest request) {
+    public ResponseEntity<NutritionTrackingResponse> startBreast(@Valid @RequestBody StartBreastFeedingTrackingRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.startBreastFeedingTracking(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @PatchMapping("/breast/end")
-    public ResponseEntity<NutritionTrackingResponse> endBreast(@RequestBody EndBreastFeedingTrackingRequest request) {
+    public ResponseEntity<NutritionTrackingResponse> endBreast(@Valid @RequestBody EndBreastFeedingTrackingRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.endBreastFeedingTracking(request);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/bottle/manual")
-    public ResponseEntity<NutritionTrackingResponse> addBottleManual(@RequestBody CreateBottleFeedingTrackingRequest request) {
+    public ResponseEntity<NutritionTrackingResponse> addBottleManual(@Valid @RequestBody CreateBottleFeedingTrackingRequest request) {
         NutritionTrackingResponse response = nutritionTrackingService.addBottleFeedingTracking(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }

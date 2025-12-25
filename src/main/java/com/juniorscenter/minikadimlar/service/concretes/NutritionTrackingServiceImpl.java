@@ -53,6 +53,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public NutritionTrackingResponse startBreastFeedingTracking(StartBreastFeedingTrackingRequest request) {
         babyBusinessRules.checkIfBabyExists(request.babyId());
+        nutritionTrackingRules.ensureNoActiveBreastForBaby(request.babyId());
         BreastFeedingTracking entity = nutritionTrackingMapper.breastFromStart(request);
         BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);
@@ -61,6 +62,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public NutritionTrackingResponse endBreastFeedingTracking(EndBreastFeedingTrackingRequest request) {
         BreastFeedingTracking entity = (BreastFeedingTracking) nutritionTrackingRules.checkIfNutritionTrackingExists(request.id());
+        nutritionTrackingRules.ensureBreastNotAlreadyEnded(entity);
         nutritionTrackingRules.checkIfEndDateAfterStartDate(entity.getStartedAt(), Date.from(request.endedAt()));
         entity.setEndedAt(Date.from(request.endedAt()));
         BreastFeedingTracking saved = nutritionTrackingRepository.save(entity);
@@ -78,7 +80,6 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyId(Long babyId) {
         babyBusinessRules.checkIfBabyExists(babyId);
-        nutritionTrackingRules.checkIfBabyHasNutritionRecords(babyId);
         List<NutritionTracking> sessions = nutritionTrackingRepository.findByBabyId(babyId);
         List<NutritionTrackingResponse> responses = nutritionTrackingMapper.toResponseList(sessions);
         Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
@@ -98,7 +99,6 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
         List<NutritionTracking> allSessions = nutritionTrackingRepository.findByBabyId(babyId);
         List<NutritionTrackingResponse> responses = nutritionTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
         Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
-        nutritionTrackingRules.checkIfNoNutritionRecordsForDate(responses);
         return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));
 
     }

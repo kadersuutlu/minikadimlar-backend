@@ -109,6 +109,20 @@ public class NutritionTrackingRules {
         }
     }
 
+    public void ensureNoActiveBreastForBaby(Long babyId) {
+        boolean activeExists = nutritionTrackingRepository.findByBabyId(babyId).stream()
+                .anyMatch(t -> t instanceof BreastFeedingTracking && t.getEndedAt() == null);
+        if (activeExists) {
+            throw new BusinessException(msg("nutritionTracking.breast.active.exists"));
+        }
+    }
+
+    public void ensureBreastNotAlreadyEnded(BreastFeedingTracking entity) {
+        if (entity.getEndedAt() != null) {
+            throw new BusinessException(msg("nutritionTracking.breast.alreadyEnded"));
+        }
+    }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());}
