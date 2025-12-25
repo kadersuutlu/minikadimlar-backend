@@ -48,18 +48,23 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
     @Override
     public List<HealthTrackingResponse> getHealthRecordsByBabyId(Long babyId) {
         babyBusinessRules.checkIfBabyExists(babyId);
-        healthTrackingRules.checkIfBabyHasHealthTrackingRecords(babyId);
-        List<HealthTracking> records = healthTrackingRepository.findByBabyId(babyId);
+
+        List<HealthTracking> records =
+                healthTrackingRepository.findByBabyId(babyId);
+
         return healthTrackingMapper.toResponseList(records);
     }
 
     @Override
     public List<HealthTrackingResponse> getHealthRecordsByBabyIdAndCategory(Long babyId, String categoryName) {
         babyBusinessRules.checkIfBabyExists(babyId);
-        healthTrackingRules.checkIfBabyHasHealthTrackingRecordsByCategory(babyId, categoryName);
         var category = healthCategoryRules.getCategoryByNameOrThrow(categoryName);
-        List<HealthTracking> records = healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
+
+        List<HealthTracking> records =
+                healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
+
         return healthTrackingMapper.toResponseList(records);
     }
+
 }
 
