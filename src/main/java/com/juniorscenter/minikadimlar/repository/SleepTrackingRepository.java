@@ -14,5 +14,7 @@ public interface SleepTrackingRepository extends JpaRepository<SleepTracking, Lo
 
     List<SleepTracking> findByBabyIdAndStartedAtBetween(Long babyId, Date startOfDay, Date endOfDay);
 
+    boolean existsByBabyIdAndEndedAtIsNull(Long babyId);
+
 
 }

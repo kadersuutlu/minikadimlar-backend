@@ -74,6 +74,19 @@ public class SleepTrackingRules {
         }
     }
 
+    public void ensureNoActiveSleepForBaby(Long babyId) {
+        boolean activeExists = sleepTrackingRepository.existsByBabyIdAndEndedAtIsNull(babyId);
+        if (activeExists) {
+            throw new BusinessException(msg("sleepTracking.active.exists"));
+        }
+    }
+
+    public void ensureSleepNotAlreadyEnded(SleepTracking entity) {
+        if (entity.getEndedAt() != null) {
+            throw new BusinessException(msg("sleepTracking.alreadyEnded"));
+        }
+    }
+
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }

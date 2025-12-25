@@ -56,6 +56,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     @Override
     public SleepTrackingResponse startSleepTracking(StartSleepTrackingRequest request) {
         babyBusinessRules.checkIfBabyExists(request.babyId());
+        sleepTrackingRules.ensureNoActiveSleepForBaby(request.babyId());
         SleepTracking entity = sleepTrackingMapper.sleepTrackingFromStartRequest(request);
         SleepTracking saved = sleepTrackingRepository.save(entity);
 
@@ -65,6 +66,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     @Override
     public SleepTrackingResponse endSleepTracking(UpdateSleepTrackingRequest request) {
         SleepTracking entity = sleepTrackingRules.checkIfSleepTrackingExists(request.id());
+        sleepTrackingRules.ensureSleepNotAlreadyEnded(entity);
 
         sleepTrackingRules.checkIfEndDateAfterStartDate(
                 entity.getStartedAt(),
@@ -81,7 +83,6 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     @Override
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyId(Long babyId) {
         babyBusinessRules.checkIfBabyExists(babyId);
-        sleepTrackingRules.checkIfBabyHasSleepRecords(babyId);
 
         List<SleepTracking> sessions = sleepTrackingRepository.findByBabyId(babyId);
         List<SleepTrackingResponse> sessionResponses = sleepTrackingMapper.toResponseList(sessions);
@@ -102,7 +103,6 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
         List<SleepTracking> allSessions = sleepTrackingRepository.findByBabyId(babyId);
 
         List<SleepTrackingResponse> clippedResponses = sleepTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
-        sleepTrackingRules.checkIfNoSleepRecordsForDate(clippedResponses);
 
         return List.of(new SleepTrackingListResponse(babyId, clippedResponses));
     }
