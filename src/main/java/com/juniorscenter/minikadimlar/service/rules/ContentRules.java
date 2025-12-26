@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.Content;
 import com.juniorscenter.minikadimlar.entity.enums.ContentAudience;
 import com.juniorscenter.minikadimlar.repository.ContentRepository;
@@ -25,27 +26,26 @@ public class ContentRules {
     }
 
     public Content checkIfContentExists(Long id){
+        if (id == null || id <= 0) {
+            throw new BusinessException(msg("validation.invalid"));
+        }
         return contentRepository.findById(id).
-                orElseThrow(()-> new BusinessException(msg("content.notFound")));
+                orElseThrow(()-> new NotFoundException(msg("content.notFound")));
     }
 
     public List<Content> checkIfContentListExists() {
-        List<Content> contents = contentRepository.findAll();
-        if (contents.isEmpty()) {
-            throw new BusinessException(msg("content.notFound"));
-        }
-        return contents;
+        return contentRepository.findAll();
     }
 
     public List<Content> checkIfContentListByAudienceExists(ContentAudience audience) {
-        List<Content> contents = contentRepository.findByContentAudience(audience);
-        if (contents.isEmpty()) {
-            throw new BusinessException(msg("content.notFound.forAudience"));
-        }
-        return contents;
+        return contentRepository.findByContentAudience(audience);
     }
 
     public List<Content> checkIfContentListByKeywordExists(String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            throw new BusinessException(msg("validation.invalid"));
+        }
+
         List<Content> allContents = checkIfContentListExists();
 
         String key = keyword.toLowerCase();
@@ -68,10 +68,6 @@ public class ContentRules {
         List<Content> filtered = Stream.of(titleMatches, summaryMatches, textMatches)
                 .flatMap(List::stream)
                 .toList();
-
-        if (filtered.isEmpty()) {
-            throw new BusinessException(msg("content.notFound.forKeyword"));
-        }
 
         return filtered;
     }

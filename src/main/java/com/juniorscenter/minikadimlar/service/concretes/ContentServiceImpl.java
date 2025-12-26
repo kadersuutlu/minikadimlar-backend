@@ -35,19 +35,19 @@ public class ContentServiceImpl implements ContentService {
     @Override
     public List<ContentListResponse> getContentList() {
         List<Content> contentList = contentRules.checkIfContentListExists();
-        return List.of(contentMapper.toListResponse(contentList));
+        return List.of(new ContentListResponse(contentMapper.toResponseList(contentList)));
     }
 
     @Override
     public List<ContentListResponse> getContentListByContentAudience(ContentAudience contentAudience) {
         List<Content> contentList = contentRules.checkIfContentListByAudienceExists(contentAudience);
 
-        return List.of(contentMapper.toListResponse(contentList));
+        return List.of(new ContentListResponse(contentMapper.toResponseList(contentList)));
     }
 
     @Override
     public List<ContentListResponse> searchContent(String keyword) {
         List<Content> filtered = contentRules.checkIfContentListByKeywordExists(keyword);
-        return List.of(contentMapper.toListResponse(filtered));
+        return List.of(new ContentListResponse(contentMapper.toResponseList(filtered)));
     }
 }
