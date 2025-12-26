@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.entity.SleepTracking;
 import com.juniorscenter.minikadimlar.entity.HeightRecord;
 import com.juniorscenter.minikadimlar.entity.WeightRecord;
@@ -11,6 +12,12 @@ import java.util.*;
 
 @Service
 public class RecapRules {
+
+    public void checkMonths(Integer months) {
+        if (months != null && months < 1) {
+            throw new BusinessException("getQuarterlyRecap.months: '1' değerinden büyük ya da eşit olmalı");
+        }
+    }
 
     public long computeDistinctSleepDays(List<SleepTracking> sleeps, Date winStart, Date winEnd, ZoneId zone) {
         if (sleeps == null || sleeps.isEmpty()) return 0L;

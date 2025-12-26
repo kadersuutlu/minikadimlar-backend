@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.List;
 
 @Component
@@ -27,8 +28,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String jwtHeader = request.getHeader("Authorization");
-        if (jwtHeader!=null && jwtHeader.startsWith("Bearer ")){
-            String jwt = jwtHeader.substring(7);
+        if (jwtHeader != null) {
+            String trimmed = jwtHeader.trim();
+            if (trimmed.toLowerCase(Locale.ROOT).startsWith("bearer")) {
+                String jwt = trimmed.substring("bearer".length()).trim();
+                if (jwt.isEmpty()) {
+                    filterChain.doFilter(request, response);
+                    return;
+                }
             String email = jwtService.extractEmail(jwt);
             List<String> roles = jwtService.extractRoles(jwt);
             List<SimpleGrantedAuthority> authorities = roles.stream().map(SimpleGrantedAuthority::new).toList();
@@ -36,6 +43,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email,null,authorities);
                 token.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(token);
+            }
             }
         }
         filterChain.doFilter(request,response);

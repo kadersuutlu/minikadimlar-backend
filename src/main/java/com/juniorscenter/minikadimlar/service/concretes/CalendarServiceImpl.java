@@ -8,7 +8,6 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarCa
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarDayResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarItem;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -184,7 +183,7 @@ public class CalendarServiceImpl implements CalendarService {
         }
 
         if (items.isEmpty()) {
-            throw new BusinessException("event.noItemsForDate");
+            return new CalendarDayResponse(babyId, Date.from(startZdt.toInstant()), List.of());
         }
 
         items = items.stream()

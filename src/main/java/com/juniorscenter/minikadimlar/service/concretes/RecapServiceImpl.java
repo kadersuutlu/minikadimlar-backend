@@ -1,6 +1,5 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.anatations.OwnsBaby;
 import org.springframework.stereotype.Service;
 import com.juniorscenter.minikadimlar.service.abstracts.RecapService;
 import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
@@ -59,7 +58,9 @@ public class RecapServiceImpl implements RecapService {
         Long babyId = request.babyId();
         Integer months = request.months();
 
-        int m = (months == null || months <= 0) ? 3 : months;
+        recapRules.checkMonths(months);
+
+        int m = (months == null) ? 3 : months;
         ZoneId zone = ZoneId.of("UTC");
         ZonedDateTime endZdt = ZonedDateTime.now(zone).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
         ZonedDateTime startZdt = endZdt.minusMonths(m).withHour(0).withMinute(0).withSecond(0).withNano(0);
