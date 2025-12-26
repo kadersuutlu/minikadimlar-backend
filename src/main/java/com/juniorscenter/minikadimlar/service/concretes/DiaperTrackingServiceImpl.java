@@ -37,6 +37,8 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
     @Override
     public DiaperTrackingResponse createDiaperTracking(CreateDiaperTrackingRequest request) {
         Baby baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+        diaperTrackingRules.checkIfDateIsNotInFuture(request.date());
+
         DiaperTracking entity = diaperTrackingMapper.diaperTrackingFromCreateRequest(request);
 
         entity.setBaby(baby);
@@ -67,7 +69,6 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
 
         List<DiaperTracking> sessions = diaperTrackingRepository.findByBabyIdAndDateBetween(babyId, startOfDay, endOfDay);
         List<DiaperTrackingResponse> sessionsResponse = diaperTrackingMapper.toListResponse(sessions);
-        diaperTrackingRules.checkIfNoDiaperRecordsForDate(sessionsResponse);
 
         return List.of(new DiaperTrackingListResponse(babyId, sessionsResponse));
     }

@@ -8,6 +8,8 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+
 @Service
 public class DiaperTrackingRules {
     private final MessageSource messageSource;
@@ -34,6 +36,13 @@ public class DiaperTrackingRules {
             throw new BusinessException(msg("diaperTracking.noRecordsForDate"));
         }
     }
+
+    public void checkIfDateIsNotInFuture(Instant date) {
+        if (date.isAfter(Instant.now())) {
+            throw new BusinessException(msg("diaperTracking.futureDateNotAllowed"));
+        }
+    }
+
 
 
     private String msg(String key) {
