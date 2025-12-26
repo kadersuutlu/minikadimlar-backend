@@ -54,7 +54,6 @@ public class ReadingListServiceImpl implements ReadingListService {
     public ReadingListListResponse getReadingListByAudience(Long userId, ContentAudience audience) {
         List<ReadingList> entities = readingListRepository.findByUserIdAndContentContentAudience(userId, audience);
         List<ReadingListResponse> responses = readingListMapper.toResponseList(entities);
-        readingListRules.checkIfNoReadingListForAudience(audience, responses);
 
         return new ReadingListListResponse(userId, responses);
     }

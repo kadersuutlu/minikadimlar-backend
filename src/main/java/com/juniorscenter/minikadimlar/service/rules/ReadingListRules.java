@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.ReadingList;
 import com.juniorscenter.minikadimlar.entity.enums.ContentAudience;
 import com.juniorscenter.minikadimlar.repository.ReadingListRepository;
@@ -29,7 +30,7 @@ public class ReadingListRules {
 
     public ReadingList checkIfReadingListEntryExists(Long userId, Long contentId) {
         return readingListRepository.findByUserIdAndContentId(userId, contentId)
-                .orElseThrow(() -> new BusinessException(msg("readingList.notFound")));
+                .orElseThrow(() -> new NotFoundException(msg("readingList.notFound")));
     }
 
     public void checkIfNoReadingListForAudience(ContentAudience audience,
@@ -44,5 +45,6 @@ public class ReadingListRules {
     }
 
     private String msg(String key) {
-        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());}
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
+    }
 }
