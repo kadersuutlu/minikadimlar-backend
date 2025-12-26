@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.service.abstracts.EventService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateAppointmentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateReminderRequest;
@@ -7,6 +8,9 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentLi
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderResponse;
+import jakarta.validation.Valid;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,13 +26,15 @@ import java.util.Date;
 @RequestMapping("/api/events")
 public class EventController {
     private final EventService eventService;
+    private final MessageSource messageSource;
 
-    public EventController(EventService eventService) {
+    public EventController(EventService eventService, MessageSource messageSource) {
         this.eventService = eventService;
+        this.messageSource = messageSource;
     }
 
     @PostMapping("/appointments")
-    public ResponseEntity<AppointmentResponse> createAppointment(@RequestBody CreateAppointmentRequest request) {
+    public ResponseEntity<AppointmentResponse> createAppointment(@RequestBody @Valid CreateAppointmentRequest request) {
         AppointmentResponse response = eventService.createAppointment(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
@@ -51,7 +57,7 @@ public class EventController {
 
 
     @PostMapping("/reminders")
-    public ResponseEntity<ReminderResponse> createReminder(@RequestBody CreateReminderRequest request) {
+    public ResponseEntity<ReminderResponse> createReminder(@RequestBody @Valid CreateReminderRequest request) {
         ReminderResponse response = eventService.createReminder(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
@@ -87,7 +93,11 @@ public class EventController {
             DateTimeFormatter trFmt = DateTimeFormatter.ofPattern("dd.MM.yyyy");
             return LocalDate.parse(value, trFmt);
         } catch (DateTimeParseException ex) {
-            throw new IllegalArgumentException("Invalid date format. Use yyyy-MM-dd or dd.MM.yyyy");
+            throw new BusinessException(msg("validation.invalid"));
         }
+    }
+
+    private String msg(String key) {
+        return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }
 }

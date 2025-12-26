@@ -44,6 +44,8 @@ public class EventServiceImpl implements EventService {
     public AppointmentResponse createAppointment(CreateAppointmentRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
 
+        eventRules.checkIfDateIsNotInPast(request.date());
+
         eventRules.checkForConflictingEvents(request.babyId(), request.date(), null);
 
         Event entity = appointmentMapper.toEntity(request);
@@ -55,6 +57,8 @@ public class EventServiceImpl implements EventService {
     @Override
     public ReminderResponse createReminder(CreateReminderRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+
+        eventRules.checkIfDateIsNotInPast(request.date());
 
         eventRules.checkForConflictingEvents(request.babyId(), request.date(), null);
 
@@ -90,7 +94,6 @@ public class EventServiceImpl implements EventService {
         List<AppointmentResponse> data = events.stream()
                 .map(appointmentMapper::toResponse)
                 .collect(Collectors.toList());
-        eventRules.checkIfNoAppointmentsForDate((java.util.List<?>) data);
         return new AppointmentListResponse(babyId, data);
     }
 
@@ -118,7 +121,6 @@ public class EventServiceImpl implements EventService {
         List<ReminderResponse> data = events.stream()
                 .map(reminderMapper::toResponse)
                 .collect(Collectors.toList());
-        eventRules.checkIfNoRemindersForDate((java.util.List<?>) data);
         return new ReminderListResponse(babyId, data);
     }
 }

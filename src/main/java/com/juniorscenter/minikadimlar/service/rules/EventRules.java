@@ -57,6 +57,16 @@ public class EventRules {
         }
     }
 
+    public void checkIfDateIsNotInPast(Date date) {
+        if (date == null) {
+            throw new BusinessException(msg("validation.invalid"));
+        }
+        Date now = new Date();
+        if (date.before(now)) {
+            throw new BusinessException(msg("event.pastDateNotAllowed"));
+        }
+    }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());}
