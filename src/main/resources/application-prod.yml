@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: ${JDBC_DATABASE_URL:}
+    username: ${JDBC_DATABASE_USERNAME:}
+    password: ${JDBC_DATABASE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+
+onesignal:
+  app-id: ${ONESIGNAL_APP_ID:}
+  rest-api-key: ${ONESIGNAL_REST_API_KEY:}
+
+notifications:
+  scheduler:
+    fixed-delay-ms: ${NOTIFICATIONS_SCHEDULER_FIXED_DELAY_MS:60000}
+    lookback-ms: ${NOTIFICATIONS_SCHEDULER_LOOKBACK_MS:120000}
+    lookahead-ms: ${NOTIFICATIONS_SCHEDULER_LOOKAHEAD_MS:120000}
+
+file:
+  storage:
+    type: ${FILE_STORAGE_TYPE:supabase}
+
+supabase:
+  url: ${SUPABASE_URL:}
+  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+  storage:
+    bucket: ${SUPABASE_STORAGE_BUCKET:}

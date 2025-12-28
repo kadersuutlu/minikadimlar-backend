@@ -14,8 +14,7 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.firstMomentTracking
 import com.juniorscenter.minikadimlar.service.mappers.FirstMomentTrackingMapper;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import com.juniorscenter.minikadimlar.service.rules.FirstMomentTrackingRules;
-import com.juniorscenter.minikadimlar.core.file.FileHelper;
-import org.springframework.beans.factory.annotation.Value;
+import com.juniorscenter.minikadimlar.core.file.FileStorageService;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
@@ -34,7 +33,7 @@ public class FirstMomentTrackingServiceImpl implements FirstMomentTrackingServic
     private final BabyBusinessRules babyBusinessRules;
     private final UserRepository userRepository;
     private final MessageSource messageSource;
-    private final FileHelper fileHelper;
+    private final FileStorageService fileStorageService;
 
     public FirstMomentTrackingServiceImpl(
             FirstMomentTrackingRepository repository,
@@ -42,14 +41,14 @@ public class FirstMomentTrackingServiceImpl implements FirstMomentTrackingServic
             FirstMomentTrackingRules rules,
             BabyBusinessRules babyBusinessRules,
             UserRepository userRepository, MessageSource messageSource,
-            @Value("${file.upload-dir:uploads}") String uploadDir) {
+            FileStorageService fileStorageService) {
         this.repository = repository;
         this.mapper = mapper;
         this.rules = rules;
         this.babyBusinessRules = babyBusinessRules;
         this.userRepository = userRepository;
         this.messageSource = messageSource;
-        this.fileHelper = new FileHelper(uploadDir);
+        this.fileStorageService = fileStorageService;
     }
 
     @Override
@@ -61,8 +60,8 @@ public class FirstMomentTrackingServiceImpl implements FirstMomentTrackingServic
         entity.setBaby(baby);
 
         if (photoFile != null && !photoFile.isEmpty()) {
-            String fileName = fileHelper.saveFile(photoFile);
-            entity.setPhoto(fileName);
+            String stored = fileStorageService.save(photoFile, "first-moments");
+            entity.setPhoto(stored);
         }
 
         FirstMomentTracking saved = repository.save(entity);
@@ -79,10 +78,10 @@ public class FirstMomentTrackingServiceImpl implements FirstMomentTrackingServic
 
         if (photoFile != null && !photoFile.isEmpty()) {
             if (entity.getPhoto() != null && !entity.getPhoto().isEmpty()) {
-                fileHelper.deleteFile(entity.getPhoto());
+                fileStorageService.delete(entity.getPhoto());
             }
-            String fileName = fileHelper.saveFile(photoFile);
-            entity.setPhoto(fileName);
+            String stored = fileStorageService.save(photoFile, "first-moments");
+            entity.setPhoto(stored);
         }
 
         mapper.updateFromRequest(request, entity);

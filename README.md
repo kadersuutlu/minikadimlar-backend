@@ -667,6 +667,80 @@ Base: /api/recap
 
 ---
 
+## 14) Notifications
+Base: /api
+
+> Bu bölüm, mobil tarafta push + uygulama içi bildirim ekranı için gereken entegrasyonu anlatır.
+
+### 14.1 Cihaz Token Kaydı (OneSignal)
+- Amaç: Uygulama kapalıyken de bildirim gelebilmesi için cihazın OneSignal kimliğini backend’e kaydetmek.
+- Not: Mobil taraf OneSignal SDK ile bir "player/subscription id" üretir. Bu değer backend’e gönderilir.
+- Auth gerekir: Authorization: Bearer <accessToken>
+- URL: POST /api/device-tokens/register
+- Request (RegisterDeviceTokenRequest)
+```json
+{
+  "token": "<onesignal_player_id>",
+  "platform": "ios" 
+}
+```
+- Response 201 Created (DeviceTokenResponse)
+```json
+{
+  "id": 1,
+  "provider": "onesignal",
+  "token": "<onesignal_player_id>",
+  "platform": "ios",
+  "active": true,
+  "lastSeenAt": "2025-12-14T09:30:00"
+}
+```
+
+### 14.2 Bildirim Listeleme (Uygulama İçi Bildirimler)
+- Auth gerekir: Authorization: Bearer <accessToken>
+- URL: GET /api/notifications
+- Query Params:
+  - unreadOnly: true|false (default false)
+- Response 200 OK (NotificationListResponse)
+```json
+{
+  "notifications": [
+    {
+      "id": 10,
+      "title": "Aşı Randevusu",
+      "body": "3. ay kontrol",
+      "type": "APPOINTMENT",
+      "data": null,
+      "read": false,
+      "createdAt": "2025-12-14T09:30:00"
+    }
+  ]
+}
+```
+
+### 14.3 Bildirimi Okundu İşaretleme
+- Auth gerekir: Authorization: Bearer <accessToken>
+- URL: PATCH /api/notifications/{id}/read
+- Response 200 OK (NotificationResponse)
+
+### 14.4 Push Bildirimler Nasıl Üretilir?
+- Backend belirli aralıklarla (scheduler) yaklaşan Event kayıtlarını tarar:
+  - /api/events altında oluşturulan APPOINTMENT ve REMINDER kayıtları
+- Zamanı gelen event için:
+  - notifications tablosuna kayıt atılır (uygulama içi liste için)
+  - ilgili kullanıcının device_tokens kayıtlarına push gönderilir (OneSignal)
+- Randevu bildirim zamanları (örnek):
+  - 7 gün önce
+  - 2 gün önce
+  - 1 gün önce
+  - aynı gün
+- Tekrarı engelleme:
+  - notifications kaydı kaynak bilgisiyle tutulur: sourceType="EVENT", sourceId=<eventId>
+  - aynı event için farklı zamanlar için sourceKey kullanılır (örn. "D-7", "D-2", "D-1", "D-0")
+  - aynı event + aynı sourceKey için tekrar kayıt atılmaya çalışılırsa unique kısıt nedeniyle tekrar oluşmaz.
+
+---
+
 ## Notlar
 - Body’de ISO‑8601 Instant kullanın (örn. 2025-12-14T09:30:00Z)
 - Multipart isteklerde request JSON string, photo binary dosyadır

@@ -2,7 +2,7 @@ package com.juniorscenter.minikadimlar.service.concretes;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthenticationException;
-import com.juniorscenter.minikadimlar.core.file.FileHelper;
+import com.juniorscenter.minikadimlar.core.file.FileStorageService;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
@@ -15,7 +15,6 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.baby.UpdateBabyReque
 import com.juniorscenter.minikadimlar.service.dtos.responses.baby.UpdateBabyResponse;
 import com.juniorscenter.minikadimlar.service.mappers.BabyMapper;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -33,20 +32,20 @@ public class BabyServiceImpl implements BabyService {
     private final BabyMapper mapper;
     private final BabyBusinessRules businessRules;
     private final MessageSource messageSource;
-    private final FileHelper fileHelper;
+    private final FileStorageService fileStorageService;
 
     public BabyServiceImpl(BabyRepository repository,
                            UserRepository userRepository,
                            BabyMapper mapper,
                            BabyBusinessRules businessRules,
                            MessageSource messageSource,
-                           @Value("${file.upload-dir:uploads}") String uploadDir) {
+                           FileStorageService fileStorageService) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.mapper = mapper;
         this.businessRules = businessRules;
         this.messageSource = messageSource;
-        this.fileHelper = new FileHelper(uploadDir);
+        this.fileStorageService = fileStorageService;
     }
 
     @Override
@@ -59,8 +58,8 @@ public class BabyServiceImpl implements BabyService {
         baby.setUser(businessRules.checkIfUserExists(userId));
 
         if (photoFile != null && !photoFile.isEmpty()) {
-            String photoFileName = fileHelper.saveFile(photoFile);
-            baby.setPhoto(photoFileName);
+            String stored = fileStorageService.save(photoFile, "babies");
+            baby.setPhoto(stored);
         }
 
         Baby savedBaby = repository.save(baby);
@@ -109,10 +108,10 @@ public class BabyServiceImpl implements BabyService {
         
         if (photoFile != null && !photoFile.isEmpty()) {
             if (existing.getPhoto() != null && !existing.getPhoto().isEmpty()) {
-                fileHelper.deleteFile(existing.getPhoto());
+                fileStorageService.delete(existing.getPhoto());
             }
-            String photoFileName = fileHelper.saveFile(photoFile);
-            existing.setPhoto(photoFileName);
+            String stored = fileStorageService.save(photoFile, "babies");
+            existing.setPhoto(stored);
         }
         existing.setUser(existing.getUser());
         
