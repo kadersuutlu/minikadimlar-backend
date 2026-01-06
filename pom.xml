@@ -150,13 +150,4 @@
         </plugins>
     </build>
 
-    <profiles>
-        <profile>
-            <id>render</id>
-            <properties>
-                <java.version>21</java.version>
-            </properties>
-        </profile>
-    </profiles>
-
 </project>
