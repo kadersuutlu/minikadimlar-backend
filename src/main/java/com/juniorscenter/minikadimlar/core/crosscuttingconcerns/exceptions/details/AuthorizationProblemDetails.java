@@ -3,10 +3,10 @@ package com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.deta
 import org.springframework.http.HttpStatus;
 
 public class AuthorizationProblemDetails extends ProblemDetails {
-    public AuthorizationProblemDetails(String detail) {
+    public AuthorizationProblemDetails(String detail, HttpStatus httpStatus) {
         setTitle("Authorization Error");
         setDetail(detail);
         setType("https://minikadimlar.com/problems/authorization");
-        setStatus(HttpStatus.FORBIDDEN.toString());
+        setStatus(httpStatus.toString());
     }
 }

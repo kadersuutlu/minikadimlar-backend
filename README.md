@@ -176,6 +176,10 @@ Base: /api/baby
 }
 ```
 
+### 2.5 Bebek Sil
+- URL: DELETE /api/baby/{id}
+- Response 204 No Content
+
 ---
 
 ## 3) Sleep Tracking
@@ -231,6 +235,10 @@ Base: /api/sleep-tracking
 ```json
 { "id": 11, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
 ```
+
+### 3.6 Uyku Kaydı Sil
+- URL: DELETE /api/sleep-tracking/{id}
+- Response 204 No Content
 
 ---
 
@@ -301,6 +309,10 @@ Base: /api/nutrition-tracking
 ```json
 { "id": 32, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20, "breastSide": "LEFT" }
 ```
+
+### 4.7 Beslenme Kaydı Sil
+- URL: DELETE /api/nutrition-tracking/{id}
+- Response 204 No Content
 
 ---
 
@@ -376,6 +388,18 @@ Base: /api/growth-tracking
 { "id": 42, "headCircumference": 41.2, "headCircumferenceDate": "2025-12-14T00:00:00Z" }
 ```
 
+### 5.7 Boy Kaydı Sil
+- URL: DELETE /api/growth-tracking/height/{id}
+- Response 204 No Content
+
+### 5.8 Kilo Kaydı Sil
+- URL: DELETE /api/growth-tracking/weight/{id}
+- Response 204 No Content
+
+### 5.9 Baş Çevresi Kaydı Sil
+- URL: DELETE /api/growth-tracking/head-circumference/{id}
+- Response 204 No Content
+
 ---
 
 ## 6) Diaper Tracking
@@ -408,6 +432,10 @@ Base: /api/diaper-tracking
 { "id": 50, "date": "2025-12-14T09:00:00Z" }
 ```
 
+### 6.4 Bez Kaydı Sil
+- URL: DELETE /api/diaper-tracking/{id}
+- Response 204 No Content
+
 ---
 
 ## 7) Health Tracking
@@ -438,6 +466,10 @@ Base: /api/health-tracking
 ### 7.3 Kategoriye Göre Liste
 - URL: GET /api/health-tracking/babies/{babyId}/by-category?category=vaccine
 - Response 200 OK (liste formatı)
+
+### 7.4 Sağlık Kaydı Sil
+- URL: DELETE /api/health-tracking/{id}
+- Response 204 No Content
 
 ---
 
@@ -481,6 +513,10 @@ Base: /api/first-moments
 { "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photo": "..." } ] }
 ```
 
+### 8.4 İlk An Sil
+- URL: DELETE /api/first-moments/{id}
+- Response 204 No Content
+
 ---
 
 ## 9) Content
@@ -521,6 +557,10 @@ Base: /api/content
   { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
 ]
 ```
+
+### 9.5 İçerik Sil
+- URL: DELETE /api/content/{id}
+- Response 204 No Content
 
 ---
 
@@ -609,6 +649,10 @@ Base: /api/events
 ```json
 { "babyId": 1, "data": [ { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" } ] }
 ```
+
+### 11.7 Event Sil
+- URL: DELETE /api/events/{id}
+- Response 204 No Content
 
 ---
 
@@ -746,3 +790,90 @@ Base: /api
 - Multipart isteklerde request JSON string, photo binary dosyadır
 - Query date iki formatı destekler: yyyy-MM-dd veya dd.MM.yyyy
 - Sunucu tarafı hesaplamalarda UTC kullanılır
+
+---
+
+## Hata Yanıt Formatı 
+
+> Hata durumlarında backend `ProblemDetails` tabanlı bir JSON döner.
+> Tüm hata yanıtlarında ortak alanlar:
+> - title
+> - detail
+> - status
+> - type
+
+### 1) Validation Hatası (400 Bad Request)
+- Örnek senaryo: body validation (örn. zorunlu alan eksik)
+- Response Body (ValidationProblemDetails)
+```json
+{
+  "title": "Validation Exception",
+  "detail": "Validation Rule Problems",
+  "status": "400 BAD_REQUEST",
+  "type": "https://minikadimlar.com/problems/validation",
+  "errors": {
+    "email": "Geçerli bir e-posta adresi giriniz",
+    "password": "{0} zorunludur"
+  }
+}
+```
+
+### 2) Business Hatası (400 Bad Request)
+- Örnek senaryo: iş kuralı ihlali (BusinessException)
+- Response Body (BusinessProblemDetails)
+```json
+{
+  "title": "Business Rule Violation",
+  "detail": "Past dates are not allowed.",
+  "status": "400 BAD_REQUEST",
+  "type": "https://minikadimlar.com/problems/business"
+}
+```
+
+### 3) Authentication Hatası (401 Unauthorized)
+- Örnek senaryo: token yok/geçersiz
+- Response Body (AuthorizationProblemDetails)
+```json
+{
+  "title": "Authorization Error",
+  "detail": "Auth unauthorized.",
+  "status": "401 UNAUTHORIZED",
+  "type": "https://minikadimlar.com/problems/authorization"
+}
+```
+
+### 4) Authorization Hatası (403 Forbidden)
+- Örnek senaryo: kullanıcı ilgili bebeğe erişemez
+- Response Body (AuthorizationProblemDetails)
+```json
+{
+  "title": "Authorization Error",
+  "detail": "Bu bebeğe erişemezsiniz",
+  "status": "403 FORBIDDEN",
+  "type": "https://minikadimlar.com/problems/authorization"
+}
+```
+
+### 5) Not Found (404 Not Found)
+- Örnek senaryo: id ile kayıt bulunamadı (NotFoundException)
+- Response Body (NotFoundProblemDetails)
+```json
+{
+  "title": "Not Found",
+  "detail": "Event not found.",
+  "status": "404 NOT_FOUND",
+  "type": "https://minikadimlar.com/problems/not-found"
+}
+```
+
+### 6) Internal Server Error (500)
+- Örnek senaryo: beklenmeyen hata (InternalServerException)
+- Response Body (InternalServerProblemDetails)
+```json
+{
+  "title": "Internal Server Error",
+  "detail": "Unexpected error",
+  "status": "500 INTERNAL_SERVER_ERROR",
+  "type": "https://minikadimlar.com/problems/internal"
+}
+```

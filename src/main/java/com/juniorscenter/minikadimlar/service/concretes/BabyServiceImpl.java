@@ -6,6 +6,7 @@ import com.juniorscenter.minikadimlar.core.file.FileStorageService;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
+import com.juniorscenter.minikadimlar.repository.FirstMomentTrackingRepository;
 import com.juniorscenter.minikadimlar.repository.UserRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.BabyService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.baby.AddBabyRequest;
@@ -21,8 +22,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.List;
+import java.util.ArrayList;
 
 @Service
 public class BabyServiceImpl implements BabyService {
@@ -33,19 +38,22 @@ public class BabyServiceImpl implements BabyService {
     private final BabyBusinessRules businessRules;
     private final MessageSource messageSource;
     private final FileStorageService fileStorageService;
+    private final FirstMomentTrackingRepository firstMomentTrackingRepository;
 
     public BabyServiceImpl(BabyRepository repository,
                            UserRepository userRepository,
                            BabyMapper mapper,
                            BabyBusinessRules businessRules,
                            MessageSource messageSource,
-                           FileStorageService fileStorageService) {
+                           FileStorageService fileStorageService,
+                           FirstMomentTrackingRepository firstMomentTrackingRepository) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.mapper = mapper;
         this.businessRules = businessRules;
         this.messageSource = messageSource;
         this.fileStorageService = fileStorageService;
+        this.firstMomentTrackingRepository = firstMomentTrackingRepository;
     }
 
     @Override
@@ -120,6 +128,7 @@ public class BabyServiceImpl implements BabyService {
     }
 
     @Override
+    @Transactional
     public void deleteBaby(Long id) {
         Baby baby = businessRules.checkIfBabyExists(id);
         User caller = getCurrentUser();
@@ -127,11 +136,41 @@ public class BabyServiceImpl implements BabyService {
             throw new AuthorizationException(msg("auth.forbidden"));
         }
 
+        Long babyId = baby.getId();
+
+        List<String> filesToDeleteAfterCommit = new ArrayList<>();
+
         if (baby.getPhoto() != null && !baby.getPhoto().isEmpty()) {
-            fileStorageService.delete(baby.getPhoto());
+            filesToDeleteAfterCommit.add(baby.getPhoto());
+        }
+
+        var firstMoments = firstMomentTrackingRepository.findByBabyIdOrderByDateDesc(babyId);
+        for (var fm : firstMoments) {
+            if (fm.getPhoto() != null && !fm.getPhoto().isEmpty()) {
+                filesToDeleteAfterCommit.add(fm.getPhoto());
+            }
         }
 
         repository.delete(baby);
+
+        if (filesToDeleteAfterCommit.isEmpty()) {
+            return;
+        }
+
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    for (String path : filesToDeleteAfterCommit) {
+                        fileStorageService.delete(path);
+                    }
+                }
+            });
+        } else {
+            for (String path : filesToDeleteAfterCommit) {
+                fileStorageService.delete(path);
+            }
+        }
     }
 
 

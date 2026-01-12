@@ -51,19 +51,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({AuthorizationException.class})
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public AuthorizationProblemDetails handleAuthorizationException(AuthorizationException ex) {
-        return new AuthorizationProblemDetails(ex.getMessage());
+        return new AuthorizationProblemDetails(ex.getMessage(), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler({io.jsonwebtoken.JwtException.class})
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public AuthorizationProblemDetails handleJwtException(io.jsonwebtoken.JwtException ex) {
-        return new AuthorizationProblemDetails(ex.getMessage());
+        return new AuthorizationProblemDetails(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler({AuthenticationException.class})
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public AuthorizationProblemDetails handleAuthenticationException(AuthenticationException ex) {
-        return new AuthorizationProblemDetails(ex.getMessage());
+        return new AuthorizationProblemDetails(ex.getMessage(), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler({NotFoundException.class})
