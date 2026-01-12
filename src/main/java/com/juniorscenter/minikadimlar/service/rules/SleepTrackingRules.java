@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.SleepTracking;
 import com.juniorscenter.minikadimlar.repository.SleepTrackingRepository;
 import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.SleepTrackingResponse;
@@ -33,7 +34,7 @@ public class SleepTrackingRules {
 
     public SleepTracking checkIfSleepTrackingExists(Long id){
         return sleepTrackingRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(msg("sleepTracking.notFound")));
+                .orElseThrow(() -> new NotFoundException(msg("sleepTracking.notFound")));
     }
 
     public void checkIfBabyHasSleepRecords(Long babyId) {

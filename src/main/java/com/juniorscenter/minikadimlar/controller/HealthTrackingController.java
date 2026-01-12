@@ -38,4 +38,10 @@ public class HealthTrackingController {
         List<HealthTrackingResponse> response = healthTrackingService.getHealthRecordsByBabyIdAndCategory(babyId, categoryName);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        healthTrackingService.deleteHealthRecord(id);
+        return ResponseEntity.noContent().build();
+    }
 }

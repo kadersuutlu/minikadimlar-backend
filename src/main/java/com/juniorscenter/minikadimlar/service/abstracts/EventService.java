@@ -23,4 +23,6 @@ public interface EventService {
     ReminderListResponse getRemindersByBabyId(Long babyId);
 
     ReminderListResponse getRemindersByBabyIdAndDate(Long babyId, Date date);
+
+    void deleteEvent(Long id);
 }

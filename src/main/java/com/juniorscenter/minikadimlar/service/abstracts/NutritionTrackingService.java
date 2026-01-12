@@ -21,4 +21,6 @@ public interface NutritionTrackingService {
 
     List<NutritionTrackingListResponse> getNutritionTrackingListByBabyId(Long babyId);
     List<NutritionTrackingListResponse> getNutritionTrackingListByBabyIdAndDate(Long babyId, Date date);
+
+    void deleteNutritionTracking(Long id);
 }

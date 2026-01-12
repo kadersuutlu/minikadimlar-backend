@@ -14,4 +14,6 @@ public interface ContentService {
     List<ContentListResponse> getContentListByContentAudience(ContentAudience contentAudience);
 
     List<ContentListResponse> searchContent(String keyword);
+
+    void deleteContent(Long id);
 }

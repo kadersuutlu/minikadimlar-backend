@@ -114,4 +114,25 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
         HeadCircumferenceListResponse response = headCircumferenceRecordMapper.toListResponse(babyId, records);
         return List.of(response);
     }
+
+    @Override
+    public void deleteHeightRecord(Long id) {
+        HeightRecord entity = growthTrackingRules.checkIfHeightRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        heightRecordRepository.delete(entity);
+    }
+
+    @Override
+    public void deleteWeightRecord(Long id) {
+        WeightRecord entity = growthTrackingRules.checkIfWeightRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        weightRecordRepository.delete(entity);
+    }
+
+    @Override
+    public void deleteHeadCircumferenceRecord(Long id) {
+        HeadCircumferenceRecord entity = growthTrackingRules.checkIfHeadCircumferenceRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        headCircumferenceRecordRepository.delete(entity);
+    }
 }

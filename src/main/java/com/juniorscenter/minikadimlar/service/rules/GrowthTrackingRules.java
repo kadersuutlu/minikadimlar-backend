@@ -1,9 +1,13 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.repository.HeightRecordRepository;
 import com.juniorscenter.minikadimlar.repository.WeightRecordRepository;
 import com.juniorscenter.minikadimlar.repository.HeadCircumferenceRecordRepository;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.entity.HeightRecord;
+import com.juniorscenter.minikadimlar.entity.WeightRecord;
+import com.juniorscenter.minikadimlar.entity.HeadCircumferenceRecord;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -45,6 +49,21 @@ public class GrowthTrackingRules {
         if(!exists){
             throw new BusinessException(msg("growthTracking.head.notFoundForBaby"));
         }
+    }
+
+    public HeightRecord checkIfHeightRecordExists(Long id) {
+        return heightRecordRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(msg("growthTracking.height.notFound")));
+    }
+
+    public WeightRecord checkIfWeightRecordExists(Long id) {
+        return weightRecordRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(msg("growthTracking.weight.notFound")));
+    }
+
+    public HeadCircumferenceRecord checkIfHeadCircumferenceRecordExists(Long id) {
+        return headCircumferenceRecordRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(msg("growthTracking.head.notFound")));
     }
 
     private String msg(String key) {

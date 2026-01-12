@@ -16,4 +16,6 @@ public interface BabyService {
     List<GetBabyResponse> getByUserId(Long userId);
 
     UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile);
+
+    void deleteBaby(Long id);
 }

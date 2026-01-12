@@ -119,6 +119,21 @@ public class BabyServiceImpl implements BabyService {
         return mapper.updateBabyResponseFromBaby(saved);
     }
 
+    @Override
+    public void deleteBaby(Long id) {
+        Baby baby = businessRules.checkIfBabyExists(id);
+        User caller = getCurrentUser();
+        if (baby.getUser() == null || !caller.getId().equals(baby.getUser().getId())) {
+            throw new AuthorizationException(msg("auth.forbidden"));
+        }
+
+        if (baby.getPhoto() != null && !baby.getPhoto().isEmpty()) {
+            fileStorageService.delete(baby.getPhoto());
+        }
+
+        repository.delete(baby);
+    }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());

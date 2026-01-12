@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.DiaperTracking;
 import com.juniorscenter.minikadimlar.repository.DiaperTrackingRepository;
 import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingResponse;
@@ -28,7 +29,7 @@ public class DiaperTrackingRules {
 
     public DiaperTracking checkIfDiaperTrackingExists(Long id){
         return diaperTrackingRepository.findById(id)
-                .orElseThrow(()-> new BusinessException(msg("diaperTracking.notFound")));
+                .orElseThrow(() -> new NotFoundException(msg("diaperTracking.notFound")));
     }
 
     public void checkIfNoDiaperRecordsForDate(java.util.List<DiaperTrackingResponse> sessionsForDay) {

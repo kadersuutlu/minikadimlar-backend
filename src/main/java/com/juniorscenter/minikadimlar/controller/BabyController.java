@@ -71,6 +71,12 @@ public class BabyController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBaby(@PathVariable Long id) {
+        babyService.deleteBaby(id);
+        return ResponseEntity.noContent().build();
+    }
+
     
 
 }

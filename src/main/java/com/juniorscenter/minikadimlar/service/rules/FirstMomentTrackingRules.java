@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.FirstMomentTracking;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
@@ -28,7 +29,7 @@ public class FirstMomentTrackingRules {
 
     public FirstMomentTracking checkIfFirstMomentExists(Long id) {
         return firstMomentTrackingRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(msg("firstMoment.notFound")));
+                .orElseThrow(() -> new NotFoundException(msg("firstMoment.notFound")));
     }
 
     public void checkIfNoFirstMomentsForBaby(List<FirstMomentResponse> moments) {

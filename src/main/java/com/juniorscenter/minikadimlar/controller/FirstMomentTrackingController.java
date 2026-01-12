@@ -60,4 +60,10 @@ public class FirstMomentTrackingController {
         FirstMomentTrackingListResponse response = firstMomentTrackingService.getFirstMomentsByBabyId(babyId);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteFirstMoment(@PathVariable Long id) {
+        firstMomentTrackingService.deleteFirstMoment(id);
+        return ResponseEntity.noContent().build();
+    }
 }

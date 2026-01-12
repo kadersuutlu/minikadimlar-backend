@@ -15,4 +15,8 @@ public interface GrowthTrackingService {
     List<HeightListResponse> getHeightTrackingListByBabyId(Long babyId);
     List<WeightListResponse> getWeightTrackingListByBabyId(Long babyId);
     List<HeadCircumferenceListResponse> getHeadCircumferenceTrackingListByBabyId(Long babyId);
+
+    void deleteHeightRecord(Long id);
+    void deleteWeightRecord(Long id);
+    void deleteHeadCircumferenceRecord(Long id);
 }

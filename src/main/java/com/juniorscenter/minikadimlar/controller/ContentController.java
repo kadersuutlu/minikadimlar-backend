@@ -48,4 +48,10 @@ public class ContentController {
         List<ContentListResponse> response = contentService.searchContent(keyword);
         return ResponseEntity.ok(response);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteContent(@PathVariable Long id) {
+        contentService.deleteContent(id);
+        return ResponseEntity.noContent().build();
+    }
 }

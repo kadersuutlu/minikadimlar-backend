@@ -123,4 +123,12 @@ public class EventServiceImpl implements EventService {
                 .collect(Collectors.toList());
         return new ReminderListResponse(babyId, data);
     }
+
+    @Override
+    public void deleteEvent(Long id) {
+        eventRules.checkIfEventExists(id);
+        Event entity = eventRepository.findById(id).orElseThrow();
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        eventRepository.delete(entity);
+    }
 }

@@ -58,4 +58,22 @@ public class GrowthTrackingController {
         HeadCircumferenceResponse response = growthTrackingService.createHeadCircumference(request);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
+
+    @DeleteMapping("/height/{id}")
+    public ResponseEntity<Void> deleteHeight(@PathVariable Long id) {
+        growthTrackingService.deleteHeightRecord(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/weight/{id}")
+    public ResponseEntity<Void> deleteWeight(@PathVariable Long id) {
+        growthTrackingService.deleteWeightRecord(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/head-circumference/{id}")
+    public ResponseEntity<Void> deleteHeadCircumference(@PathVariable Long id) {
+        growthTrackingService.deleteHeadCircumferenceRecord(id);
+        return ResponseEntity.noContent().build();
+    }
 }

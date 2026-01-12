@@ -73,6 +73,13 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
         return List.of(new DiaperTrackingListResponse(babyId, sessionsResponse));
     }
 
+    @Override
+    public void deleteDiaperTracking(Long id) {
+        DiaperTracking entity = diaperTrackingRules.checkIfDiaperTrackingExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        diaperTrackingRepository.delete(entity);
+    }
+
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());

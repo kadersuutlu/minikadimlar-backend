@@ -65,4 +65,11 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
         List<HealthTracking> records = healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
         return healthTrackingMapper.toResponseList(records);
     }
+
+    @Override
+    public void deleteHealthRecord(Long id) {
+        HealthTracking entity = healthTrackingRules.checkIfHealthTrackingExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        healthTrackingRepository.delete(entity);
+    }
 }

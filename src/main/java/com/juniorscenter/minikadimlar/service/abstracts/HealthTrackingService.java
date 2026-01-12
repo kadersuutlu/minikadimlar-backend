@@ -14,4 +14,6 @@ public interface HealthTrackingService {
 
     List<HealthTrackingResponse> getHealthRecordsByBabyIdAndCategory(Long babyId, String categoryName);
 
+    void deleteHealthRecord(Long id);
+
 }

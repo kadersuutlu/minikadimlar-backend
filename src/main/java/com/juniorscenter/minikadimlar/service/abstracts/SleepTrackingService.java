@@ -20,4 +20,6 @@ public interface SleepTrackingService {
     List<SleepTrackingListResponse> getSleepTrackingListByBabyId(Long babyId);
     List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date);
 
+    void deleteSleepTracking(Long id);
+
 }

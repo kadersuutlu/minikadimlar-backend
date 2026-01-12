@@ -1,6 +1,5 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
-import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.anatations.OwnsBaby;
 import com.juniorscenter.minikadimlar.repository.SleepTrackingRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.SleepTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.CreateSleepTrackingRequest;
@@ -108,6 +107,13 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
         List<SleepTrackingResponse> clippedResponses = sleepTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
 
         return List.of(new SleepTrackingListResponse(babyId, clippedResponses));
+    }
+
+    @Override
+    public void deleteSleepTracking(Long id) {
+        SleepTracking entity = sleepTrackingRules.checkIfSleepTrackingExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        sleepTrackingRepository.delete(entity);
     }
 
 

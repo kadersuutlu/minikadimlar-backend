@@ -51,6 +51,12 @@ public class DiaperTrackingController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDiaperTracking(@PathVariable Long id) {
+        diaperTrackingService.deleteDiaperTracking(id);
+        return ResponseEntity.noContent().build();
+    }
+
 
     private LocalDate parseDateFlexible(String value) {
         try {

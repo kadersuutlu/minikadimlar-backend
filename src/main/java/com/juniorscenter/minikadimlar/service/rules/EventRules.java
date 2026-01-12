@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.repository.EventRepository;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -21,14 +22,14 @@ public class EventRules {
 
     public void checkIfEventExists(Long eventId) {
         if (!eventRepository.existsById(eventId)) {
-            throw new BusinessException(msg("event.notFound"));
+            throw new NotFoundException(msg("event.notFound"));
         }
     }
 
 
     public void checkIfEventBelongsToBaby(Long eventId, Long babyId) {
         if (!eventRepository.existsByIdAndBabyId(eventId, babyId)) {
-            throw new BusinessException(msg("event.notBelongsToBaby"));
+            throw new NotFoundException(msg("event.notBelongsToBaby"));
         }
     }
 

@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.rules;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
 import com.juniorscenter.minikadimlar.entity.BottleFeedingTracking;
 import com.juniorscenter.minikadimlar.entity.BreastFeedingTracking;
 import com.juniorscenter.minikadimlar.entity.NutritionTracking;
@@ -37,7 +38,7 @@ public class NutritionTrackingRules {
 
     public NutritionTracking checkIfNutritionTrackingExists(Long id){
         return nutritionTrackingRepository.findById(id)
-                .orElseThrow(() -> new BusinessException(msg("nutritionTracking.notFound")));
+                .orElseThrow(() -> new NotFoundException(msg("nutritionTracking.notFound")));
     }
 
     public void checkIfBabyHasNutritionRecords(Long babyId) {

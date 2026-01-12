@@ -78,6 +78,12 @@ public class EventController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+        eventService.deleteEvent(id);
+        return ResponseEntity.noContent().build();
+    }
+
     private Date toUtcStartOfDay(String value) {
         LocalDate localDate = parseDateFlexible(value);
         ZoneId zone = ZoneId.of("UTC");

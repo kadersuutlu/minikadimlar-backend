@@ -50,4 +50,10 @@ public class ContentServiceImpl implements ContentService {
         List<Content> filtered = contentRules.checkIfContentListByKeywordExists(keyword);
         return List.of(new ContentListResponse(contentMapper.toResponseList(filtered)));
     }
+
+    @Override
+    public void deleteContent(Long id) {
+        Content entity = contentRules.checkIfContentExists(id);
+        contentRepository.delete(entity);
+    }
 }

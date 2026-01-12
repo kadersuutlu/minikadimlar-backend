@@ -15,4 +15,6 @@ public interface DiaperTrackingService {
     List<DiaperTrackingListResponse> getDiaperTrackingListByBabyId(Long babyId);
     List<DiaperTrackingListResponse> getDiaperTrackingListByBabyIdAndDate(Long babyId, Date date);
 
+    void deleteDiaperTracking(Long id);
+
 }

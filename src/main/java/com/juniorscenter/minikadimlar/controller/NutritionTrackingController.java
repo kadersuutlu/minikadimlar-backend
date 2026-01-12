@@ -64,6 +64,12 @@ public class NutritionTrackingController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteNutritionTracking(@PathVariable Long id) {
+        nutritionTrackingService.deleteNutritionTracking(id);
+        return ResponseEntity.noContent().build();
+    }
+
     private java.time.LocalDate parseDateFlexible(String value) {
         try {
             return java.time.LocalDate.parse(value);

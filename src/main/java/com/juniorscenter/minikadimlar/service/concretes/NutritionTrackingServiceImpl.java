@@ -111,4 +111,11 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
         return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));
 
     }
+
+    @Override
+    public void deleteNutritionTracking(Long id) {
+        NutritionTracking entity = nutritionTrackingRules.checkIfNutritionTrackingExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        nutritionTrackingRepository.delete(entity);
+    }
 }
