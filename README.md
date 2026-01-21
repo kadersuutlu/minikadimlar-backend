@@ -571,7 +571,7 @@ Base: /api/reading-list
 - URL: POST /api/reading-list
 - Request (CreateReadingListRequest)
 ```json
-{ "userId": 12, "contentId": 1 }
+{ "contentId": 1 }
 ```
 - Response 201 Created (ReadingListResponse)
 ```json
@@ -582,12 +582,12 @@ Base: /api/reading-list
 - URL: DELETE /api/reading-list
 - Request (DeleteReadingListRequest)
 ```json
-{ "userId": 12, "contentId": 1 }
+{ "contentId": 1 }
 ```
 - Response 204 No Content
 
 ### 10.3 Kullanıcı + Audience Bazlı Liste
-- URL: GET /api/reading-list?userId=12&audience=BABY
+- URL: GET /api/reading-list?audience=BABY
 - Response 200 OK (ReadingListListResponse)
 ```json
 { "userId": 12, "data": [ { "userId": 12, "contentId": 1 } ] }
