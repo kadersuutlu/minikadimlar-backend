@@ -14,5 +14,5 @@ public interface ReadingListService {
 
     void removeFromReadingList(DeleteReadingListRequest request);
 
-    ReadingListListResponse getReadingListByAudience(Long userId, ContentAudience audience);
+    ReadingListListResponse getReadingListByAudience(ContentAudience audience);
 }

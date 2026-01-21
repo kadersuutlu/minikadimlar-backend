@@ -39,11 +39,10 @@ public class ReadingListController {
 
     @GetMapping
     public ResponseEntity<ReadingListListResponse> getReadingList(
-            @RequestParam Long userId,
             @RequestParam ContentAudience audience) {
 
         ReadingListListResponse response =
-                readingListService.getReadingListByAudience(userId, audience);
+                readingListService.getReadingListByAudience(audience);
         return ResponseEntity.ok(response);
     }
 
