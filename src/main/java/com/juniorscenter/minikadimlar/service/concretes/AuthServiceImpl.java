@@ -68,7 +68,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
 
         List<String> roles = List.of("ROLE_USER");
-        String access = jwtService.generateAccessToken(user.getEmail(), roles);
+        String access = jwtService.generateAccessToken(user.getEmail(), roles, user.getId());
         String refresh = jwtService.generateRefreshToken(user.getEmail());
         return new AuthResponse(access, refresh, "Bearer", jwtService.extractExpiration(access).getTime());
     }
@@ -82,7 +82,7 @@ public class AuthServiceImpl implements AuthService {
             throw new AuthorizationException(msg("auth.invalid.credentials"));
         }
         List<String> roles = List.of("ROLE_USER");
-        String access = jwtService.generateAccessToken(user.getEmail(), roles);
+        String access = jwtService.generateAccessToken(user.getEmail(), roles, user.getId());
         String refresh = jwtService.generateRefreshToken(user.getEmail());
         return new AuthResponse(access, refresh, "Bearer", jwtService.extractExpiration(access).getTime());
     }
@@ -96,8 +96,10 @@ public class AuthServiceImpl implements AuthService {
         if (!jwtService.validateRefreshToken(refreshToken, email)) {
             throw new AuthorizationException(msg("auth.invalid.refresh"));
         }
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
         List<String> roles = List.of("ROLE_USER");
-        String access = jwtService.generateAccessToken(email, roles);
+        String access = jwtService.generateAccessToken(email, roles, user.getId());
         String newRefresh = jwtService.generateRefreshToken(email);
         usedRefreshTokens.add(refreshToken);
         return new AuthResponse(access, newRefresh, "Bearer", jwtService.extractExpiration(access).getTime());

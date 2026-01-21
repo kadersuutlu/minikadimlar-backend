@@ -79,9 +79,16 @@ public class JwtService {
     }
 
     public String generateAccessToken(String email, List<String> roles){
+        return generateAccessToken(email, roles, null);
+    }
+
+    public String generateAccessToken(String email, List<String> roles, Long userId){
         Map<String,Object> claims = new HashMap<>();
         claims.put("roles",roles);
         claims.put("tokenType","access");
+        if (userId != null) {
+            claims.put("userId", userId);
+        }
         return createToken(claims, email, expiration);
     }
 
