@@ -59,6 +59,8 @@ public class BaseSecurityService {
 
                     req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/content").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/content/").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/content/**").permitAll();
                     req.requestMatchers(HttpMethod.GET, "/uploads/**").permitAll();
                     req.anyRequest().authenticated();
                 })
