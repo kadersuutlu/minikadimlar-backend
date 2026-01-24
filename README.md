@@ -522,14 +522,41 @@ Base: /api/first-moments
 ## 9) Content
 Base: /api/content
 
-### 9.1 İçerik Detay
+### 9.1 İçerik Oluştur (Fotoğraflı)
+- URL: POST /api/content
+- Content-Type: multipart/form-data
+- Form alanları:
+  - request: JSON (CreateContentRequest)
+  - photo: opsiyonel binary (image)
+- request JSON örneği (CreateContentRequest)
+```json
+{
+  "contentAudience": "PARENT",
+  "title": "Uyku Rutini",
+  "summary": "Kısa özet",
+  "text": "..."
+}
+```
+- Response 201 Created (ContentResponse)
+```json
+{
+  "title": "Uyku Rutini",
+  "summary": "Kısa özet",
+  "text": "...",
+  "photo": "https://<supabase-url>/storage/v1/object/public/<bucket>/contents/<file>",
+  "contentAudience": "PARENT",
+  "readingTime": 1
+}
+```
+
+### 9.2 İçerik Detay
 - URL: GET /api/content/{id}
 - Response 200 OK (ContentResponse)
 ```json
 { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 }
 ```
 
-### 9.2 İçerik Listesi
+### 9.3 İçerik Listesi
 - URL: GET /api/content
 - Response 200 OK (ContentListResponse[])
 ```json
@@ -538,7 +565,7 @@ Base: /api/content
 ]
 ```
 
-### 9.3 Hedef Kitleye Göre Liste
+### 9.4 Hedef Kitleye Göre Liste
 - URL: GET /api/content/by-audience?audience=BABY
 - Response 200 OK (liste formatı)
 ```json
@@ -549,7 +576,7 @@ Base: /api/content
 - Seçenekler
   - audience: BABY, PARENT
 
-### 9.4 Arama
+### 9.5 Arama
 - URL: GET /api/content/search?keyword=uyku
 - Response 200 OK (liste formatı)
 ```json
@@ -558,7 +585,7 @@ Base: /api/content
 ]
 ```
 
-### 9.5 İçerik Sil
+### 9.6 İçerik Sil
 - URL: DELETE /api/content/{id}
 - Response 204 No Content
 

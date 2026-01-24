@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.mappers;
 
 import com.juniorscenter.minikadimlar.entity.Content;
+import com.juniorscenter.minikadimlar.service.dtos.requests.content.CreateContentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentResponse;
 import org.mapstruct.Mapper;
@@ -10,6 +11,13 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ContentMapper {
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "deletedAt", ignore = true)
+    @Mapping(target = "readingTime", ignore = true)
+    Content fromCreateRequest(CreateContentRequest request);
 
     @Mapping(target = "contentAudience", expression = "java(entity.getContentAudience() != null ? entity.getContentAudience().name() : null)")
     @Mapping(target = "readingTime", source = "readingTime")

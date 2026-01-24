@@ -6,6 +6,7 @@ import com.juniorscenter.minikadimlar.entity.enums.Relationship;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Table(name = "babies")
@@ -35,6 +36,33 @@ public class Baby extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Event> events;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FirstMomentTracking> firstMoments;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HealthTracking> healthTrackings;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DiaperTracking> diaperTrackings;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SleepTracking> sleepTrackings;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<NutritionTracking> nutritionTrackings;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HeadCircumferenceRecord> headCircumferenceRecords;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HeightRecord> heightRecords;
+
+    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WeightRecord> weightRecords;
 
     public Baby(){}
 

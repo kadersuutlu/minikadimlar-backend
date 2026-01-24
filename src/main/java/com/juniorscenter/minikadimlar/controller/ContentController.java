@@ -2,10 +2,18 @@ package com.juniorscenter.minikadimlar.controller;
 
 import com.juniorscenter.minikadimlar.entity.enums.ContentAudience;
 import com.juniorscenter.minikadimlar.service.abstracts.ContentService;
+import com.juniorscenter.minikadimlar.service.dtos.requests.content.CreateContentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.content.ContentResponse;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -17,6 +25,21 @@ public class ContentController {
 
     public ContentController(ContentService contentService) {
         this.contentService = contentService;
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ContentResponse> createWithPhoto(
+            @Parameter(name = "request", description = "CreateContentRequest body", required = true,
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = CreateContentRequest.class)))
+            @RequestPart("request") @Valid CreateContentRequest request,
+            @Parameter(name = "photo", description = "Content photo", required = false,
+                    content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                            schema = @Schema(type = "string", format = "binary")))
+            @RequestPart(value = "photo", required = false) MultipartFile photoFile) {
+
+        ContentResponse response = contentService.createContent(request, photoFile);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
