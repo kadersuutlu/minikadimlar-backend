@@ -19,13 +19,13 @@ public class Content extends BaseEntity {
     @Column(name = "title", nullable = false)
     private String title;
 
-    @Column(name = "summary", nullable = false)
+    @Column(name = "summary", nullable = false, columnDefinition = "TEXT")
     private String summary;
 
-    @Column(name = "text", nullable = false)
+    @Column(name = "text", nullable = false, columnDefinition = "TEXT")
     private String text;
 
-    @Column(name = "photo")
+    @Column(name = "photo", columnDefinition = "TEXT")
     private String photo;
 
     @Column(name = "reading_time")

@@ -34,13 +34,26 @@ public class ContentServiceImpl implements ContentService {
     public ContentResponse createContent(CreateContentRequest request, MultipartFile photoFile) {
         Content entity = contentMapper.fromCreateRequest(request);
 
+        String uploadedPhotoPath = null;
+
         if (photoFile != null && !photoFile.isEmpty()) {
             String stored = fileStorageService.save(photoFile, "contents");
             entity.setPhoto(stored);
+            uploadedPhotoPath = stored;
         }
 
-        Content saved = contentRepository.save(entity);
-        return contentMapper.toResponse(saved);
+        try {
+            Content saved = contentRepository.save(entity);
+            return contentMapper.toResponse(saved);
+        } catch (Exception ex) {
+            if (uploadedPhotoPath != null && !uploadedPhotoPath.isEmpty()) {
+                try {
+                    fileStorageService.delete(uploadedPhotoPath);
+                } catch (Exception ignored) {
+                }
+            }
+            throw ex;
+        }
     }
 
     @Override

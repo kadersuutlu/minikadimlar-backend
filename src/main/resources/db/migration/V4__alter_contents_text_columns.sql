@@ -1,0 +1,4 @@
+ALTER TABLE contents
+    ALTER COLUMN summary TYPE TEXT,
+    ALTER COLUMN text TYPE TEXT,
+    ALTER COLUMN photo TYPE TEXT;
