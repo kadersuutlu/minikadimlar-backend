@@ -34,12 +34,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         String trimmed = jwtHeader.trim();
-        if (!trimmed.toLowerCase(Locale.ROOT).startsWith("bearer ")) {
+        if (!trimmed.toLowerCase(Locale.ROOT).startsWith("bearer")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String jwt = trimmed.substring("bearer ".length()).trim();
+        String jwt = trimmed.substring("bearer".length()).trim();
         if (jwt.isEmpty()) {
             filterChain.doFilter(request, response);
             return;
