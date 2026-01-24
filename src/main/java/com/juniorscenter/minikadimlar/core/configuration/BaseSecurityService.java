@@ -56,9 +56,9 @@ public class BaseSecurityService {
                     } else {
                         req.requestMatchers(WHITE_LIST_URLS).permitAll();
                     }
-                    // CORS preflight
+
                     req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-                    // Public access to uploaded files
+                    req.requestMatchers(HttpMethod.POST, "/api/content").permitAll();
                     req.requestMatchers(HttpMethod.GET, "/uploads/**").permitAll();
                     req.anyRequest().authenticated();
                 })

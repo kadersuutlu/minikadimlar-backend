@@ -162,13 +162,19 @@ public class BabyServiceImpl implements BabyService {
                 @Override
                 public void afterCommit() {
                     for (String path : filesToDeleteAfterCommit) {
-                        fileStorageService.delete(path);
+                        try {
+                            fileStorageService.delete(path);
+                        } catch (Exception ignored) {
+                        }
                     }
                 }
             });
         } else {
             for (String path : filesToDeleteAfterCommit) {
-                fileStorageService.delete(path);
+                try {
+                    fileStorageService.delete(path);
+                } catch (Exception ignored) {
+                }
             }
         }
     }
