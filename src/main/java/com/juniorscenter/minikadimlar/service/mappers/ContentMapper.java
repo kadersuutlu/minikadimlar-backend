@@ -19,6 +19,7 @@ public interface ContentMapper {
     @Mapping(target = "readingTime", ignore = true)
     Content fromCreateRequest(CreateContentRequest request);
 
+    @Mapping(target = "id", source = "id")
     @Mapping(target = "contentAudience", expression = "java(entity.getContentAudience() != null ? entity.getContentAudience().name() : null)")
     @Mapping(target = "readingTime", source = "readingTime")
     ContentResponse toResponse(Content entity);

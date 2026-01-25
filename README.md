@@ -540,6 +540,7 @@ Base: /api/content
 - Response 201 Created (ContentResponse)
 ```json
 {
+  "id": 1,
   "title": "Uyku Rutini",
   "summary": "Kısa özet",
   "text": "...",
@@ -553,7 +554,7 @@ Base: /api/content
 - URL: GET /api/content/{id}
 - Response 200 OK (ContentResponse)
 ```json
-{ "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 }
+{ "id": 1, "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 }
 ```
 
 ### 9.3 İçerik Listesi
@@ -561,7 +562,7 @@ Base: /api/content
 - Response 200 OK (ContentListResponse[])
 ```json
 [
-  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+  { "data": [ { "id": 1, "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
 ]
 ```
 
@@ -570,7 +571,7 @@ Base: /api/content
 - Response 200 OK (liste formatı)
 ```json
 [
-  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+  { "data": [ { "id": 1, "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
 ]
 ```
 - Seçenekler
@@ -581,7 +582,7 @@ Base: /api/content
 - Response 200 OK (liste formatı)
 ```json
 [
-  { "data": [ { "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
+  { "data": [ { "id": 1, "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 } ] }
 ]
 ```
 
