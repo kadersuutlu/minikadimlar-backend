@@ -12,6 +12,7 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 3
+    validate-on-migrate: false
     default-schema: public
     schemas: public
 
