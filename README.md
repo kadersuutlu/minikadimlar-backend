@@ -513,7 +513,14 @@ Base: /api/first-moments
 { "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photo": "..." } ] }
 ```
 
-### 8.4 İlk An Sil
+### 8.4 İlk An Detay
+- URL: GET /api/first-moments/{id}
+- Response 200 OK (örnek)
+```json
+{ "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photo": "https://.../first-moments/80.jpg" }
+```
+
+### 8.5 İlk An Sil
 - URL: DELETE /api/first-moments/{id}
 - Response 204 No Content
 

@@ -88,6 +88,13 @@ public class FirstMomentTrackingServiceImpl implements FirstMomentTrackingServic
     }
 
     @Override
+    public FirstMomentResponse getFirstMomentById(Long id) {
+        FirstMomentTracking entity = rules.checkIfFirstMomentExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        return mapper.toResponse(entity);
+    }
+
+    @Override
     public void deleteFirstMoment(Long id) {
         FirstMomentTracking entity = rules.checkIfFirstMomentExists(id);
         babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());

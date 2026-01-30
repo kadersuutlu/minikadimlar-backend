@@ -14,6 +14,8 @@ public interface FirstMomentTrackingService {
 
     FirstMomentResponse updateFirstMoment(Long id, UpdateFirstMomentRequest request, MultipartFile photoFile);
 
+    FirstMomentResponse getFirstMomentById(Long id);
+
     FirstMomentTrackingListResponse getFirstMomentsByBabyId(Long babyId);
 
     void deleteFirstMoment(Long id);
