@@ -1,7 +1,7 @@
-ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS createdAt TIMESTAMP;
-ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS updatedAt TIMESTAMP;
-ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS deletedAt TIMESTAMP;
+ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS created_at TIMESTAMP;
+ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP;
+ALTER TABLE health_categories ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
 
 UPDATE health_categories
-SET createdAt = COALESCE(createdAt, CURRENT_TIMESTAMP)
-WHERE createdAt IS NULL;
+SET created_at = COALESCE(created_at, CURRENT_TIMESTAMP)
+WHERE created_at IS NULL;

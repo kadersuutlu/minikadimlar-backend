@@ -8,9 +8,9 @@ CREATE TABLE IF NOT EXISTS device_tokens (
     last_seen_at TIMESTAMP NULL
 );
 
-ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS createdAt TIMESTAMP;
-ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS updatedAt TIMESTAMP;
-ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS deletedAt TIMESTAMP;
+ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS created_at TIMESTAMP;
+ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP;
+ALTER TABLE device_tokens ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_device_tokens_user_token ON device_tokens (user_id, token);
 CREATE INDEX IF NOT EXISTS ix_device_tokens_user_active ON device_tokens (user_id, is_active);
@@ -27,11 +27,11 @@ CREATE TABLE IF NOT EXISTS notifications (
     is_read BOOLEAN NOT NULL DEFAULT FALSE
 );
 
-ALTER TABLE notifications ADD COLUMN IF NOT EXISTS createdAt TIMESTAMP;
-ALTER TABLE notifications ADD COLUMN IF NOT EXISTS updatedAt TIMESTAMP;
-ALTER TABLE notifications ADD COLUMN IF NOT EXISTS deletedAt TIMESTAMP;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS created_at TIMESTAMP;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP;
+ALTER TABLE notifications ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP;
 
-CREATE INDEX IF NOT EXISTS ix_notifications_user_created_at ON notifications (user_id, createdAt DESC);
+CREATE INDEX IF NOT EXISTS ix_notifications_user_created_at ON notifications (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ix_notifications_user_is_read ON notifications (user_id, is_read);
 
 CREATE UNIQUE INDEX IF NOT EXISTS ux_notifications_user_source ON notifications (user_id, source_type, source_id);

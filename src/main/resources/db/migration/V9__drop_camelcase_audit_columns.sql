@@ -1,0 +1,11 @@
+ALTER TABLE IF EXISTS health_categories DROP COLUMN IF EXISTS createdat;
+ALTER TABLE IF EXISTS health_categories DROP COLUMN IF EXISTS updatedat;
+ALTER TABLE IF EXISTS health_categories DROP COLUMN IF EXISTS deletedat;
+
+ALTER TABLE IF EXISTS notifications DROP COLUMN IF EXISTS createdat;
+ALTER TABLE IF EXISTS notifications DROP COLUMN IF EXISTS updatedat;
+ALTER TABLE IF EXISTS notifications DROP COLUMN IF EXISTS deletedat;
+
+ALTER TABLE IF EXISTS device_tokens DROP COLUMN IF EXISTS createdat;
+ALTER TABLE IF EXISTS device_tokens DROP COLUMN IF EXISTS updatedat;
+ALTER TABLE IF EXISTS device_tokens DROP COLUMN IF EXISTS deletedat;
