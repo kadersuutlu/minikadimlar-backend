@@ -1,4 +1,4 @@
-ALTER TABLE IF EXISTS public.contents
+ALTER TABLE public.contents
     ALTER COLUMN summary TYPE TEXT,
     ALTER COLUMN "text" TYPE TEXT,
     ALTER COLUMN photo TYPE TEXT;
