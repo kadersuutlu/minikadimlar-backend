@@ -93,12 +93,52 @@ Base: /api/auth
 
 ---
 
-## 2) Baby
+## 2) Users
+Base: /api/users
+
+### 2.1 Mevcut Kullanıcı Bilgileri
+- URL: GET /api/users/me
+- Header: Authorization: Bearer <accessToken>
+- Response 200 OK (örnek)
+```json
+{
+  "id": 1,
+  "userName": "Ceyda Selamet",
+  "email": "ceyda@gmail.com",
+  "phoneNumber": "+905551112233"
+}
+```
+
+### 2.2 Profil Güncelle (Kısmi)
+- URL: PATCH /api/users/me
+- Header: Authorization: Bearer <accessToken>
+- Not: Sadece gönderilen alanlar güncellenir.
+- Request (örnek)
+```json
+{
+  "userName": "Ceyda Selamet",
+  "email": "ceyda@gmail.com",
+  "phoneNumber": "+905551112233"
+}
+```
+- Response 200 OK (örnek)
+```json
+{
+  "id": 1,
+  "userName": "Ceyda Selamet",
+  "email": "ceyda@gmail.com",
+  "phoneNumber": "+905551112233"
+}
+```
+
+---
+
+## 3) Baby
 Base: /api/baby
 
 > Çoğu istek kimlik doğrulama ister: Authorization: Bearer <accessToken>
 
-### 2.1 Bebek Ekle (Fotoğraflı)
+### 3.1 Bebek Ekle (Fotoğraflı)
 - URL: POST /api/baby/addBaby
 - Content-Type: multipart/form-data
 - Form alanları:
@@ -128,7 +168,7 @@ Base: /api/baby
   - gender: FEMALE, MALE
   - relationship: MOTHER, FATHER, CAREGIVER, OTHER
 
-### 2.2 Bebek Getir (ID)
+### 3.2 Bebek Getir (ID)
 - URL: GET /api/baby/getById/{id}
 - Response 200 OK
 ```json
@@ -142,7 +182,7 @@ Base: /api/baby
 }
 ```
 
-### 2.3 Kullanıcıya Ait Bebekler
+### 3.3 Kullanıcıya Ait Bebekler
 - URL: GET /api/baby/user/{userId}
 - Response 200 OK
 ```json
@@ -151,7 +191,7 @@ Base: /api/baby
 ]
 ```
 
-### 2.4 Bebek Güncelle (Fotoğraf opsiyonel)
+### 3.4 Bebek Güncelle (Fotoğraf opsiyonel)
 - URL: PUT /api/baby/{id}
 - Content-Type: multipart/form-data
 - Form alanları:
@@ -176,16 +216,16 @@ Base: /api/baby
 }
 ```
 
-### 2.5 Bebek Sil
+### 3.5 Bebek Sil
 - URL: DELETE /api/baby/{id}
 - Response 204 No Content
 
 ---
 
-## 3) Sleep Tracking
+## 4) Sleep Tracking
 Base: /api/sleep-tracking
 
-### 3.1 Liste
+### 4.1 Liste
 - URL: GET /api/sleep-tracking/babies/{babyId}
 - Response 200 OK
 ```json
@@ -199,11 +239,11 @@ Base: /api/sleep-tracking
 ]
 ```
 
-### 3.2 Belirli Gün
+### 4.2 Belirli Gün
 - URL: GET /api/sleep-tracking/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (yukarıdaki liste formatı)
 
-### 3.3 Manuel Ekle
+### 4.3 Manuel Ekle
 - URL: POST /api/sleep-tracking/manual
 - Request
 ```json
@@ -214,7 +254,7 @@ Base: /api/sleep-tracking
 { "id": 10, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
 ```
 
-### 3.4 Başlat
+### 4.4 Başlat
 - URL: POST /api/sleep-tracking/start
 - Request
 ```json
@@ -225,7 +265,7 @@ Base: /api/sleep-tracking
 { "id": 11, "startedAt": "2025-12-14T09:30:00Z", "endedAt": null, "durationMinutes": null }
 ```
 
-### 3.5 Bitir
+### 4.5 Bitir
 - URL: PATCH /api/sleep-tracking/end
 - Request
 ```json
@@ -236,16 +276,16 @@ Base: /api/sleep-tracking
 { "id": 11, "startedAt": "2025-12-14T09:30:00Z", "endedAt": "2025-12-14T11:00:00Z", "durationMinutes": 90 }
 ```
 
-### 3.6 Uyku Kaydı Sil
+### 4.6 Uyku Kaydı Sil
 - URL: DELETE /api/sleep-tracking/{id}
 - Response 204 No Content
 
 ---
 
-## 4) Nutrition Tracking
+## 5) Nutrition Tracking
 Base: /api/nutrition-tracking
 
-### 4.1 Liste
+### 5.1 Liste
 - URL: GET /api/nutrition-tracking/babies/{babyId}
 - Response 200 OK
 ```json
@@ -260,11 +300,11 @@ Base: /api/nutrition-tracking
 ]
 ```
 
-### 4.2 Belirli Gün
+### 5.2 Belirli Gün
 - URL: GET /api/nutrition-tracking/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (yukarıdaki liste formatı)
 
-### 4.3 Biberon Ekle
+### 5.3 Biberon Ekle
 - URL: POST /api/nutrition-tracking/bottle/manual
 - Request
 ```json
@@ -275,7 +315,7 @@ Base: /api/nutrition-tracking
 { "id": 30, "type": "BOTTLE", "startedAt": "2025-12-14T12:00:00Z", "amountMl": 120 }
 ```
 
-### 4.4 Emzirme Manuel
+### 5.4 Emzirme Manuel
 - URL: POST /api/nutrition-tracking/breast/manual
 - Request (CreateBreastFeedingTrackingManuelRequest)
 ```json
@@ -286,7 +326,7 @@ Base: /api/nutrition-tracking
 { "id": 31, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20 }
 ```
 
-### 4.5 Emzirme Başlat
+### 5.5 Emzirme Başlat
 - URL: POST /api/nutrition-tracking/breast/start
 - Request (StartBreastFeedingTrackingRequest)
 ```json
@@ -299,7 +339,7 @@ Base: /api/nutrition-tracking
 - Seçenekler
   - side: RIGHT, LEFT
 
-### 4.6 Emzirme Bitir
+### 5.6 Emzirme Bitir
 - URL: PATCH /api/nutrition-tracking/breast/end
 - Request
 ```json
@@ -310,16 +350,16 @@ Base: /api/nutrition-tracking
 { "id": 32, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20, "breastSide": "LEFT" }
 ```
 
-### 4.7 Beslenme Kaydı Sil
+### 5.7 Beslenme Kaydı Sil
 - URL: DELETE /api/nutrition-tracking/{id}
 - Response 204 No Content
 
 ---
 
-## 5) Growth Tracking
+## 6) Growth Tracking
 Base: /api/growth-tracking
 
-### 5.1 Boy Listesi
+### 6.1 Boy Listesi
 - URL: GET /api/growth-tracking/heights/babies/{babyId}
 - Response 200 OK
 ```json
@@ -331,7 +371,7 @@ Base: /api/growth-tracking
 ]
 ```
 
-### 5.2 Kilo Listesi
+### 6.2 Kilo Listesi
 - URL: GET /api/growth-tracking/weights/babies/{babyId}
 - Response 200 OK
 ```json
@@ -343,7 +383,7 @@ Base: /api/growth-tracking
 ]
 ```
 
-### 5.3 Baş Çevresi Listesi
+### 6.3 Baş Çevresi Listesi
 - URL: GET /api/growth-tracking/heads/babies/{babyId}
 - Response 200 OK
 ```json
@@ -355,7 +395,7 @@ Base: /api/growth-tracking
 ]
 ```
 
-### 5.4 Boy Ekle
+### 6.4 Boy Ekle
 - URL: POST /api/growth-tracking/height
 - Request
 ```json
@@ -366,7 +406,7 @@ Base: /api/growth-tracking
 { "id": 40, "height": 62.5, "heightDate": "2025-12-14T00:00:00Z" }
 ```
 
-### 5.5 Kilo Ekle
+### 6.5 Kilo Ekle
 - URL: POST /api/growth-tracking/weight
 - Request
 ```json
@@ -377,7 +417,7 @@ Base: /api/growth-tracking
 { "id": 41, "weight": 7.1, "weightDate": "2025-12-14T00:00:00Z" }
 ```
 
-### 5.6 Baş Çevresi Ekle
+### 6.6 Baş Çevresi Ekle
 - URL: POST /api/growth-tracking/head-circumference
 - Request
 ```json
@@ -388,24 +428,24 @@ Base: /api/growth-tracking
 { "id": 42, "headCircumference": 41.2, "headCircumferenceDate": "2025-12-14T00:00:00Z" }
 ```
 
-### 5.7 Boy Kaydı Sil
+### 6.7 Boy Kaydı Sil
 - URL: DELETE /api/growth-tracking/height/{id}
 - Response 204 No Content
 
-### 5.8 Kilo Kaydı Sil
+### 6.8 Kilo Kaydı Sil
 - URL: DELETE /api/growth-tracking/weight/{id}
 - Response 204 No Content
 
-### 5.9 Baş Çevresi Kaydı Sil
+### 6.9 Baş Çevresi Kaydı Sil
 - URL: DELETE /api/growth-tracking/head-circumference/{id}
 - Response 204 No Content
 
 ---
 
-## 6) Diaper Tracking
+## 7) Diaper Tracking
 Base: /api/diaper-tracking
 
-### 6.1 Liste
+### 7.1 Liste
 - URL: GET /api/diaper-tracking/babies/{babyId}
 - Response 200 OK
 ```json
@@ -417,11 +457,11 @@ Base: /api/diaper-tracking
 ]
 ```
 
-### 6.2 Belirli Gün
+### 7.2 Belirli Gün
 - URL: GET /api/diaper-tracking/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (liste formatı)
 
-### 6.3 Kayıt Ekle
+### 7.3 Kayıt Ekle
 - URL: POST /api/diaper-tracking/add-diaper-tracking
 - Request (CreateDiaperTrackingRequest)
 ```json
@@ -432,16 +472,16 @@ Base: /api/diaper-tracking
 { "id": 50, "date": "2025-12-14T09:00:00Z" }
 ```
 
-### 6.4 Bez Kaydı Sil
+### 7.4 Bez Kaydı Sil
 - URL: DELETE /api/diaper-tracking/{id}
 - Response 204 No Content
 
 ---
 
-## 7) Health Tracking
+## 8) Health Tracking
 Base: /api/health-tracking
 
-### 7.1 Kayıt Oluştur
+### 8.1 Kayıt Oluştur
 - URL: POST /api/health-tracking
 - Request (CreateHealthTrackingRequest)
 ```json
@@ -454,7 +494,7 @@ Base: /api/health-tracking
 - Seçenekler
   - category: tooth, fever, vaccine, medicine
 
-### 7.2 Bebek Bazında Liste
+### 8.2 Bebek Bazında Liste
 - URL: GET /api/health-tracking/babies/{babyId}
 - Response 200 OK
 ```json
@@ -463,20 +503,20 @@ Base: /api/health-tracking
 ]
 ```
 
-### 7.3 Kategoriye Göre Liste
+### 8.3 Kategoriye Göre Liste
 - URL: GET /api/health-tracking/babies/{babyId}/by-category?category=vaccine
 - Response 200 OK (liste formatı)
 
-### 7.4 Sağlık Kaydı Sil
+### 8.4 Sağlık Kaydı Sil
 - URL: DELETE /api/health-tracking/{id}
 - Response 204 No Content
 
 ---
 
-## 8) First Moments
+## 9) First Moments
 Base: /api/first-moments
 
-### 8.1 İlk An Oluştur (Fotoğraf opsiyonel)
+### 9.1 İlk An Oluştur (Fotoğraf opsiyonel)
 - URL: POST /api/first-moments
 - Content-Type: multipart/form-data
 - Form alanları:
@@ -491,7 +531,7 @@ Base: /api/first-moments
 { "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photo": "https://.../first-moments/80.jpg" }
 ```
 
-### 8.2 İlk An Güncelle (Fotoğraf opsiyonel)
+### 9.2 İlk An Güncelle (Fotoğraf opsiyonel)
 - URL: PUT /api/first-moments/{id}
 - Content-Type: multipart/form-data
 - Form alanları:
@@ -506,30 +546,30 @@ Base: /api/first-moments
 { "id": 80, "babyId": 1, "title": "İlk Kahkaha", "notes": "10. hafta", "date": "2025-12-21T00:00:00Z", "photo": "https://.../first-moments/80-new.jpg" }
 ```
 
-### 8.3 Bebek Bazında Liste
+### 9.3 Bebek Bazında Liste
 - URL: GET /api/first-moments/babies/{babyId}
 - Response 200 OK
 ```json
 { "babyId": 1, "data": [ { "id": 80, "title": "İlk Gülüş", "date": "2025-12-14T00:00:00Z", "photo": "..." } ] }
 ```
 
-### 8.4 İlk An Detay
+### 9.4 İlk An Detay
 - URL: GET /api/first-moments/{id}
 - Response 200 OK (örnek)
 ```json
 { "id": 80, "babyId": 1, "title": "İlk Gülüş", "notes": "9. hafta", "date": "2025-12-14T00:00:00Z", "photo": "https://.../first-moments/80.jpg" }
 ```
 
-### 8.5 İlk An Sil
+### 9.5 İlk An Sil
 - URL: DELETE /api/first-moments/{id}
 - Response 204 No Content
 
 ---
 
-## 9) Content
+## 10) Content
 Base: /api/content
 
-### 9.1 İçerik Oluştur (Fotoğraflı)
+### 10.1 İçerik Oluştur (Fotoğraflı)
 - URL: POST /api/content
 - Content-Type: multipart/form-data
 - Form alanları:
@@ -557,14 +597,14 @@ Base: /api/content
 }
 ```
 
-### 9.2 İçerik Detay
+### 10.2 İçerik Detay
 - URL: GET /api/content/{id}
 - Response 200 OK (ContentResponse)
 ```json
 { "id": 1, "title": "Uyku Rutini", "summary": "Kısa özet", "text": "...", "photo": "https://.../content/1.jpg", "contentAudience": "BABY", "readingTime": 6 }
 ```
 
-### 9.3 İçerik Listesi
+### 10.3 İçerik Listesi
 - URL: GET /api/content
 - Response 200 OK (ContentListResponse[])
 ```json
@@ -573,7 +613,7 @@ Base: /api/content
 ]
 ```
 
-### 9.4 Hedef Kitleye Göre Liste
+### 10.4 Hedef Kitleye Göre Liste
 - URL: GET /api/content/by-audience?audience=BABY
 - Response 200 OK (liste formatı)
 ```json
@@ -584,7 +624,7 @@ Base: /api/content
 - Seçenekler
   - audience: BABY, PARENT
 
-### 9.5 Arama
+### 10.5 Arama
 - URL: GET /api/content/search?keyword=uyku
 - Response 200 OK (liste formatı)
 ```json
@@ -593,16 +633,16 @@ Base: /api/content
 ]
 ```
 
-### 9.6 İçerik Sil
+### 10.6 İçerik Sil
 - URL: DELETE /api/content/{id}
 - Response 204 No Content
 
 ---
 
-## 10) Reading List
+## 11) Reading List
 Base: /api/reading-list
 
-### 10.1 Listeye Ekle
+### 11.1 Listeye Ekle
 - URL: POST /api/reading-list
 - Request (CreateReadingListRequest)
 ```json
@@ -613,7 +653,7 @@ Base: /api/reading-list
 { "userId": 12, "contentId": 1 }
 ```
 
-### 10.2 Listeden Çıkar
+### 11.2 Listeden Çıkar
 - URL: DELETE /api/reading-list
 - Request (DeleteReadingListRequest)
 ```json
@@ -621,7 +661,7 @@ Base: /api/reading-list
 ```
 - Response 204 No Content
 
-### 10.3 Kullanıcı + Audience Bazlı Liste
+### 11.3 Kullanıcı + Audience Bazlı Liste
 - URL: GET /api/reading-list?audience=BABY
 - Response 200 OK (ReadingListListResponse)
 ```json
@@ -632,10 +672,10 @@ Base: /api/reading-list
 
 ---
 
-## 11) Events
+## 12) Events
 Base: /api/events
 
-### 11.1 Randevu Oluştur
+### 12.1 Randevu Oluştur
 - URL: POST /api/events/appointments
 - Request (CreateAppointmentRequest)
 ```json
@@ -646,21 +686,21 @@ Base: /api/events
 { "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" }
 ```
 
-### 11.2 Randevu Liste (Bebek)
+### 12.2 Randevu Liste (Bebek)
 - URL: GET /api/events/appointments/babies/{babyId}
 - Response 200 OK (AppointmentListResponse)
 ```json
 { "babyId": 1, "data": [ { "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" } ] }
 ```
 
-### 11.3 Randevu Liste (Belirli Gün)
+### 12.3 Randevu Liste (Belirli Gün)
 - URL: GET /api/events/appointments/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (AppointmentListResponse)
 ```json
 { "babyId": 1, "data": [ { "id": 101, "babyId": 1, "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" } ] }
 ```
 
-### 11.4 Hatırlatıcı Oluştur
+### 12.4 Hatırlatıcı Oluştur
 - URL: POST /api/events/reminders
 - Request (CreateReminderRequest)
 ```json
@@ -671,30 +711,30 @@ Base: /api/events
 { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" }
 ```
 
-### 11.5 Hatırlatıcı Liste (Bebek)
+### 12.5 Hatırlatıcı Liste (Bebek)
 - URL: GET /api/events/reminders/babies/{babyId}
 - Response 200 OK (ReminderListResponse)
 ```json
 { "babyId": 1, "data": [ { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" } ] }
 ```
 
-### 11.6 Hatırlatıcı Liste (Belirli Gün)
+### 12.6 Hatırlatıcı Liste (Belirli Gün)
 - URL: GET /api/events/reminders/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (ReminderListResponse)
 ```json
 { "babyId": 1, "data": [ { "id": 201, "babyId": 1, "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" } ] }
 ```
 
-### 11.7 Event Sil
+### 12.7 Event Sil
 - URL: DELETE /api/events/{id}
 - Response 204 No Content
 
 ---
 
-## 12) Calendar
+## 13) Calendar
 Base: /api/calendar
 
-### 12.1 Günlük Özet
+### 13.1 Günlük Özet
 - URL: GET /api/calendar/babies/{babyId}/by-date?date=2025-12-14
 - Response 200 OK (CalendarDayResponse)
 - Şema
@@ -726,10 +766,10 @@ Base: /api/calendar
 
 ---
 
-## 13) Recap
+## 14) Recap
 Base: /api/recap
 
-### 13.1 3 Aylık Özet
+### 14.1 3 Aylık Özet
 - URL: GET /api/recap/babies/{babyId}?months=3
 - Response 200 OK (QuarterlyRecapResponse)
 ```json
@@ -746,12 +786,12 @@ Base: /api/recap
 
 ---
 
-## 14) Notifications
+## 15) Notifications
 Base: /api
 
 > Bu bölüm, mobil tarafta push + uygulama içi bildirim ekranı için gereken entegrasyonu anlatır.
 
-### 14.1 Cihaz Token Kaydı (OneSignal)
+### 15.1 Cihaz Token Kaydı (OneSignal)
 - Amaç: Uygulama kapalıyken de bildirim gelebilmesi için cihazın OneSignal kimliğini backend’e kaydetmek.
 - Not: Mobil taraf OneSignal SDK ile bir "player/subscription id" üretir. Bu değer backend’e gönderilir.
 - Auth gerekir: Authorization: Bearer <accessToken>
@@ -775,7 +815,7 @@ Base: /api
 }
 ```
 
-### 14.2 Bildirim Listeleme (Uygulama İçi Bildirimler)
+### 15.2 Bildirim Listeleme (Uygulama İçi Bildirimler)
 - Auth gerekir: Authorization: Bearer <accessToken>
 - URL: GET /api/notifications
 - Query Params:
@@ -797,12 +837,12 @@ Base: /api
 }
 ```
 
-### 14.3 Bildirimi Okundu İşaretleme
+### 15.3 Bildirimi Okundu İşaretleme
 - Auth gerekir: Authorization: Bearer <accessToken>
 - URL: PATCH /api/notifications/{id}/read
 - Response 200 OK (NotificationResponse)
 
-### 14.4 Push Bildirimler Nasıl Üretilir?
+### 15.4 Push Bildirimler Nasıl Üretilir?
 - Backend belirli aralıklarla (scheduler) yaklaşan Event kayıtlarını tarar:
   - /api/events altında oluşturulan APPOINTMENT ve REMINDER kayıtları
 - Zamanı gelen event için:
