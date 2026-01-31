@@ -6,11 +6,14 @@ import com.juniorscenter.minikadimlar.repository.EventRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.EventService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateAppointmentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateReminderRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.event.UpdateEventRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.event.EventResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderResponse;
 import com.juniorscenter.minikadimlar.service.mappers.AppointmentMapper;
+import com.juniorscenter.minikadimlar.service.mappers.EventMapper;
 import com.juniorscenter.minikadimlar.service.mappers.ReminderMapper;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import com.juniorscenter.minikadimlar.service.rules.EventRules;
@@ -25,17 +28,20 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final AppointmentMapper appointmentMapper;
     private final ReminderMapper reminderMapper;
+    private final EventMapper eventMapper;
     private final BabyBusinessRules babyBusinessRules;
     private final EventRules eventRules;
 
     public EventServiceImpl(EventRepository eventRepository,
                             AppointmentMapper appointmentMapper,
                             ReminderMapper reminderMapper,
+                            EventMapper eventMapper,
                             BabyBusinessRules babyBusinessRules,
                             EventRules eventRules) {
         this.eventRepository = eventRepository;
         this.appointmentMapper = appointmentMapper;
         this.reminderMapper = reminderMapper;
+        this.eventMapper = eventMapper;
         this.babyBusinessRules = babyBusinessRules;
         this.eventRules = eventRules;
     }
@@ -49,6 +55,7 @@ public class EventServiceImpl implements EventService {
         eventRules.checkForConflictingEvents(request.babyId(), request.date(), null);
 
         Event entity = appointmentMapper.toEntity(request);
+        entity.setBaby(baby);
 
         Event saved = eventRepository.save(entity);
         return appointmentMapper.toResponse(saved);
@@ -122,6 +129,24 @@ public class EventServiceImpl implements EventService {
                 .map(reminderMapper::toResponse)
                 .collect(Collectors.toList());
         return new ReminderListResponse(babyId, data);
+    }
+
+    @Override
+    public EventResponse updateEvent(Long id, UpdateEventRequest request) {
+        eventRules.checkIfEventExists(id);
+        Event entity = eventRepository.findById(id).orElseThrow();
+
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+
+        eventRules.checkIfDateIsNotInPast(request.date());
+        eventRules.checkForConflictingEvents(entity.getBaby().getId(), request.date(), id);
+
+        entity.setTitle(request.title());
+        entity.setNotes(request.notes());
+        entity.setDate(request.date());
+
+        Event saved = eventRepository.save(entity);
+        return eventMapper.toResponse(saved);
     }
 
     @Override

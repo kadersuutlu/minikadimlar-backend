@@ -6,6 +6,7 @@ import com.juniorscenter.minikadimlar.repository.*;
 import com.juniorscenter.minikadimlar.service.abstracts.CalendarService;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarCategory;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarDayResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarEventDetail;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarItem;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import org.springframework.context.MessageSource;
@@ -75,7 +76,10 @@ public class CalendarServiceImpl implements CalendarService {
                 lines.add(msg("calendar.reminder.prefix") + nullSafe(e.getTitle()));
                 lines.add(formatTime(e.getDate(), zone, timeFmt));
             }
-            items.add(new CalendarItem(CalendarCategory.REMINDER, lines));
+            List<CalendarEventDetail> events = reminders.stream()
+                    .map(e -> new CalendarEventDetail(e.getId(), e.getEventType(), e.getTitle(), e.getNotes(), e.getDate()))
+                    .collect(Collectors.toList());
+            items.add(new CalendarItem(CalendarCategory.REMINDER, lines, events));
         }
 
         List<Event> appointments = eventRepository.findByBabyIdAndEventTypeAndDateBetween(babyId, EventType.APPOINTMENT, startOfDay, endOfDay);
@@ -86,7 +90,10 @@ public class CalendarServiceImpl implements CalendarService {
                 lines.add(nullSafe(e.getTitle()));
                 lines.add(formatTime(e.getDate(), zone, timeFmt));
             }
-            items.add(new CalendarItem(CalendarCategory.APPOINTMENT, lines));
+            List<CalendarEventDetail> events = appointments.stream()
+                    .map(e -> new CalendarEventDetail(e.getId(), e.getEventType(), e.getTitle(), e.getNotes(), e.getDate()))
+                    .collect(Collectors.toList());
+            items.add(new CalendarItem(CalendarCategory.APPOINTMENT, lines, events));
         }
 
         List<DiaperTracking> diapers = diaperRepository.findByBabyIdAndDateBetween(babyId, startOfDay, endOfDay);
@@ -95,7 +102,7 @@ public class CalendarServiceImpl implements CalendarService {
             items.add(new CalendarItem(CalendarCategory.DIAPER, List.of(
                     msg("calendar.diaper.title"),
                     count + " " + msg("calendar.diaper.line.countSuffix")
-            )));
+            ), null));
         }
 
         List<NutritionTracking> nutritions = nutritionRepository.findByBabyIdAndStartedAtBetween(babyId, startOfDay, endOfDay);
@@ -120,7 +127,7 @@ public class CalendarServiceImpl implements CalendarService {
             lines.add(msg("calendar.nutrition.title"));
             if (totalMinutes > 0) lines.add(msg("calendar.nutrition.breast.prefix") + totalMinutes + " " + msg("calendar.nutrition.breast.suffix").trim());
             if (totalMl > 0) lines.add(msg("calendar.nutrition.bottle.prefix") + totalMl + " " + msg("calendar.nutrition.bottle.suffix").trim());
-            if (lines.size() > 1) items.add(new CalendarItem(CalendarCategory.NUTRITION, lines));
+            if (lines.size() > 1) items.add(new CalendarItem(CalendarCategory.NUTRITION, lines, null));
         }
 
         List<SleepTracking> sleeps = sleepRepository.findByBabyIdAndStartedAtBetween(babyId, startOfDay, endOfDay);
@@ -134,9 +141,8 @@ public class CalendarServiceImpl implements CalendarService {
             items.add(new CalendarItem(CalendarCategory.SLEEP, List.of(
                     msg("calendar.sleep.title"),
                     msg("calendar.sleep.prefix") + pretty + " " + msg("calendar.sleep.suffix").trim()
-            )));
+            ), null));
         }
-
 
         List<String> growthLines = new ArrayList<>();
         List<WeightRecord> weights = weightRepository.findByBabyIdAndWeightDateBetween(babyId, startOfDay, endOfDay);
@@ -158,7 +164,7 @@ public class CalendarServiceImpl implements CalendarService {
             List<String> lines = new ArrayList<>();
             lines.add(msg("calendar.growth.title"));
             lines.addAll(growthLines);
-            items.add(new CalendarItem(CalendarCategory.GROWTH, lines));
+            items.add(new CalendarItem(CalendarCategory.GROWTH, lines, null));
         }
 
         List<HealthTracking> health = healthRepository.findByBabyIdAndRecordTimeBetween(babyId, startOfDay, endOfDay);
@@ -170,7 +176,7 @@ public class CalendarServiceImpl implements CalendarService {
                 String line = mapHealthCategoryToLine(categoryName);
                 lines.add(line);
             }
-            items.add(new CalendarItem(CalendarCategory.HEALTH, lines));
+            items.add(new CalendarItem(CalendarCategory.HEALTH, lines, null));
         }
 
         java.time.LocalDate localDate = date.toInstant().atZone(zone).toLocalDate();
@@ -179,7 +185,7 @@ public class CalendarServiceImpl implements CalendarService {
             List<String> lines = new ArrayList<>();
             lines.add(msg("calendar.first.title"));
             lines.addAll(moments.stream().map(m -> nullSafe(m.getTitle())).collect(Collectors.toList()));
-            items.add(new CalendarItem(CalendarCategory.FIRST_MOMENT, lines));
+            items.add(new CalendarItem(CalendarCategory.FIRST_MOMENT, lines, null));
         }
 
         if (items.isEmpty()) {

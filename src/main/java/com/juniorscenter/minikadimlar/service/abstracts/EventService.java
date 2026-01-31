@@ -2,8 +2,10 @@ package com.juniorscenter.minikadimlar.service.abstracts;
 
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateAppointmentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateReminderRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.event.UpdateEventRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.event.EventResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderResponse;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public interface EventService {
     ReminderListResponse getRemindersByBabyId(Long babyId);
 
     ReminderListResponse getRemindersByBabyIdAndDate(Long babyId, Date date);
+
+    EventResponse updateEvent(Long id, UpdateEventRequest request);
 
     void deleteEvent(Long id);
 }

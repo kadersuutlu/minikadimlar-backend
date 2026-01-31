@@ -729,6 +729,17 @@ Base: /api/events
 - URL: DELETE /api/events/{id}
 - Response 204 No Content
 
+### 12.8 Event Güncelle
+- URL: PUT /api/events/{id}
+- Request (UpdateEventRequest)
+```json
+{ "title": "Aşı Randevusu", "notes": "Not güncellendi", "date": "2025-12-14T09:00:00Z" }
+```
+- Response 200 OK (EventResponse)
+```json
+{ "id": 101, "babyId": 1, "eventType": "APPOINTMENT", "title": "Aşı Randevusu", "notes": "Not güncellendi", "date": "2025-12-14T09:00:00Z" }
+```
+
 ---
 
 ## 13) Calendar
@@ -744,6 +755,13 @@ Base: /api/calendar
     - CalendarItem
       - category: CalendarCategory
       - lines: String[]
+      - events: CalendarEventDetail[] | null
+        - CalendarEventDetail
+          - id: Long
+          - eventType: REMINDER | APPOINTMENT
+          - title: String
+          - notes: String
+          - date: Date (ISO-8601)
     - CalendarCategory: REMINDER, APPOINTMENT, DIAPER, NUTRITION, SLEEP, GROWTH, HEALTH, FIRST_MOMENT
 - Örnek
 ```json
@@ -751,8 +769,20 @@ Base: /api/calendar
   "babyId": 1,
   "date": "2025-12-14T00:00:00Z",
   "items": [
-    { "category": "REMINDER", "lines": ["D Vitamini", "08:00"] },
-    { "category": "APPOINTMENT", "lines": ["Aşı Randevusu", "09:00"] },
+    {
+      "category": "REMINDER",
+      "lines": ["D Vitamini", "08:00"],
+      "events": [
+        { "id": 201, "eventType": "REMINDER", "title": "D Vitamini", "notes": "Her pazar", "date": "2025-12-14T08:00:00Z" }
+      ]
+    },
+    {
+      "category": "APPOINTMENT",
+      "lines": ["Aşı Randevusu", "09:00"],
+      "events": [
+        { "id": 101, "eventType": "APPOINTMENT", "title": "Aşı Randevusu", "notes": "3. ay kontrol", "date": "2025-12-14T09:00:00Z" }
+      ]
+    },
     { "category": "DIAPER", "lines": ["Bez Değişimi", "3 adet"] },
     { "category": "NUTRITION", "lines": ["Beslenme", "Emzirme: 45 dk", "Biberon: 240 ml"] },
     { "category": "SLEEP", "lines": ["Uyku", "Toplam: 2 saat 15 dk"] },
@@ -763,16 +793,9 @@ Base: /api/calendar
 }
 ```
 - Not: date query `yyyy-MM-dd` veya `dd.MM.yyyy`; yanıt gün aralığı UTC’ye göre hesaplanır.
+- Not: Event `date` alanını ISO‑8601 olarak gönderin. Backend kayıtları UTC gün sınırıyla gruplayıp gösterdiği için mobil tarafın UTC (`Z`) göndermesi önerilir.
 
 ---
-
-## 14) Recap
-Base: /api/recap
-
-### 14.1 3 Aylık Özet
-- URL: GET /api/recap/babies/{babyId}?months=3
-- Response 200 OK (QuarterlyRecapResponse)
-```json
 {
   "babyId": 1,
   "periodStart": "2025-09-14T00:00:00Z",

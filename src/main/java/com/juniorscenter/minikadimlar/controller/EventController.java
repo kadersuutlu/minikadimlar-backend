@@ -4,8 +4,10 @@ import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types
 import com.juniorscenter.minikadimlar.service.abstracts.EventService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateAppointmentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateReminderRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.event.UpdateEventRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.AppointmentResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.event.EventResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderListResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.event.ReminderResponse;
 import jakarta.validation.Valid;
@@ -82,6 +84,15 @@ public class EventController {
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         eventService.deleteEvent(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<EventResponse> updateEvent(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateEventRequest request
+    ) {
+        EventResponse response = eventService.updateEvent(id, request);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     private Date toUtcStartOfDay(String value) {
