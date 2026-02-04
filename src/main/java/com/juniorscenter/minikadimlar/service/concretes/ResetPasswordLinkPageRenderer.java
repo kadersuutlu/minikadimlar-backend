@@ -27,6 +27,7 @@ public class ResetPasswordLinkPageRenderer {
         html = html.replace("__PAGE_TITLE__", msg("resetPassword.page.title", locale));
         html = html.replace("__HEADING__", msg("resetPassword.page.heading", locale));
         html = html.replace("__OPENING_MESSAGE__", msg("resetPassword.page.openingMessage", locale));
+        html = html.replace("__OPEN_APP_BUTTON__", msg("resetPassword.page.openAppButton", locale));
         html = html.replace("__FALLBACK_QUESTION__", msg("resetPassword.page.fallbackQuestion", locale));
         html = html.replace("__FALLBACK_HINT__", msg("resetPassword.page.fallbackHint", locale));
         html = html.replace("__APP_NOT_OPENED__", escapeJsSingleQuoted(msg("resetPassword.page.appNotOpened", locale)));
