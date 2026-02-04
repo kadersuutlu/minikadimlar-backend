@@ -109,7 +109,7 @@ public class AuthServiceImpl implements AuthService {
     public void forgotPassword(ForgotPasswordRequest request) {
         userRepository.findByEmail(request.email()).ifPresent(user -> {
             String token = jwtService.generatePasswordResetToken(user.getEmail());
-            String link = "https://app.minikadimlar/reset-password?token=" + token;
+            String link = "minikadimlar://reset-password?token=" + token;
             String subject = msg("email.password.reset.subject");
             String body = msg("email.password.reset.body").replace("{LINK}", link);
             emailService.send(user.getEmail(), subject, body);
