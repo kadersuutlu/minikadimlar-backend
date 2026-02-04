@@ -22,7 +22,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.util.StringUtils;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -37,6 +41,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final MessageSource messageSource;
     private final EmailService emailService;
+    private final String publicBaseUrl;
 
     private final Set<String> usedRefreshTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
 
@@ -44,12 +49,14 @@ public class AuthServiceImpl implements AuthService {
                            PasswordEncoder passwordEncoder,
                            JwtService jwtService,
                            MessageSource messageSource,
-                           EmailService emailService) {
+                           EmailService emailService,
+                           @Value("${app.public-base-url:http://localhost:8080}") String publicBaseUrl) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.messageSource = messageSource;
         this.emailService = emailService;
+        this.publicBaseUrl = publicBaseUrl == null ? null : StringUtils.trimTrailingCharacter(publicBaseUrl, '/');
     }
 
     @Override
@@ -109,7 +116,8 @@ public class AuthServiceImpl implements AuthService {
     public void forgotPassword(ForgotPasswordRequest request) {
         userRepository.findByEmail(request.email()).ifPresent(user -> {
             String token = jwtService.generatePasswordResetToken(user.getEmail());
-            String link = "minikadimlar://reset-password?token=" + token;
+            String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8);
+            String link = publicBaseUrl + "/api/auth/reset-password-link?token=" + encodedToken;
             String subject = msg("email.password.reset.subject");
             String body = msg("email.password.reset.body").replace("{LINK}", link);
             emailService.send(user.getEmail(), subject, body);
