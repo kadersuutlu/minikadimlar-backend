@@ -117,7 +117,7 @@ public class AuthServiceImpl implements AuthService {
         userRepository.findByEmail(request.email()).ifPresent(user -> {
             String token = jwtService.generatePasswordResetToken(user.getEmail());
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8);
-            String link = publicBaseUrl + "/api/auth/reset-password-link?token=" + encodedToken;
+            String link = publicBaseUrl + "/api/auth/reset-password-link#token=" + encodedToken;
             String subject = msg("email.password.reset.subject");
             String body = msg("email.password.reset.body").replace("{LINK}", link);
             emailService.send(user.getEmail(), subject, body);

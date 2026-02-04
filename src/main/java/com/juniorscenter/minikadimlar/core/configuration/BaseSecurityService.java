@@ -19,6 +19,7 @@ public class BaseSecurityService {
 
     private static final String[] WHITE_LIST_URLS = {
             "/",
+            "/favicon.ico",
             "/h2-console/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
