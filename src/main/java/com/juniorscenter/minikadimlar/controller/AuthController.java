@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.controller;
 
 import com.juniorscenter.minikadimlar.service.abstracts.AuthService;
+import com.juniorscenter.minikadimlar.service.concretes.ResetPasswordLinkPageRenderer;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.LoginRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.RegisterRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.RefreshTokenRequest;
@@ -13,17 +14,19 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.util.Locale;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final ResetPasswordLinkPageRenderer resetPasswordLinkPageRenderer;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, ResetPasswordLinkPageRenderer resetPasswordLinkPageRenderer) {
         this.authService = authService;
+        this.resetPasswordLinkPageRenderer = resetPasswordLinkPageRenderer;
     }
 
     @PostMapping("/register")
@@ -60,25 +63,9 @@ public class AuthController {
     }
 
     @GetMapping(value = "/reset-password-link", produces = MediaType.TEXT_HTML_VALUE)
-    public ResponseEntity<String> resetPasswordLink(@RequestParam String token) {
-        String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8);
-        String deepLink = "minikadimlar://reset-password?token=" + encodedToken;
-
-        String html = "<!doctype html>"
-                + "<html lang=\"en\">"
-                + "<head>"
-                + "<meta charset=\"utf-8\"/>"
-                + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>"
-                + "<title>Reset Password</title>"
-                + "</head>"
-                + "<body style=\"font-family:Arial, sans-serif; padding:24px;\">"
-                + "<h2>Open MinikAdimlar</h2>"
-                + "<p>If the app is installed, it should open automatically.</p>"
-                + "<p><a href=\"" + deepLink + "\" style=\"display:inline-block;padding:10px 16px;background:#111;color:#fff;text-decoration:none;border-radius:8px;\">Open App</a></p>"
-                + "<p>If nothing happens, copy the token from the email and paste it into the app.</p>"
-                + "<script>window.location.href='" + deepLink + "';</script>"
-                + "</body></html>";
-
-        return ResponseEntity.ok(html);
+    public ResponseEntity<String> resetPasswordLink(@RequestParam(required = false) String token, Locale locale) throws IOException {
+        return ResponseEntity.ok()
+                .contentType(MediaType.TEXT_HTML)
+                .body(resetPasswordLinkPageRenderer.render(locale));
     }
 }
