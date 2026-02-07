@@ -6,6 +6,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,28 @@ public class EmailServiceImpl implements EmailService {
             mailSender.send(message);
         }catch (MessagingException e){
             throw  new BusinessException(msg("email.send.failure") + e.getMessage());
+        }
+    }
+
+    @Override
+    public void sendWithInlineImage(String to,
+                                    String subject,
+                                    String htmlBody,
+                                    String contentId,
+                                    byte[] imageBytes,
+                                    String imageContentType) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(htmlBody, true);
+            helper.addInline(contentId, new ByteArrayResource(imageBytes), imageContentType);
+
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new BusinessException(msg("email.send.failure") + e.getMessage());
         }
     }
 

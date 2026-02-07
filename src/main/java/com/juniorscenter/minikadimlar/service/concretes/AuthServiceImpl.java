@@ -125,7 +125,14 @@ public class AuthServiceImpl implements AuthService {
             String subject = msg("email.password.reset.subject");
             try {
                 String body = resetPasswordEmailRenderer.render(link);
-                emailService.send(user.getEmail(), subject, body);
+                emailService.sendWithInlineImage(
+                        user.getEmail(),
+                        subject,
+                        body,
+                        resetPasswordEmailRenderer.logoContentId(),
+                        resetPasswordEmailRenderer.logoPngBytes(),
+                        resetPasswordEmailRenderer.logoPngContentType()
+                );
             } catch (IOException e) {
                 throw new BusinessException(msg("email.send.failure") + e.getMessage());
             }
