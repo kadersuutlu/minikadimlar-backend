@@ -12,9 +12,6 @@ import java.util.Locale;
 @Service
 public class ResetPasswordEmailRenderer {
 
-    private static final String LOGO_CONTENT_ID = "minikadimlar-logo";
-    private static final String LOGO_CLASSPATH_LOCATION = "templates/assets/logo.png";
-
     private final MessageSource messageSource;
 
     public ResetPasswordEmailRenderer(MessageSource messageSource) {
@@ -33,23 +30,6 @@ public class ResetPasswordEmailRenderer {
                 .replace("__BUTTON_TEXT__", escapeHtml(msg("email.password.reset.button", locale)))
                 .replace("__FOOTER__", escapeHtml(msg("email.password.reset.footer", locale)))
                 .replace("__LINK__", escapeHtmlAttribute(link));
-    }
-
-    public String logoContentId() {
-        return LOGO_CONTENT_ID;
-    }
-
-    public byte[] logoPngBytes() {
-        try {
-            ClassPathResource resource = new ClassPathResource(LOGO_CLASSPATH_LOCATION);
-            return resource.getInputStream().readAllBytes();
-        } catch (IOException e) {
-            throw new IllegalStateException("Failed to read reset password email logo from classpath: " + LOGO_CLASSPATH_LOCATION, e);
-        }
-    }
-
-    public String logoPngContentType() {
-        return "image/png";
     }
 
     private String msg(String key, Locale locale) {
