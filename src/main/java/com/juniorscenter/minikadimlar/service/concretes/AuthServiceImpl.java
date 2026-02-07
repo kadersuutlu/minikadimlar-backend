@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.StringUtils;
 
+import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -41,6 +42,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final MessageSource messageSource;
     private final EmailService emailService;
+    private final ResetPasswordEmailRenderer resetPasswordEmailRenderer;
     private final String publicBaseUrl;
 
     private final Set<String> usedRefreshTokens = Collections.newSetFromMap(new ConcurrentHashMap<>());
@@ -50,12 +52,14 @@ public class AuthServiceImpl implements AuthService {
                            JwtService jwtService,
                            MessageSource messageSource,
                            EmailService emailService,
+                           ResetPasswordEmailRenderer resetPasswordEmailRenderer,
                            @Value("${app.public-base-url:http://localhost:8080}") String publicBaseUrl) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.messageSource = messageSource;
         this.emailService = emailService;
+        this.resetPasswordEmailRenderer = resetPasswordEmailRenderer;
         this.publicBaseUrl = publicBaseUrl == null ? null : StringUtils.trimTrailingCharacter(publicBaseUrl, '/');
     }
 
@@ -119,8 +123,12 @@ public class AuthServiceImpl implements AuthService {
             String encodedToken = URLEncoder.encode(token, StandardCharsets.UTF_8);
             String link = publicBaseUrl + "/api/auth/reset-password-link#token=" + encodedToken;
             String subject = msg("email.password.reset.subject");
-            String body = msg("email.password.reset.body").replace("{LINK}", link);
-            emailService.send(user.getEmail(), subject, body);
+            try {
+                String body = resetPasswordEmailRenderer.render(link);
+                emailService.send(user.getEmail(), subject, body);
+            } catch (IOException e) {
+                throw new BusinessException(msg("email.send.failure") + e.getMessage());
+            }
         });
     }
 
