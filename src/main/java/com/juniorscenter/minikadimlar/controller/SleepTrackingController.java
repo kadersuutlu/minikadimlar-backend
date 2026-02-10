@@ -8,6 +8,7 @@ import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.Sleep
 import com.juniorscenter.minikadimlar.service.dtos.responses.sleepTracking.SleepTrackingResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -81,5 +82,11 @@ public class SleepTrackingController {
     public ResponseEntity<SleepTrackingResponse> endSleepTracking(@RequestBody UpdateSleepTrackingRequest request){
         SleepTrackingResponse response = sleepTrackingService.endSleepTracking(request);
         return ResponseEntity.ok(response);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSleepTracking(@PathVariable Long id) {
+        sleepTrackingService.deleteSleepTracking(id);
+        return ResponseEntity.noContent().build();
     }
 }
