@@ -9,6 +9,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ForgotPasswordR
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResetPasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.auth.ForgotPasswordTokenResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -48,6 +49,12 @@ public class AuthController {
     public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request){
         authService.forgotPassword(request);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/forgot-password-token")
+    public ResponseEntity<ForgotPasswordTokenResponse> forgotPasswordToken(@Valid @RequestBody ForgotPasswordRequest request){
+        String token = authService.forgotPasswordToken(request);
+        return ResponseEntity.ok(new ForgotPasswordTokenResponse(token));
     }
 
     @PostMapping("/reset-password")
