@@ -319,11 +319,19 @@ Base: /api/nutrition-tracking
 - URL: POST /api/nutrition-tracking/breast/manual
 - Request (CreateBreastFeedingTrackingManuelRequest)
 ```json
-{ "babyId": 1, "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z" }
+{ "babyId": 1, "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "side": "LEFT" }
 ```
 - Response 201 Created
 ```json
-{ "id": 31, "type": "BREAST", "startedAt": "2025-12-14T12:00:00Z", "endedAt": "2025-12-14T12:20:00Z", "durationMinutes": 20 }
+{
+  "id": 31,
+  "type": "BREAST",
+  "startedAt": "2025-12-14T12:00:00Z",
+  "endedAt": "2025-12-14T12:20:00Z",
+  "durationMinutes": 20,
+  "amountMl": null,
+  "breastSide": "LEFT"
+}
 ```
 
 ### 5.5 Emzirme Başlat
