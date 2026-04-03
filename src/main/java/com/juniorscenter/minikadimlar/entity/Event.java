@@ -24,7 +24,7 @@ public class Event extends BaseEntity {
     @Column(name = "title", nullable = false, length = 30)
     private String title;
 
-    @Column(name = "notes", nullable = false)
+    @Column(name = "notes", nullable = true)
     private String notes;
 
     @Column(name = "date", nullable = false)

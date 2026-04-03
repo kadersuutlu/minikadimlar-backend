@@ -8,7 +8,7 @@ import java.util.Date;
 
 public record UpdateEventRequest(
         @NotBlank @Size(max = 30) String title,
-        @NotBlank String notes,
+        String notes,
         @NotNull Date date
 ) {
 }

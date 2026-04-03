@@ -8,7 +8,7 @@ import java.util.Date;
 public record CreateAppointmentRequest(
         @NotNull Long babyId,
         @NotBlank String title,
-        @NotBlank String notes,
+        String notes,
         @NotNull Date date
 ) {
 }
