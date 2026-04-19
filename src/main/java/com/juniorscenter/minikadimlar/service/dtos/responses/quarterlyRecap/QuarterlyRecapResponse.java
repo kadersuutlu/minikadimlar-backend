@@ -4,11 +4,16 @@ import java.time.Instant;
 
 public record QuarterlyRecapResponse(
         Long babyId,
+        String title,
         Instant periodStart,
         Instant periodEnd,
         Long sleepDays,
+        String sleepText,
         Long totalFedMl,
+        String totalFedText,
         Double weightGainKg,
-        Double heightGainCm
+        String weightGainText,
+        Double heightGainCm,
+        String heightGainText
 ) {
 }

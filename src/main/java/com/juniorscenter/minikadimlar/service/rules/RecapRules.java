@@ -4,14 +4,29 @@ import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types
 import com.juniorscenter.minikadimlar.entity.SleepTracking;
 import com.juniorscenter.minikadimlar.entity.HeightRecord;
 import com.juniorscenter.minikadimlar.entity.WeightRecord;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.*;
 
 @Service
 public class RecapRules {
+
+    private enum RecapLanguage {
+        TR,
+        EN
+    }
+
+    private final MessageSource messageSource;
+
+    public RecapRules(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     public void checkMonths(Integer months) {
         if (months != null && months < 1) {
@@ -57,5 +72,122 @@ public class RecapRules {
 
     public double round1(double v){
         return Math.round(v * 10.0) / 10.0;
+    }
+
+    public String buildTitle(String babyName, int months) {
+        String name = (babyName == null) ? "" : babyName.trim();
+        Locale locale = LocaleContextHolder.getLocale();
+        RecapLanguage lang = resolveLanguage(locale);
+        String suffix = switch (lang) {
+            case TR -> genitiveSuffix(name);
+            case EN -> englishPossessiveSuffix(name);
+        };
+        return msg("recap.title", name, suffix, months);
+    }
+
+    public String buildSleepText(long sleepDays) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return msg("recap.sleepText", formatLong(sleepDays, locale));
+    }
+
+    public String buildTotalFedText(long totalFedMl) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return msg("recap.totalFedText", formatLong(totalFedMl, locale));
+    }
+
+    public String buildWeightGainText(double weightGainKg) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return msg("recap.weightGainText", formatDouble(weightGainKg, locale));
+    }
+
+    public String buildHeightGainText(double heightGainCm) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return msg("recap.heightGainText", formatDouble(heightGainCm, locale));
+    }
+
+    private String formatLong(long v, Locale locale) {
+        Locale loc = (locale == null) ? Locale.getDefault() : locale;
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(loc);
+        DecimalFormat df = new DecimalFormat("#,###", symbols);
+        df.setGroupingUsed(true);
+        return df.format(v);
+    }
+
+    private String formatDouble(double v, Locale locale) {
+        Locale loc = (locale == null) ? Locale.getDefault() : locale;
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(loc);
+        boolean isInt = Math.rint(v) == v;
+        DecimalFormat df = new DecimalFormat(isInt ? "#,###" : "#,###.0", symbols);
+        df.setGroupingUsed(true);
+        return df.format(v);
+    }
+
+    private RecapLanguage resolveLanguage(Locale locale) {
+        if (locale == null) return RecapLanguage.EN;
+        String lang = locale.getLanguage();
+        if (lang == null) return RecapLanguage.EN;
+        if ("tr".equalsIgnoreCase(lang)) return RecapLanguage.TR;
+        if ("en".equalsIgnoreCase(lang)) return RecapLanguage.EN;
+        return RecapLanguage.EN;
+    }
+
+    private String msg(String key, Object... args) {
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
+    private String englishPossessiveSuffix(String name) {
+        if (name == null) return "'s";
+        String trimmed = name.trim();
+        if (trimmed.isEmpty()) return "'s";
+        char last = Character.toLowerCase(trimmed.charAt(trimmed.length() - 1));
+        if (last == 's') return "'";
+        return "'s";
+    }
+
+    private String genitiveSuffix(String name) {
+        if (name == null || name.isBlank()) return "'in";
+
+        String stem = extractSuffixStem(name);
+        String lower = stem.toLowerCase(Locale.forLanguageTag("tr-TR"));
+        char lastVowel = 0;
+        for (int i = lower.length() - 1; i >= 0; i--) {
+            char c = lower.charAt(i);
+            if (isVowel(c)) {
+                lastVowel = c;
+                break;
+            }
+        }
+
+        String harmony;
+        if (lastVowel == 'a' || lastVowel == 'ı') harmony = "ın";
+        else if (lastVowel == 'e' || lastVowel == 'i') harmony = "in";
+        else if (lastVowel == 'o' || lastVowel == 'u') harmony = "un";
+        else if (lastVowel == 'ö' || lastVowel == 'ü') harmony = "ün";
+        else harmony = "in";
+
+        char lastChar = lower.charAt(lower.length() - 1);
+        if (isVowel(lastChar)) {
+            return "'n" + harmony;
+        }
+        return "'" + harmony;
+    }
+
+    private String extractSuffixStem(String fullName) {
+        String trimmed = fullName.trim();
+        if (trimmed.isEmpty()) return trimmed;
+
+        int lastSpace = trimmed.lastIndexOf(' ');
+        String lastToken = (lastSpace >= 0) ? trimmed.substring(lastSpace + 1) : trimmed;
+
+        int end = lastToken.length();
+        while (end > 0 && !Character.isLetter(lastToken.charAt(end - 1))) {
+            end--;
+        }
+        String cleaned = lastToken.substring(0, end);
+        return cleaned.isEmpty() ? lastToken : cleaned;
+    }
+
+    private boolean isVowel(char c) {
+        return c == 'a' || c == 'e' || c == 'ı' || c == 'i' || c == 'o' || c == 'ö' || c == 'u' || c == 'ü';
     }
 }
