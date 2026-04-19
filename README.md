@@ -755,6 +755,8 @@ Base: /api/calendar
 
 ### 13.1 Günlük Özet
 - URL: GET /api/calendar/babies/{babyId}/by-date?date=2025-12-14
+
+
 - Response 200 OK (CalendarDayResponse)
 - Şema
   - babyId: Long
@@ -804,19 +806,34 @@ Base: /api/calendar
 - Not: Event `date` alanını ISO‑8601 olarak gönderin. Backend kayıtları UTC gün sınırıyla gruplayıp gösterdiği için mobil tarafın UTC (`Z`) göndermesi önerilir.
 
 ---
+
+
+## 14) Recap (Quarterly Recap)
+Base: /api/recap
+
+### 14.1 Bebek 3 Aylık / N Aylık Recap
+- URL: GET /api/recap/babies/{babyId}?months=3
+- Query
+  - months: opsiyonel (default: 3, min: 1)
+- Response 200 OK (QuarterlyRecapResponse)
+```json
 {
   "babyId": 1,
-  "periodStart": "2025-09-14T00:00:00Z",
-  "periodEnd": "2025-12-14T00:00:00Z",
-  "sleepDays": 65,
-  "totalFedMl": 14850,
-  "weightGainKg": 1.2,
-  "heightGainCm": 3.4
+  "title": "Azra'nın 3 Aylık Gelişimi",
+  "periodStart": "2026-01-19T00:00:00Z",
+  "periodEnd": "2026-04-19T23:59:59.999Z",
+  "sleepDays": 2,
+  "sleepText": "Toplam 2 gün uyuyarak geçirdi",
+  "totalFedMl": 60000,
+  "totalFedText": "Toplam 60.000 ml beslendi",
+  "weightGainKg": 3.0,
+  "weightGainText": "Toplam 3 kg aldı",
+  "heightGainCm": 6.0,
+  "heightGainText": "Toplam 6 cm uzadı"
 }
 ```
 
 ---
-
 ## 15) Notifications
 Base: /api
 
