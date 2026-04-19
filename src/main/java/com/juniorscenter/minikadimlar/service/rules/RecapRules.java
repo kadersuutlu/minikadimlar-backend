@@ -54,6 +54,24 @@ public class RecapRules {
         return days.size();
     }
 
+    public long computeTotalSleepMinutes(List<SleepTracking> sleeps, Date winStart, Date winEnd) {
+        if (sleeps == null || sleeps.isEmpty()) return 0L;
+        long total = 0L;
+        for (SleepTracking s : sleeps) {
+            Date sessionStart = s.getStartedAt();
+            if (sessionStart == null) continue;
+            Date sessionEnd = (s.getEndedAt() != null) ? s.getEndedAt() : winEnd;
+
+            Date overlapStart = sessionStart.after(winStart) ? sessionStart : winStart;
+            Date overlapEnd = sessionEnd.before(winEnd) ? sessionEnd : winEnd;
+            if (!overlapStart.before(overlapEnd)) continue;
+
+            long minutes = (overlapEnd.getTime() - overlapStart.getTime()) / (1000 * 60);
+            if (minutes > 0) total += minutes;
+        }
+        return total;
+    }
+
     public double computeGainKg(List<WeightRecord> weights){
         if (weights == null || weights.size() < 2) return 0d;
         weights.sort(Comparator.comparing(WeightRecord::getWeightDate));
