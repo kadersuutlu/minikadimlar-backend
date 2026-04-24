@@ -11,6 +11,8 @@ public record QuarterlyRecapResponse(
         String sleepText,
         Long totalFedMl,
         String totalFedText,
+        Double totalFedHour,
+        String totalFedHourText,
         Double weightGainKg,
         String weightGainText,
         Double heightGainCm,

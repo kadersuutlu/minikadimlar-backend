@@ -17,6 +17,8 @@ public interface RecapMapper {
     @Mapping(target = "sleepText", source = "sleepText")
     @Mapping(target = "totalFedMl", source = "totalFedMl")
     @Mapping(target = "totalFedText", source = "totalFedText")
+    @Mapping(target = "totalFedHour", source = "totalFedHour")
+    @Mapping(target = "totalFedHourText", source = "totalFedHourText")
     @Mapping(target = "weightGainKg", source = "weightGainKg")
     @Mapping(target = "weightGainText", source = "weightGainText")
     @Mapping(target = "heightGainCm", source = "heightGainCm")
@@ -29,6 +31,8 @@ public interface RecapMapper {
                                            String sleepText,
                                            Long totalFedMl,
                                            String totalFedText,
+                                           Double totalFedHour,
+                                           String totalFedHourText,
                                            Double weightGainKg,
                                            String weightGainText,
                                            Double heightGainCm,

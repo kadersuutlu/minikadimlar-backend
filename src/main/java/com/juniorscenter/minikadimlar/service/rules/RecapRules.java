@@ -108,9 +108,14 @@ public class RecapRules {
         return msg("recap.sleepText", formatLong(sleepDays, locale));
     }
 
-    public String buildTotalFedText(long totalFedMl) {
+    public String buildTotalFedText(double totalFedL) {
         Locale locale = LocaleContextHolder.getLocale();
-        return msg("recap.totalFedText", formatLong(totalFedMl, locale));
+        return msg("recap.totalFedText", formatDouble(totalFedL, locale));
+    }
+
+    public String buildTotalFedHourText(double totalFedHour) {
+        Locale locale = LocaleContextHolder.getLocale();
+        return msg("recap.totalFedHourText", formatDouble(totalFedHour, locale));
     }
 
     public String buildWeightGainText(double weightGainKg) {

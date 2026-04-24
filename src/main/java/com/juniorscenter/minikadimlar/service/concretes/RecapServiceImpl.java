@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.entity.*;
 import org.springframework.stereotype.Service;
 import com.juniorscenter.minikadimlar.service.abstracts.RecapService;
 import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
@@ -11,11 +12,6 @@ import com.juniorscenter.minikadimlar.repository.WeightRecordRepository;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import com.juniorscenter.minikadimlar.service.rules.RecapRules;
 import com.juniorscenter.minikadimlar.service.mappers.RecapMapper;
-import com.juniorscenter.minikadimlar.entity.SleepTracking;
-import com.juniorscenter.minikadimlar.entity.NutritionTracking;
-import com.juniorscenter.minikadimlar.entity.BottleFeedingTracking;
-import com.juniorscenter.minikadimlar.entity.HeightRecord;
-import com.juniorscenter.minikadimlar.entity.WeightRecord;
 
 import java.time.ZoneId;
 import java.time.LocalDateTime;
@@ -84,6 +80,20 @@ public class RecapServiceImpl implements RecapService {
             }
         }
 
+        double totalFeedL = totalBottleMl / 1000.0;
+
+        long totalBreastfeedingMinutes = 0L;
+
+        for (NutritionTracking n : nutritions) {
+            if (n instanceof BreastFeedingTracking b) {
+                if (b.getDurationMinutes() != null) {
+                    totalBreastfeedingMinutes += b.getDurationMinutes();
+                }
+            }
+        }
+
+        double totalFedHour = totalBreastfeedingMinutes / 60.0;
+
         List<WeightRecord> weights = weightRepo.findByBabyIdAndWeightDateBetween(babyId, start, end);
         double weightGain = recapRules.computeGainKg(weights);
 
@@ -92,7 +102,8 @@ public class RecapServiceImpl implements RecapService {
 
         String title = recapRules.buildTitle(baby.getName(), m);
         String sleepText = recapRules.buildSleepText(sleepDays);
-        String totalFedText = recapRules.buildTotalFedText(totalBottleMl);
+        String totalFedText = recapRules.buildTotalFedText(totalFeedL);
+        String totalFedHourText = recapRules.buildTotalFedHourText(totalFedHour);
         double weightGainRounded = recapRules.round1(weightGain);
         String weightGainText = recapRules.buildWeightGainText(weightGainRounded);
         double heightGainRounded = recapRules.round1(heightGain);
@@ -107,6 +118,8 @@ public class RecapServiceImpl implements RecapService {
                 sleepText,
                 totalBottleMl,
                 totalFedText,
+                totalFedHour,
+                totalFedHourText,
                 weightGainRounded,
                 weightGainText,
                 heightGainRounded,
