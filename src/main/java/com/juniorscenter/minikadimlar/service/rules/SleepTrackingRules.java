@@ -9,6 +9,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 
@@ -41,6 +42,25 @@ public class SleepTrackingRules {
         boolean exists = sleepTrackingRepository.existsByBabyId(babyId);
         if (!exists) {
             throw new BusinessException(msg("sleepTracking.notFoundForBaby"));
+        }
+    }
+
+    public void ensureNoOverlappingSleep(Long babyId, Instant startedAt, Instant endedAt) {
+
+        List<SleepTracking> existing = sleepTrackingRepository.findByBabyId(babyId);
+
+        for (SleepTracking s : existing) {
+
+            Instant sStart = s.getStartedAt().toInstant();
+            Instant sEnd = (s.getEndedAt() != null)
+                    ? s.getEndedAt().toInstant()
+                    : Instant.MAX;
+
+            boolean overlaps = startedAt.isBefore(sEnd) && endedAt.isAfter(sStart);
+
+            if (overlaps) {
+                throw new BusinessException(msg("sleepTracking.overlap"));
+            }
         }
     }
 

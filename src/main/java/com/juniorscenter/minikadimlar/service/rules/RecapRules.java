@@ -139,9 +139,12 @@ public class RecapRules {
     private String formatDouble(double v, Locale locale) {
         Locale loc = (locale == null) ? Locale.getDefault() : locale;
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(loc);
+
         boolean isInt = Math.rint(v) == v;
-        DecimalFormat df = new DecimalFormat(isInt ? "#,###" : "#,###.0", symbols);
+
+        DecimalFormat df = new DecimalFormat(isInt ? "#,###" : "0.0", symbols);
         df.setGroupingUsed(true);
+
         return df.format(v);
     }
 

@@ -46,6 +46,8 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
                 request.endedAt() == null ? null : java.util.Date.from(request.endedAt())
         );
 
+        sleepTrackingRules.ensureNoOverlappingSleep(request.babyId(), request.startedAt(), request.endedAt());
+
         SleepTracking entity = sleepTrackingMapper.sleepTrackingFromCreateRequest(request);
         entity.setBaby(baby);
 
