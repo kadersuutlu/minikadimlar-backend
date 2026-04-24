@@ -139,7 +139,6 @@ public class NutritionTrackingRules {
             if (t instanceof BreastFeedingTracking b) {
                 sEnd = (b.getEndedAt() != null) ? b.getEndedAt().toInstant() : Instant.MAX;
             } else {
-                // Bottle: treat as point-in-time
                 sEnd = sStart;
             }
 
