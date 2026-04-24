@@ -44,6 +44,11 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     public NutritionTrackingResponse addBreastFeedingTrackingManuel(CreateBreastFeedingTrackingManuelRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         nutritionTrackingRules.checkIfEndDateAfterStartDate(request.startedAt(), request.endedAt());
+        nutritionTrackingRules.ensureNoOverlappingNutrition(
+                request.babyId(),
+                request.startedAt(),
+                request.endedAt()
+        );
 
         BreastFeedingTracking entity = nutritionTrackingMapper.breastFromManual(request);
         entity.setBaby(baby);
@@ -56,6 +61,11 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     public NutritionTrackingResponse startBreastFeedingTracking(StartBreastFeedingTrackingRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         nutritionTrackingRules.ensureNoActiveBreastForBaby(request.babyId());
+        nutritionTrackingRules.ensureNoOverlappingNutrition(
+                request.babyId(),
+                request.startedAt(),
+                null
+        );
 
         BreastFeedingTracking entity = nutritionTrackingMapper.breastFromStart(request);
         entity.setBaby(baby);
@@ -81,6 +91,11 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public NutritionTrackingResponse addBottleFeedingTracking(CreateBottleFeedingTrackingRequest request) {
         babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+        nutritionTrackingRules.ensureNoOverlappingNutrition(
+                request.babyId(),
+                request.startedAt(),
+                null
+        );
         BottleFeedingTracking entity = nutritionTrackingMapper.bottleFromCreate(request);
         BottleFeedingTracking saved = nutritionTrackingRepository.save(entity);
         return nutritionTrackingMapper.toResponse(saved);

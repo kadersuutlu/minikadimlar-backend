@@ -70,12 +70,7 @@ public class RecapServiceImpl implements RecapService {
 
         List<SleepTracking> sleeps = sleepRepo.findByBabyIdAndStartedAtBetween(babyId, start, end);
         long totalSleepMinutes = recapRules.computeTotalSleepMinutes(sleeps, start, end);
-        long sleepDays = recapRules.computeDistinctSleepDays(
-                sleeps,
-                start,
-                end,
-                zone
-        );
+        long sleepDays = totalSleepMinutes / (60L * 24L);
 
         List<NutritionTracking> nutritions = nutritionRepo.findByBabyIdAndStartedAtBetween(babyId, start, end);
         long totalBottleMl = 0L;

@@ -60,7 +60,8 @@ public class RecapRules {
         for (SleepTracking s : sleeps) {
             Date sessionStart = s.getStartedAt();
             if (sessionStart == null) continue;
-            Date sessionEnd = (s.getEndedAt() != null) ? s.getEndedAt() : winEnd;
+            if (s.getEndedAt() == null) continue;
+            Date sessionEnd = s.getEndedAt();
 
             Date overlapStart = sessionStart.after(winStart) ? sessionStart : winStart;
             Date overlapEnd = sessionEnd.before(winEnd) ? sessionEnd : winEnd;
