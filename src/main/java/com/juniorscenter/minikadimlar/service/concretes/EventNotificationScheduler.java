@@ -8,12 +8,16 @@ import com.juniorscenter.minikadimlar.entity.enums.EventType;
 import com.juniorscenter.minikadimlar.repository.DeviceTokenRepository;
 import com.juniorscenter.minikadimlar.repository.EventRepository;
 import com.juniorscenter.minikadimlar.repository.NotificationRepository;
+import com.juniorscenter.minikadimlar.repository.UserRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.PushNotificationService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.WeekFields;
 import java.util.Date;
 import java.util.List;
 
@@ -26,6 +30,7 @@ public class EventNotificationScheduler {
     private final NotificationRepository notificationRepository;
     private final DeviceTokenRepository deviceTokenRepository;
     private final PushNotificationService pushNotificationService;
+    private final UserRepository userRepository;
 
     @Value("${notifications.scheduler.lookback-ms:120000}")
     private long lookBackMs;
@@ -36,11 +41,13 @@ public class EventNotificationScheduler {
     public EventNotificationScheduler(EventRepository eventRepository,
                                       NotificationRepository notificationRepository,
                                       DeviceTokenRepository deviceTokenRepository,
-                                      PushNotificationService pushNotificationService) {
+                                      PushNotificationService pushNotificationService,
+                                      UserRepository userRepository) {
         this.eventRepository = eventRepository;
         this.notificationRepository = notificationRepository;
         this.deviceTokenRepository = deviceTokenRepository;
         this.pushNotificationService = pushNotificationService;
+        this.userRepository = userRepository;
     }
 
     @Scheduled(fixedDelayString = "${notifications.scheduler.fixed-delay-ms:60000}")
@@ -118,6 +125,67 @@ public class EventNotificationScheduler {
                 }
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    @Scheduled(cron = "0 0 9 ? * MON", zone = "Europe/Istanbul")
+    public void sendWeeklyMonday09() {
+        sendWeeklyNudge("MON_09", "Bebeğinin gelişimini kaydetmeyi unutma", "Kolayca ekleyebilirsin!");
+    }
+
+    @Scheduled(cron = "0 0 9 ? * WED", zone = "Europe/Istanbul")
+    public void sendWeeklyWednesday09() {
+        sendWeeklyNudge("WED_09", "Bebeğinin sağlık verilerini girmeyi unutma", "Hep güncel kalsın!");
+    }
+
+    @Scheduled(cron = "0 0 12 ? * SAT", zone = "Europe/Istanbul")
+    public void sendWeeklySaturday12() {
+        sendWeeklyNudge("SAT_12", "Küçük anlar büyük hatıralara dönüşür", "Bebeğinin ilklerini kaydetmeyi unutma!");
+    }
+
+    private void sendWeeklyNudge(String slotKey, String title, String body) {
+        try {
+            ZoneId zone = ZoneId.of("Europe/Istanbul");
+            LocalDate now = LocalDate.now(zone);
+            WeekFields wf = WeekFields.ISO;
+            int weekBasedYear = now.get(wf.weekBasedYear());
+            int week = now.get(wf.weekOfWeekBasedYear());
+            long yearWeek = (weekBasedYear * 100L) + week;
+
+            List<User> users = userRepository.findAll();
+            for (User user : users) {
+                if (user == null || user.getId() == null) {
+                    continue;
+                }
+
+                Notification notification = new Notification();
+                notification.setUser(user);
+                notification.setTitle(title);
+                notification.setBody(body);
+                notification.setType("WEEKLY_NUDGE");
+                notification.setData("{\"sourceType\":\"WEEKLY_NUDGE\",\"slot\":\"" + slotKey + "\"}");
+                notification.setSourceType("WEEKLY_NUDGE");
+                notification.setSourceId(yearWeek);
+                notification.setSourceKey(slotKey);
+                notification.setRead(false);
+
+                boolean inserted;
+                try {
+                    notificationRepository.save(notification);
+                    inserted = true;
+                } catch (DataIntegrityViolationException ex) {
+                    inserted = false;
+                }
+
+                if (!inserted) {
+                    continue;
+                }
+
+                List<DeviceToken> tokens = deviceTokenRepository.findByUser_IdAndActiveTrue(user.getId());
+                List<String> playerIds = tokens.stream().map(DeviceToken::getToken).toList();
+                pushNotificationService.sendToPlayerIds(playerIds, notification.getTitle(), notification.getBody(), notification.getData());
+            }
+        } catch (Exception ignored) {
         }
     }
 
