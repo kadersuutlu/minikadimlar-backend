@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizlilik Politikası | Minik Adımlar</title>
+
+    <style>
+        :root {
+            --ana-pembe: #e97e8a;
+            --mavi: #394396;
+            --acik-mavi: #f0f7ff;
+            --metin-gri: #4a4a4a;
+            --arkaplan: #fdfdfd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--arkaplan);
+            color: var(--metin-gri);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            height: 35px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--ana-pembe);
+        }
+
+        .nav-cta {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        .legal-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.03);
+        }
+
+        .update-date {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--mavi);
+            font-size: 2.2rem;
+        }
+
+        h2 {
+            color: var(--mavi);
+            font-size: 1.4rem;
+            margin-top: 35px;
+            border-left: 4px solid var(--ana-pembe);
+            padding-left: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .contact-box {
+            background-color: var(--acik-mavi);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 40px;
+        }
+
+        .email-link {
+            color: var(--ana-pembe);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .page-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+        }
+
+        .btn-back {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+
+        /* --- FOOTER --- */
+        footer {
+            background: #ffffff;
+            color: var(--metin-gri);
+            padding: 80px 5% 40px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .footer-logo-img {
+            height: 100px;
+            width: auto;
+            margin-bottom: 25px;
+        }
+
+        .copy {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+        }
+
+
+        @media (max-width: 600px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-back {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html" class="logo-area">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="logo-img">
+            <span class="logo-text">Minik Adımlar</span>
+        </a>
+
+        <a href="https://instagram.com/minikadimlar_official" target="_blank" class="nav-cta">
+            Instagram
+        </a>
+    </nav>
+
+    <div class="legal-container">
+        <div class="page-header">
+            <h1>Gizlilik Politikası</h1>
+
+            <a href="index.html" class="btn-back">← Ana Sayfa</a>
+        </div>
+        <div class="update-date">
+            Son güncelleme: Mayıs 2026 · Yürürlük tarihi: Mayıs 2026
+        </div>
+
+        <p>Bu politika, Minik Adımlar uygulamasını kullanan kişilere ait kişisel verilerin nasıl toplandığını,
+            işlendiğini ve korunduğunu açıklamaktadır. Verilerinize saygı duyuyor ve şeffaf olmayı önemsiyoruz.</p>
+
+        <h2>1. Veri Sorumlusu</h2>
+        <p>Bu uygulama, <strong>JUNIORS Ticaret Yazılım Limited Şirketi</strong> ("Juniors", "biz") tarafından geliştirilmekte ve
+            işletilmektedir. 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu sıfatıyla
+            hareket etmekteyiz.</p>
+        <p>İletişim: <a href="mailto:info@minikadimlar.site" class="email-link">info@minikadimlar.site</a></p>
+
+        <h2>2. Topladığımız Veriler</h2>
+        <p>Minik Adımlar, aşağıdaki kişisel ve uygulama verilerini toplamaktadır:</p>
+
+        <h3>Hesap Bilgileri</h3>
+        <ul>
+            <li>E-posta adresi (kayıt ve giriş için)</li>
+            <li>Şifre (şifrelenmiş biçimde saklanır, düz metin olarak tutulmaz)</li>
+        </ul>
+
+        <h3>Bebek Profil Bilgileri</h3>
+        <ul>
+            <li>Bebeğin adı, doğum tarihi, cinsiyeti</li>
+        </ul>
+
+        <h3>Günlük Takip Verileri</h3>
+        <ul>
+            <li>Emzirme / mama bilgileri (miktar, süre, saat)</li>
+            <li>Bez değişikliği kayıtları</li>
+            <li>Boy ve kilo ölçümleri</li>
+            <li>Uyku takibi verileri</li>
+        </ul>
+
+        <h3>Diğer Uygulama Verileri</h3>
+        <ul>
+            <li>Hatırlatıcı ve randevu bilgileri</li>
+            <li>İlk anlar (ilk gülüş, ilk adım gibi özel not ve tarihler)</li>
+        </ul>
+
+        <h3>Teknik Veriler</h3>
+        <ul>
+            <li>Push bildirim token'ı (OneSignal aracılığıyla, yalnızca bildirim göndermek amacıyla)</li>
+            <li>Uygulama hataları ve çökme raporları (anonim, cihaz ve işletim sistemi bilgisi içerebilir)</li>
+        </ul>
+
+        <h2>3. Verilerin Kullanım Amacı</h2>
+        <p>Topladığımız veriler yalnızca aşağıdaki amaçlarla kullanılmaktadır:</p>
+
+        <ul>
+            <li>Uygulamanın temel işlevlerini sunmak (bebek takibi, hatırlatıcı, takvim)</li>
+            <li>Hesabınızı yönetmek ve güvenliğini sağlamak</li>
+            <li>Belirttiğiniz zamanlarda push bildirimi göndermek</li>
+            <li>Uygulama performansını ve kararlılığını iyileştirmek</li>
+            <li>KVKK ve ilgili mevzuattan doğan yükümlülükleri yerine getirmek</li>
+        </ul>
+
+        <h2>4. Verilerin Saklanması</h2>
+        <p>
+            Tüm veriler, Türkiye'de bulunan güvenli sunucularımızda saklanmaktadır.
+            Veriler, hesabınızın aktif olduğu süre boyunca ve hesap silinmesinden sonra
+            yasal yükümlülükler kapsamında gereken süre kadar tutulmaktadır.
+        </p>
+
+        <p>
+            Hesabınızı sildiğinizde, kişisel verileriniz ve bebek profiline ait tüm bilgiler
+            30 gün içinde sunucularımızdan kalıcı olarak silinir.
+        </p>
+
+        <h2>5. Verilerin Paylaşımı</h2>
+        <p>
+            Kişisel verilerinizi üçüncü taraflarla satmıyor, kiralamıyor veya ticari amaçla paylaşmıyoruz.
+            Veriler yalnızca şu durumlarda paylaşılabilir:
+        </p>
+
+        <ul>
+            <li>
+                Hizmet sağlayıcılar: Push bildirim hizmeti için OneSignal
+                (yalnızca bildirim token'ı iletilir, bebek verisi paylaşılmaz)
+            </li>
+            <li>
+                Yasal zorunluluk: Yetkili kamu kurumlarının hukuka uygun talebi halinde
+            </li>
+        </ul>
+
+        <h2>6. Push Bildirimleri</h2>
+        <p>
+            Uygulama, hatırlatıcı ve randevu bildirimleri için OneSignal altyapısını kullanmaktadır.
+            Bildirimlere izin vermeniz durumunda cihazınıza ait bildirim token'ı
+            OneSignal sunucularına iletilir.
+        </p>
+
+        <p>
+            Bu süreçte kişisel sağlık verileriniz veya bebek bilgileriniz OneSignal ile paylaşılmaz.
+            Bildirimleri istediğiniz zaman cihaz ayarlarınızdan kapatabilirsiniz.
+        </p>
+
+        <h2>7. Çocukların Gizliliği</h2>
+        <p>
+            Minik Adımlar, ebeveynlere yönelik bir uygulamadır.
+            Uygulamaya kayıt olmak için 18 yaşından büyük olunması gerekmektedir.
+            18 yaşından küçük kişilerin hesap açmasına izin vermiyoruz.
+        </p>
+
+        <p>
+            Bebek verileri, ebeveyn tarafından açıkça girilen bilgilerden oluşmaktadır
+            ve yalnızca ebeveynin kendi hesabında görünür.
+        </p>
+
+        <h2>8. Haklarınız (KVKK Madde 11)</h2>
+        <p>KVKK kapsamında aşağıdaki haklara sahipsiniz:</p>
+
+        <ul>
+            <li>Kişisel verilerinizin işlenip işlenmediğini öğrenme</li>
+            <li>İşlenmişse buna ilişkin bilgi talep etme</li>
+            <li>Verilerin düzeltilmesini veya silinmesini isteme</li>
+            <li>İşlemenin kısıtlanmasını talep etme</li>
+            <li>Otomatik sistemler aracılığıyla aleyhinize sonuç doğuran kararlara itiraz etme</li>
+        </ul>
+
+        <p>
+            Bu haklarınızı kullanmak için
+            <a href="mailto:info@minikadimlar.site" class="email-link">
+                info@minikadimlar.site
+            </a>
+            adresine e-posta gönderebilirsiniz.
+            Talepler en geç 30 gün içinde yanıtlanır.
+        </p>
+
+        <h2>9. Güvenlik</h2>
+        <p>
+            Verilerinizi korumak için endüstri standardı güvenlik önlemleri uygulamaktayız.
+            Şifreler yalnızca hash'lenmiş biçimde saklanır,
+            sunucu iletişimleri HTTPS ile şifrelenir.
+        </p>
+
+        <p>
+            Bununla birlikte, internet üzerinden hiçbir veri iletiminin %100 güvenli olmadığını hatırlatırız.
+        </p>
+
+        <h2>10. Politika Değişiklikleri</h2>
+        <p>
+            Bu politikayı zaman zaman güncelleyebiliriz.
+            Önemli değişiklikler olduğunda uygulama içi bildirim veya e-posta yoluyla size haber vereceğiz.
+        </p>
+
+        <p>
+            Güncel politikaya her zaman
+            <a href="https://minikadimlar.site/gizlilik-politikasi" class="email-link">
+                minikadimlar.site/gizlilik-politikasi
+            </a>
+            adresinden ulaşabilirsiniz.
+        </p>
+
+        <h2>11. İletişim</h2>
+        <p>Gizlilik politikamıza ilişkin sorularınız için:</p>
+        <div class="contact-box">
+            E-posta: <a href="mailto:info@minikadimlar.site" class="email-link">info@minikadimlar.site</a><br>
+            Web: <a href="https://minikadimlar.site" class="email-link">minikadimlar.site</a>
+        </div>
+    </div>
+
+    <footer>
+        <div class="logo-area" style="justify-content: center; flex-direction: column; gap: 5px;">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="footer-logo-img">
+        </div>
+
+        <div class="copy">
+            © 2026 JUNIORS Ticaret Yazılım Limited Şirketi · Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+</body>
+
+</html>

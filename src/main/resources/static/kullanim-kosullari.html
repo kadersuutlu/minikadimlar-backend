@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kullanım Koşulları | Minik Adımlar</title>
+    <style>
+        :root {
+            --ana-pembe: #e97e8a;
+            --mavi: #394396;
+            --acik-mavi: #f0f7ff;
+            --metin-gri: #4a4a4a;
+            --arkaplan: #fdfdfd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--arkaplan);
+            color: var(--metin-gri);
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        /* Navigasyon */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            height: 35px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--ana-pembe);
+        }
+
+        .nav-cta {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        /* İçerik */
+        .legal-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.03);
+        }
+
+        .update-date {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--mavi);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--mavi);
+            font-size: 1.4rem;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--ana-pembe);
+            padding-left: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        ul {
+            margin-bottom: 20px;
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .medical-warning {
+            background-color: #fff5f6;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--ana-pembe);
+            font-weight: 500;
+        }
+
+        .contact-box {
+            background-color: var(--acik-mavi);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 40px;
+        }
+
+        .email-link {
+            color: var(--ana-pembe);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .page-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+        }
+
+        .btn-back {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #ffffff;
+            color: var(--metin-gri);
+            padding: 80px 5% 40px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .footer-logo-img {
+            height: 100px;
+            width: auto;
+            margin-bottom: 25px;
+        }
+
+        .copy {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+        }
+
+
+        @media (max-width: 600px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-back {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+            }
+        }
+    </style>
+    <nav>
+        <a href="index.html" class="logo-area">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="logo-img">
+            <span class="logo-text">Minik Adımlar</span>
+        </a>
+
+        <a href="https://instagram.com/minikadimlar_official" target="_blank" class="nav-cta">
+            Instagram
+        </a>
+    </nav>
+
+    <div class="legal-container">
+        <div class="page-header">
+            <h1>Kullanım Koşulları</h1>
+
+            <a href="index.html" class="btn-back">← Ana Sayfa</a>
+        </div>
+        <div class="update-date">
+            Son güncelleme: Mayıs 2026 · Yürürlük tarihi: Mayıs 2026
+        </div>
+
+        <p>
+            Bu Kullanım Koşulları, <strong>JUNIORS Ticaret Yazılım Limited Şirketi</strong>
+            ("Juniors", "biz") tarafından geliştirilen Minik Adımlar mobil uygulamasını
+            ("Uygulama") kullanımınıza ilişkin koşulları düzenlemektedir.
+            Uygulamayı kullanarak bu koşulları kabul etmiş sayılırsınız.
+        </p>
+
+        <h2>1. Kabul</h2>
+        <p>
+            Uygulamayı indirerek veya kullanarak bu Kullanım Koşulları'nı ve
+            Gizlilik Politikamızı kabul etmiş olursunuz.
+            Koşulları kabul etmiyorsanız Uygulamayı kullanmayınız.
+        </p>
+
+        <h2>2. Kullanım Şartları</h2>
+        <p>
+            Uygulamayı yalnızca kişisel ve ticari olmayan amaçlarla kullanabilirsiniz.
+            Aşağıdaki eylemler yasaktır:
+        </p>
+
+        <ul>
+            <li>
+                Uygulamayı kötüye kullanmak, tersine mühendislik uygulamak
+                veya kaynak koduna erişmeye çalışmak
+            </li>
+            <li>
+                Başkalarının verilerine izinsiz erişmeye çalışmak
+            </li>
+            <li>
+                Uygulamayı yasadışı amaçlarla kullanmak
+            </li>
+            <li>
+                Uygulamanın güvenliğini tehlikeye atacak herhangi bir eylemde bulunmak
+            </li>
+        </ul>
+
+        <h2>3. Hesap</h2>
+        <p>
+            Uygulamayı kullanmak için bir hesap oluşturmanız gerekmektedir.
+            Hesabınızın güvenliğinden ve hesabınız üzerinden gerçekleştirilen tüm işlemlerden siz sorumlusunuz.
+            Hesap bilgilerinizi üçüncü şahıslarla paylaşmayınız.
+            18 yaşından küçük kişiler uygulamayı kullanamaz.
+        </p>
+
+        <h2>4. İçerik ve Veriler</h2>
+        <p>
+            Uygulamaya girdiğiniz tüm veriler
+            (bebek profili, günlük takip bilgileri, fotoğraflar vb.) size aittir.
+            Bu verileri yalnızca size hizmet sunmak amacıyla kullanıyoruz.
+            Verilerinizin nasıl işlendiğine ilişkin ayrıntılar için Gizlilik Politikamızı inceleyiniz.
+        </p>
+
+        <h2>5. Hizmetin Kullanılabilirliği</h2>
+        <p>
+            Uygulamayı kesintisiz ve hatasız sunmak için azami çabayı göstermekteyiz.
+            Ancak bakım, güncelleme veya teknik nedenlerle hizmette geçici kesintiler yaşanabilir.
+            Bu tür kesintilerden doğan zararlardan sorumlu tutulamayız.
+        </p>
+
+        <h2>6. Fikri Mülkiyet</h2>
+        <p>
+            Uygulamaya ait tüm içerik, tasarım, logo ve yazılım
+            <strong>JUNIORS Ticaret Yazılım Limited Şirketi</strong>'ne aittir
+            ve telif hukuku kapsamında korunmaktadır.
+            İzinsiz kullanım yasaktır.
+        </p>
+
+        <h2>7. Sorumluluk Sınırlaması</h2>
+
+        <div class="medical-warning">
+            ⚠️ <strong>ÖNEMLİ:</strong>
+            Minik Adımlar bir bebek takip uygulamasıdır.
+            Sunduğumuz bilgiler yalnızca kayıt ve takip amaçlıdır,
+            tıbbi tavsiye niteliği taşımaz.
+            Sağlık konularında mutlaka bir uzmana danışınız.
+        </div>
+
+        <p style="margin-top:15px;">
+            Uygulamanın kullanımından doğabilecek doğrudan veya dolaylı zararlardan,
+            yasal olarak zorunlu olmadıkça, sorumlu tutulamayız.
+        </p>
+
+        <h2>8. Hesap Silme</h2>
+        <p>
+            Hesabınızı istediğiniz zaman silebilirsiniz.
+            Hesap silme talebiniz için
+            <a href="mailto:info@minikadimlar.site" class="email-link">
+                info@minikadimlar.site
+            </a>
+            adresine e-posta gönderebilir veya
+            <a href="https://minikadimlar.site/hesap-silme" class="email-link">
+                minikadimlar.site/hesap-silme
+            </a>
+            adresini ziyaret edebilirsiniz.
+        </p>
+
+        <p>
+            Verileriniz 30 gün içinde kalıcı olarak silinir.
+        </p>
+
+        <h2>9. Değişiklikler</h2>
+        <p>
+            Bu koşulları zaman zaman güncelleyebiliriz.
+            Önemli değişikliklerde uygulama içi bildirim veya e-posta ile bilgilendireceğiz.
+        </p>
+
+        <p>
+            Güncel koşullara her zaman
+            <a href="https://minikadimlar.site/kullanim-kosullari" class="email-link">
+                minikadimlar.site/kullanim-kosullari
+            </a>
+            adresinden ulaşabilirsiniz.
+        </p>
+
+        <h2>10. Uygulanacak Hukuk</h2>
+        <p>
+            Bu Kullanım Koşulları Türk hukukuna tabidir.
+            Uyuşmazlıklarda İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.
+        </p>
+
+        <div class="contact-box">
+            <strong>İletişim</strong><br>
+
+            E-posta:
+            <a href="mailto:info@minikadimlar.site" class="email-link">
+                info@minikadimlar.site
+            </a>
+            <br>
+
+            Web:
+            <a href="https://minikadimlar.site" class="email-link">
+                minikadimlar.site
+            </a>
+
+            <br><br>
+
+            © 2026 JUNIORS Ticaret Yazılım Limited Şirketi ·
+            Tüm hakları saklıdır.
+        </div>
+    </div>
+
+    <footer>
+        <div class="logo-area" style="justify-content: center; flex-direction: column; gap: 5px;">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="footer-logo-img">
+        </div>
+
+        <div class="copy">
+            © 2026 JUNIORS Ticaret Yazılım Limited Şirketi · Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+</head>
+
+</html>

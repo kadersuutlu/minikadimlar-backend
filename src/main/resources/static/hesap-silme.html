@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesap Silme | Minik Adımlar</title>
+
+    <style>
+        :root {
+            --ana-pembe: #e97e8a;
+            --mavi: #394396;
+            --acik-mavi: #f0f7ff;
+            --metin-gri: #4a4a4a;
+            --arkaplan: #fdfdfd;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--arkaplan);
+            color: var(--metin-gri);
+            line-height: 1.7;
+            margin: 0;
+
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* NAV */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            height: 35px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--ana-pembe);
+        }
+
+        .nav-cta {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        /* CONTENT */
+        .legal-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.03);
+        }
+
+        h1 {
+            color: var(--mavi);
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+        }
+
+        .content-box {
+            background: var(--acik-mavi);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+
+        .email-link {
+            color: var(--ana-pembe);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .page-header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+        }
+
+        .btn-back {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: auto;
+
+            background: #ffffff;
+            color: var(--metin-gri);
+            padding: 40px 5%;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .footer-logo-img {
+            height: 60px;
+            margin-bottom: 15px;
+        }
+
+        .copy {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 20px;
+        }
+
+        /* MOBILE */
+        @media (max-width: 600px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn-back {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html" class="logo-area">
+            <img src="assets/logo.svg" class="logo-img">
+            <span class="logo-text">Minik Adımlar</span>
+        </a>
+
+        <a href="https://instagram.com/minikadimlar_official" target="_blank" class="nav-cta">
+            Instagram
+        </a>
+    </nav>
+
+    <div class="legal-container">
+        <div class="page-header">
+            <h1>Hesap Silme</h1>
+            <a href="index.html" class="btn-back">← Ana Sayfa</a>
+        </div>
+
+        <div class="content-box">
+            Hesabınızı ve tüm verilerinizi silmek için
+            <a href="mailto:info@minikadimlar.site?subject=Hesap Silme Talebi" class="email-link">
+                info@minikadimlar.site
+            </a>
+            adresine <strong>"Hesap Silme Talebi"</strong> konusuyla e-posta gönderin.
+            <br><br>
+            Talebiniz 30 gün içinde işleme alınır ve tüm verileriniz kalıcı olarak silinir.
+        </div>
+    </div>
+
+    <footer>
+        <img src="assets/logo.svg" class="footer-logo-img">
+        <div class="copy">
+            © 2026 JUNIORS Ticaret Yazılım Limited Şirketi · Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+</body>
+
+</html>

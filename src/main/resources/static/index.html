@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minik Adımlar | Bebeğinizin Her Anı Yanınızda</title>
+    <style>
+        :root {
+            --ana-pembe: #e97e8a;
+            --acik-pembe: #fce4e7;
+            --mavi: #7fb4f5;
+            --acik-mavi: #f0f7ff;
+            --koyu-gri: #4a4a4a;
+            --metin-gri: #6c757d;
+            --arkaplan: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--arkaplan);
+            color: var(--koyu-gri);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: white;
+            padding: 1rem 5%;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            height: 35px;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--ana-pembe);
+        }
+
+        .nav-cta {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .nav-cta:hover {
+            background: var(--mavi);
+            color: white;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            padding: 80px 5%;
+            background: linear-gradient(135deg, #fff5f6 0%, #f0f7ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 50px;
+        }
+
+        .hero-text {
+            flex: 1;
+            min-width: 320px;
+            max-width: 600px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: white;
+            color: var(--ana-pembe);
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(233, 126, 138, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: #2d2d2d;
+        }
+
+        .hero-text h1 span {
+            color: var(--ana-pembe);
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            color: var(--metin-metin-gri);
+            margin-bottom: 35px;
+        }
+
+        /* Store Buttons */
+        .store-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-store {
+            background: #1a1a1a;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 14px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+        }
+
+        .btn-store:hover {
+            transform: translateY(-3px);
+            background: #000;
+        }
+
+        /* --- MOCKUP  --- */
+        .hero-image {
+            position: relative;
+        }
+
+        .phone-frame {
+            width: 100%;
+            height: 600px;
+            background: #111;
+            border-radius: 40px;
+
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 40px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .phone-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+
+        /* Features Section */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 80px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-header h2 {
+            color: var(--mavi);
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--acik-pembe);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            color: var(--ana-pembe);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .feature-card p {
+            font-size: 1rem;
+            color: #777;
+        }
+
+        /* --- APP SCREENSHOTS  --- */
+        .slider {
+            padding: 80px 5%;
+            background: linear-gradient(135deg, #fff5f6 0%, #f0f7ff 100%);
+            display: block;
+
+        }
+
+        .slider-track {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+            justify-items: center;
+        }
+
+        .shot {
+            width: 100%;
+            max-width: 240px;
+            height: 480px;
+
+            border-radius: 25px;
+            overflow: hidden;
+
+            background: white;
+            border: 15px solid white;
+
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.10);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .shot-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+
+        /* --- FOOTER --- */
+        footer {
+            background: #ffffff;
+            color: var(--metin-gri);
+            padding: 80px 5% 40px;
+            text-align: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .footer-logo-img {
+            height: 45px;
+            width: auto;
+            margin-bottom: 25px;
+        }
+
+        .logo-area {
+            margin-bottom: 10px;
+        }
+
+        .footer-links {
+            margin-top: 15px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--ana-pembe);
+        }
+
+        .copy {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 40px;
+            border-top: 1px solid #eee;
+            padding-top: 30px;
+            line-height: 1.6;
+        }
+
+        .btn-back {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--mavi);
+            color: var(--mavi);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-back:hover {
+            background: var(#ffffff);
+            color: white;
+        }
+
+        .contact-section {
+            padding: 70px 20px;
+        }
+
+        .contact-content {
+            max-width: 760px;
+            margin: 0 auto;
+
+            background: linear-gradient(135deg,
+                    #ffffff 0%,
+                    var(#ffffff) 100%);
+
+            padding: 55px 40px;
+
+            text-align: center;
+
+            
+        }
+
+        .contact-badge {
+            display: inline-block;
+
+            padding: 8px 18px;
+
+            background: rgba(233, 126, 138, 0.12);
+
+            color: var(--ana-pembe);
+
+            font-size: 0.9rem;
+            font-weight: 700;
+
+            margin-bottom: 22px;
+        }
+
+        .contact-content h2 {
+            font-size: 2.3rem;
+            color: var(--mavi);
+
+            margin: 0 0 18px;
+        }
+
+        .contact-content p {
+            max-width: 560px;
+
+            margin: 0 auto 35px;
+
+            color: var(--metin-gri);
+
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .contact-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 15px 28px;
+
+            background: var(--mavi);
+            color: white;
+
+
+            text-decoration: none;
+
+            font-weight: 600;
+            font-size: 1rem;
+
+            transition: all 0.25s ease;
+
+            box-shadow:
+                0 10px 25px rgba(57, 67, 150, 0.18);
+        }
+
+        .contact-button:hover {
+            background: var(--ana-pembe);
+
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 14px 30px rgba(233, 126, 138, 0.22);
+        }
+
+        @media (max-width: 768px) {
+
+            .contact-section {
+                padding: 50px 16px;
+            }
+
+            .contact-content {
+                padding: 40px 24px;
+            }
+
+            .contact-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .contact-content p {
+                font-size: 0.98rem;
+            }
+
+            .contact-button {
+                width: 100%;
+            }
+        }
+
+
+        /* Responsiveness */
+        @media (max-width: 1024px) {
+            .slider-track {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero {
+                text-align: center;
+                padding-top: 40px;
+            }
+
+            .store-group {
+                justify-content: center;
+            }
+
+            .btn-back {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+            }
+
+            .shot-img {
+                width: 260px;
+                height: 420px;
+                object-fit: contain;
+            }
+
+            .slider-track {
+                grid-template-columns: 1fr;
+            }
+
+            footer {
+                padding: 60px 20px 30px;
+            }
+
+            .footer-logo-img {
+                height: 38px;
+                margin-bottom: 20px;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn-back {
+                width: 100%;
+                max-width: 260px;
+                font-size: 0.9rem;
+                padding: 10px 16px;
+            }
+
+            .copy {
+                font-size: 0.78rem;
+                margin-top: 30px;
+                padding-top: 20px;
+            }
+
+            .contact-section {
+                padding: 50px 16px;
+            }
+
+            .contact-content {
+                padding: 40px 24px;
+            }
+
+            .contact-content h2 {
+                font-size: 1.8rem;
+            }
+
+            .contact-content p {
+                font-size: 0.98rem;
+            }
+
+            .contact-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html" class="logo-area">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="logo-img">
+            <span class="logo-text">Minik Adımlar</span>
+        </a>
+
+        <a href="https://instagram.com/minikadimlar_official" target="_blank" class="nav-cta">
+            Instagram
+        </a>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-text">
+            <div class="badge">🌟 Ebeveynlerin Yeni Favorisi</div>
+            <h1>Bebeğinizin Her <span>Minik Adımı</span> Güvende.</h1>
+            <p>Emzirme saatlerinden ilk adımlara, uyku düzeninden gelişim grafiklerine kadar her şeyi tek bir uygulamada
+                zahmetsizce takip edin.</p>
+
+            <div class="store-group" id="indir">
+                <a href="https://apps.apple.com/tr/app/minik-adimlar/idBURAYA_APP_ID" class="btn-store">
+                    <svg viewBox="0 0 384 512" width="22" fill="white">
+                        <path
+                            d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 21.8-88.5 21.8-11.4 0-51.1-20.8-83.6-20.1-41.2.9-80.1 24.5-101.4 62.7-43.4 79-11.1 195.9 30.7 257.2 21 30.1 46.6 63.7 79.4 62.6 31.2-1.1 43.2-20.1 81-20.1 37.8 0 49 20.1 81.5 19.4 33.3-.6 56.3-30.5 77.1-60.8 24.1-35.1 33.9-69 34.4-70.8-1-1-66.2-25.4-66.4-102.5zM285.7 83.3c15.5-18.8 25.9-44.1 22.1-69.4-22.6 1-49.1 15.2-65.4 34.1-14.6 16.8-27.3 42.9-23.2 67.2 25.2 2 51.2-13.1 66.5-31.9z" />
+                    </svg>
+                    <div style="text-align:left; line-height: 1;">
+                        <small style="font-size: 0.6rem;">App Store'dan</small><br><strong>İndirin</strong>
+                    </div>
+                </a>
+                <a href="https://play.google.com/store/apps/details?id=com.minikadimlar.app" class="btn-store">
+                    <svg viewBox="0 0 512 512" width="22" fill="white">
+                        <path
+                            d="M325.3 234.3L104.6 13l280.8 161.2-60.1 60.1zM47 0C34 6.8 25.3 19.2 25.3 35.3v441.3c0 16.1 8.7 28.5 21.7 35.3l256.6-256L47 0zm425.2 225.6l-58-33.4-67.2 67.2 67.2 67.2 58-33.4c22.2-12.8 22.2-33.8 0-47.6zM325.3 277.7l60.1 60.1L104.6 499l220.7-221.3z" />
+                    </svg>
+                    <div style="text-align:left; line-height: 1;">
+                        <small style="font-size: 0.6rem;">Google Play'den</small><br><strong>İndirin</strong>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-image">
+            <div class="phone-frame">
+                <div class="phone-screen">
+                    <img src="assets/home_page.png" alt="Home Screen" />
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="section-header">
+            <h2>Neler Yapabilirsiniz?</h2>
+            <p>Ebeveynlik karmaşasını sadeleştiren akıllı araçlar.</p>
+        </div>
+
+        <div class="features-grid">
+            <!-- Özellik 1 -->
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>Özel İçerikler</h3>
+                <p>Bebek ve ebeveynler için uzmanlarca hazırlanan bilgilendirici ve eğitici rehber makaleler.</p>
+            </div>
+
+            <!-- Özellik 2 -->
+            <div class="feature-card">
+                <div class="feature-icon">🍼</div>
+                <h3>Günlük Aktivite Takibi</h3>
+                <p>Uyku, beslenme, bez ve büyüme verilerini kolayca kaydedin. Bebeğinizin rutinlerini oluşturun.</p>
+            </div>
+
+            <!-- Özellik 3 -->
+            <div class="feature-card">
+                <div class="feature-icon">🏅</div>
+                <h3>İlkler ve Sağlık Takibi</h3>
+                <p>İlk adım, ilk aşı veya ilk diş... Tüm önemli "ilkleri" ve sağlık süreçlerini tarihe not edin.</p>
+            </div>
+
+            <!-- Özellik 4 -->
+            <div class="feature-card">
+                <div class="feature-icon">🔖</div>
+                <h3>Kaydet & Sonra Oku</h3>
+                <p>Önemli içerikleri okuma listenize ekleyin, beğendiğiniz bilgilere dilediğiniz an ulaşın.</p>
+            </div>
+
+            <!-- Özellik 5 -->
+            <div class="feature-card">
+                <div class="feature-icon">📅</div>
+                <h3>Takvim ve Hatırlatıcı</h3>
+                <p>Randevu takibi ve akıllı hatırlatıcılar sayesinde hiçbir doktor kontrolünü unutmayın.</p>
+            </div>
+
+            <!-- Özellik 6 -->
+            <div class="feature-card">
+                <div class="feature-icon">💡</div>
+                <h3>Gelişim Analizleri</h3>
+                <p>Bebeğinizin gelişim grafiğini izleyerek gelişimini dünya standartlarıyla karşılaştırın.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="slider">
+        <section class="screens-slider">
+            <div class="section-title" style="text-align: center;">
+                <div class="section-header">
+                    <h2>Uygulamayı Keşfedin</h2>
+                    <p>Bebeğinizin gelişimini takip etmeyi kolay, düzenli ve keyifli hale getirin.</p>
+                </div>
+            </div>
+
+            <div class="slider-track">
+                <div class="shot">
+                    <img src="assets/ss_1.png" class="shot-img">
+                </div>
+                <div class="shot">
+                    <img src="assets/ss_2.png" class="shot-img">
+                </div>
+                <div class="shot">
+                    <img src="assets/ss_3.png" class="shot-img">
+                </div>
+                <div class="shot">
+                    <img src="assets/ss_4.png" class="shot-img">
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <div class="contact-section">
+        <div class="contact-content">
+
+            <span class="contact-badge">
+                İletişim
+            </span>
+
+            <h2>Sorularınız mı var?</h2>
+
+            <p>
+                Minik Adımlar ile ilgili her konuda bizimle iletişime geçebilirsiniz.
+                Size yardımcı olmaktan mutluluk duyarız.
+            </p>
+
+            <a href="mailto:info@minikadimlar.site" class="contact-button">
+                info@minikadimlar.site
+            </a>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="logo-area" style="justify-content: center; flex-direction: column; gap: 5px;">
+            <img src="assets/logo.svg" alt="Minik Adımlar Logo" class="footer-logo-img">
+        </div>
+
+        <div class="footer-links">
+            <a href="gizlilik-politikasi.html" class="btn-back">Gizlilik Politikası</a>
+            <a href="kullanim-kosullari.html" class="btn-back">Kullanım Koşulları</a>
+            <a href="hesap-silme.html" class="btn-back">Hesabımı Sil</a>
+        </div>
+
+        <div class="copy">
+            © 2026 JUNIORS Ticaret Yazılım Limited Şirketi · Tüm hakları saklıdır.
+        </div>
+    </footer>
+
+
+
+</body>
+
+</html>
