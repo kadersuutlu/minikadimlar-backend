@@ -19,6 +19,13 @@ public class BaseSecurityService {
 
     private static final String[] WHITE_LIST_URLS = {
             "/",
+            "/index.html",
+            "/gizlilik-politikasi",
+            "/gizlilik-politikasi.html",
+            "/kullanim-kosullari",
+            "/kullanim-kosullari.html",
+            "/hesap-silme",
+            "/hesap-silme.html",
             "/favicon.ico",
             "/assets/**",
             "/h2-console/**",
