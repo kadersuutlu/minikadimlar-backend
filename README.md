@@ -91,6 +91,13 @@ Base: /api/auth
 ```
 - Response 200 OK (no body)
 
+### 1.7 Delete Account (Auth gerekir)
+
+- URL: DELETE /api/auth/delete-account
+- Header:Authorization: Bearer <accessToken>
+
+- Response 204 No Content
+
 ---
 
 ## 2) Users
