@@ -75,4 +75,10 @@ public class AuthController {
                 .contentType(MediaType.TEXT_HTML)
                 .body(resetPasswordLinkPageRenderer.render(locale));
     }
+
+    @DeleteMapping("/delete-account")
+    public ResponseEntity<Void> deleteAccount() {
+        authService.deleteAccount();
+        return ResponseEntity.ok().build();
+    }
 }

@@ -15,4 +15,5 @@ public interface AuthService {
     String forgotPasswordToken(ForgotPasswordRequest request);
     void resetPassword(ResetPasswordRequest request);
     void changePassword(ChangePasswordRequest request);
+    void deleteAccount();
 }

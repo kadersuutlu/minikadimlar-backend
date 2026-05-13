@@ -15,6 +15,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordR
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
 import com.juniorscenter.minikadimlar.service.rules.PasswordRules;
 import io.jsonwebtoken.JwtException;
+import jakarta.transaction.Transactional;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -181,6 +182,23 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
     }
 
+    @Override
+    @Transactional
+    public void deleteAccount() {
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new AuthorizationException(msg("auth.unauthorized"));
+        }
+
+        String email = auth.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AuthorizationException(msg("user.notfound")));
+
+        userRepository.delete(user);
+    }
     private String msg(String key) {
         try {
             return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
