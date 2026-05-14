@@ -59,6 +59,7 @@ public class BaseSecurityService {
                         })
                 )
                 .authorizeHttpRequests(req -> {
+                    req.requestMatchers(HttpMethod.DELETE, "/api/auth/account").authenticated();
                     boolean isDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
                     if (isDev) {
                         req.requestMatchers(WHITE_LIST_URLS).permitAll();

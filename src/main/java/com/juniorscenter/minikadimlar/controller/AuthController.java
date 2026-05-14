@@ -11,6 +11,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordR
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.ForgotPasswordTokenResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -69,6 +70,12 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
+    @DeleteMapping("/account")
+    public ResponseEntity<Void> deleteAccount() {
+        authService.deleteAccount();
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
     @GetMapping(value = "/reset-password-link", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> resetPasswordLink(@RequestParam(required = false) String token, Locale locale) throws IOException {
         return ResponseEntity.ok()
@@ -76,9 +83,4 @@ public class AuthController {
                 .body(resetPasswordLinkPageRenderer.render(locale));
     }
 
-    @DeleteMapping("/delete-account")
-    public ResponseEntity<Void> deleteAccount() {
-        authService.deleteAccount();
-        return ResponseEntity.ok().build();
-    }
 }

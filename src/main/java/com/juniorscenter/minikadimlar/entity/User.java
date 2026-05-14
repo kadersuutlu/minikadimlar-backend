@@ -28,8 +28,20 @@ public class User extends BaseEntity {
     @Column(name = "password", nullable = false)
     private String password;
 
-    @OneToMany(mappedBy = "user",cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Baby> babies = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Notification> notifications = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DeviceToken> deviceTokens = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ReadingList> readingLists = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserRole> userRoles = new ArrayList<>();
 
     public User() {
     }
@@ -91,31 +103,36 @@ public class User extends BaseEntity {
         this.babies = babies;
     }
 
-    @OneToMany(
-            mappedBy = "user",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<DeviceToken> deviceTokens;
+    public List<Notification> getNotifications() {
+        return notifications;
+    }
 
-    @OneToMany(
-            mappedBy = "user",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<Notification> notifications;
+    public void setNotifications(List<Notification> notifications) {
+        this.notifications = notifications;
+    }
 
-    @OneToMany(
-            mappedBy = "user",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<ReadingList> readingLists;
+    public List<DeviceToken> getDeviceTokens() {
+        return deviceTokens;
+    }
 
-    @OneToMany(
-            mappedBy = "user",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
-    private List<UserRole> userRoles;
+    public void setDeviceTokens(List<DeviceToken> deviceTokens) {
+        this.deviceTokens = deviceTokens;
+    }
+
+    public List<ReadingList> getReadingLists() {
+        return readingLists;
+    }
+
+    public void setReadingLists(List<ReadingList> readingLists) {
+        this.readingLists = readingLists;
+    }
+
+    public List<UserRole> getUserRoles() {
+        return userRoles;
+    }
+
+    public void setUserRoles(List<UserRole> userRoles) {
+        this.userRoles = userRoles;
+    }
+
 }

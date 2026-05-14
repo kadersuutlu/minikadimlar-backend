@@ -185,20 +185,17 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void deleteAccount() {
-
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
         if (auth == null || !auth.isAuthenticated()) {
             throw new AuthorizationException(msg("auth.unauthorized"));
         }
-
         String email = auth.getName();
-
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new AuthorizationException(msg("user.notfound")));
+                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
 
         userRepository.delete(user);
     }
+
     private String msg(String key) {
         try {
             return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
