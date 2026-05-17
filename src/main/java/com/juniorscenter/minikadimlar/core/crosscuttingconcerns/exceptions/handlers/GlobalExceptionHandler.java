@@ -5,8 +5,11 @@ import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.details.*;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.*;
 import org.springframework.core.convert.ConversionFailedException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,6 +27,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final MessageSource messageSource;
 
@@ -45,6 +50,16 @@ public class GlobalExceptionHandler {
     public InternalServerProblemDetails handleInternalServerException(InternalServerException internalServerException){
         InternalServerProblemDetails details = new InternalServerProblemDetails();
         details.setDetail(internalServerException.getMessage());
+        return details;
+    }
+
+    @ExceptionHandler({DataIntegrityViolationException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public BusinessProblemDetails handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
+        logger.error("Database integrity violation", ex);
+
+        BusinessProblemDetails details = new BusinessProblemDetails();
+        details.setDetail("Database constraint violation.");
         return details;
     }
 
@@ -138,6 +153,16 @@ public class GlobalExceptionHandler {
         ValidationProblemDetails pd = new ValidationProblemDetails();
         pd.setErrors(errors);
         return pd;
+    }
+
+    @ExceptionHandler({Exception.class})
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public InternalServerProblemDetails handleUnexpectedException(Exception ex) {
+        logger.error("Unexpected application error", ex);
+
+        InternalServerProblemDetails details = new InternalServerProblemDetails();
+        details.setDetail("Unexpected application error.");
+        return details;
     }
 
 }
