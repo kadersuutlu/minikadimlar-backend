@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
+import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthenticationException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
 import com.juniorscenter.minikadimlar.core.jwt.JwtService;
 import com.juniorscenter.minikadimlar.entity.User;
@@ -162,7 +163,7 @@ public class AuthServiceImpl implements AuthService {
     public void changePassword(ChangePasswordRequest request) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
-            throw new AuthorizationException(msg("auth.unauthorized"));
+            throw new AuthenticationException(msg("auth.unauthorized"));
         }
         String email = auth.getName();
         User user = userRepository.findByEmail(email)
@@ -187,7 +188,7 @@ public class AuthServiceImpl implements AuthService {
     public void deleteAccount() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
-            throw new AuthorizationException(msg("auth.unauthorized"));
+            throw new AuthenticationException(msg("auth.unauthorized"));
         }
         String email = auth.getName();
         User user = userRepository.findByEmail(email)

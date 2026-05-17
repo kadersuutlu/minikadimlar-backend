@@ -93,8 +93,8 @@ Base: /api/auth
 
 ### 1.7 Delete Account (Auth gerekir)
 
-- URL: DELETE /api/auth/delete-account
-- Header:Authorization: Bearer <accessToken>
+- URL: DELETE /api/auth/account
+- Header: Authorization: Bearer <accessToken>
 
 - Response 204 No Content
 

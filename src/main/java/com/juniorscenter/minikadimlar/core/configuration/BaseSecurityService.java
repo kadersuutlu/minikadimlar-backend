@@ -6,16 +6,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.core.env.Environment;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpMethod;
-import java.util.Arrays;
 
 @Configuration
 public class BaseSecurityService {
 
     private final JwtAuthFilter jwtAuthFilter;
-    private final Environment environment;
 
     private static final String[] WHITE_LIST_URLS = {
             "/",
@@ -32,13 +29,11 @@ public class BaseSecurityService {
             "/swagger-ui/**",
             "/swagger-ui.html",
             "/v3/api-docs",
-            "/v3/api-docs/**",
-            "/api/auth/**"
+            "/v3/api-docs/**"
     };
 
-    public BaseSecurityService(JwtAuthFilter jwtAuthFilter, Environment environment) {
+    public BaseSecurityService(JwtAuthFilter jwtAuthFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
-        this.environment = environment;
     }
 
     public HttpSecurity configureCoreSecurity(HttpSecurity httpSecurity) throws Exception {
@@ -59,15 +54,15 @@ public class BaseSecurityService {
                         })
                 )
                 .authorizeHttpRequests(req -> {
-                    req.requestMatchers(HttpMethod.DELETE, "/api/auth/account").authenticated();
-                    boolean isDev = Arrays.asList(environment.getActiveProfiles()).contains("dev");
-                    if (isDev) {
-                        req.requestMatchers(WHITE_LIST_URLS).permitAll();
-                    } else {
-                        req.requestMatchers(WHITE_LIST_URLS).permitAll();
-                    }
-
                     req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                    req.requestMatchers(WHITE_LIST_URLS).permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/forgot-password").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/forgot-password-token").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/reset-password").permitAll();
+                    req.requestMatchers(HttpMethod.GET, "/api/auth/reset-password-link").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/content").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/content/").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/content/**").permitAll();
