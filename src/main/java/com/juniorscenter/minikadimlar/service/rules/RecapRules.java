@@ -17,6 +17,8 @@ import java.util.*;
 @Service
 public class RecapRules {
 
+    private static final Locale DEFAULT_LOCALE = Locale.forLanguageTag("tr-TR");
+
     private enum RecapLanguage {
         TR,
         EN
@@ -130,7 +132,7 @@ public class RecapRules {
     }
 
     private String formatLong(long v, Locale locale) {
-        Locale loc = (locale == null) ? Locale.getDefault() : locale;
+        Locale loc = (locale == null) ? DEFAULT_LOCALE : locale;
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(loc);
         DecimalFormat df = new DecimalFormat("#,###", symbols);
         df.setGroupingUsed(true);
@@ -138,7 +140,7 @@ public class RecapRules {
     }
 
     private String formatDouble(double v, Locale locale) {
-        Locale loc = (locale == null) ? Locale.getDefault() : locale;
+        Locale loc = (locale == null) ? DEFAULT_LOCALE : locale;
         DecimalFormatSymbols symbols = new DecimalFormatSymbols(loc);
 
         boolean isInt = Math.rint(v) == v;
@@ -150,12 +152,12 @@ public class RecapRules {
     }
 
     private RecapLanguage resolveLanguage(Locale locale) {
-        if (locale == null) return RecapLanguage.EN;
+        if (locale == null) return RecapLanguage.TR;
         String lang = locale.getLanguage();
-        if (lang == null) return RecapLanguage.EN;
+        if (lang == null) return RecapLanguage.TR;
         if ("tr".equalsIgnoreCase(lang)) return RecapLanguage.TR;
         if ("en".equalsIgnoreCase(lang)) return RecapLanguage.EN;
-        return RecapLanguage.EN;
+        return RecapLanguage.TR;
     }
 
     private String msg(String key, Object... args) {
