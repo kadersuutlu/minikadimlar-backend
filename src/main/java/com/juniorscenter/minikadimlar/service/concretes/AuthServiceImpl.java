@@ -195,6 +195,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
 
         userRepository.delete(user);
+        userRepository.flush();
     }
 
     private String msg(String key) {
