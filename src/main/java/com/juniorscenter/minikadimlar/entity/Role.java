@@ -9,7 +9,7 @@ import java.util.Set;
 
 @Entity
 @Table(name = "roles")
-@SQLRestriction(value = "deleted_date IS NULL")
+@SQLRestriction(value = "deleted_at IS NULL")
 public class Role extends BaseEntity implements GrantedAuthority {
 
     @Id

@@ -199,7 +199,7 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
 
         logger.info("Account deletion started for userId={}", user.getId());
-        userRepository.delete(user);
+        userRepository.deleteByIdNative(user.getId());
         userRepository.flush();
         logger.info("Account deletion completed for userId={}", user.getId());
     }

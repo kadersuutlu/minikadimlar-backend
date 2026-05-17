@@ -6,7 +6,7 @@ import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @Table(name = "userRoles")
-@SQLRestriction(value = "deleted_date IS NULL")
+@SQLRestriction(value = "deleted_at IS NULL")
 public class UserRole extends BaseEntity {
 
     @Id
