@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface BabyRepository extends JpaRepository<Baby, Long> {
     List<Baby> findAllByUserId(Long userId);
+    boolean existsByIdAndUserId(Long id, Long userId);
 }

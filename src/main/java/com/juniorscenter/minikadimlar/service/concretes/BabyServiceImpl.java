@@ -78,9 +78,7 @@ public class BabyServiceImpl implements BabyService {
     public GetBabyResponse getById(Long id) {
         Baby baby = businessRules.checkIfBabyExists(id);
         User currentUser = getCurrentUser();
-        if (baby.getUser() == null || !currentUser.getId().equals(baby.getUser().getId())) {
-            throw new AuthorizationException(msg("auth.forbidden"));
-        }
+        businessRules.ensureBabyOwnership(currentUser.getId(), baby);
 
         return mapper.getBabyResponseFromBaby(baby);
     }
@@ -104,9 +102,7 @@ public class BabyServiceImpl implements BabyService {
     public UpdateBabyResponse updateBaby(Long id, UpdateBabyRequest request, MultipartFile photoFile) {
         Baby existing = businessRules.checkIfBabyExists(id);
         User caller = getCurrentUser();
-        if (existing.getUser() == null || !caller.getId().equals(existing.getUser().getId())) {
-            throw new AuthorizationException(msg("auth.forbidden"));
-        }
+        businessRules.ensureBabyOwnership(caller.getId(), existing);
 
         businessRules.ensureUpdatePayloadNotEmpty(request, photoFile);
 
@@ -121,8 +117,6 @@ public class BabyServiceImpl implements BabyService {
             String stored = fileStorageService.save(photoFile, "babies");
             existing.setPhoto(stored);
         }
-        existing.setUser(existing.getUser());
-        
         Baby saved = repository.save(existing);
         return mapper.updateBabyResponseFromBaby(saved);
     }
@@ -132,9 +126,7 @@ public class BabyServiceImpl implements BabyService {
     public void deleteBaby(Long id) {
         Baby baby = businessRules.checkIfBabyExists(id);
         User caller = getCurrentUser();
-        if (baby.getUser() == null || !caller.getId().equals(baby.getUser().getId())) {
-            throw new AuthorizationException(msg("auth.forbidden"));
-        }
+        businessRules.ensureBabyOwnership(caller.getId(), baby);
 
         Long babyId = baby.getId();
 

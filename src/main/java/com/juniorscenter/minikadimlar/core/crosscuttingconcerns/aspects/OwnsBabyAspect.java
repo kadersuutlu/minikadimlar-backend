@@ -3,7 +3,6 @@ package com.juniorscenter.minikadimlar.core.crosscuttingconcerns.aspects;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.anatations.OwnsBaby;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.AuthorizationException;
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.NotFoundException;
-import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.User;
 import com.juniorscenter.minikadimlar.repository.BabyRepository;
 import com.juniorscenter.minikadimlar.repository.UserRepository;
@@ -41,8 +40,9 @@ public class OwnsBabyAspect {
 
         Long babyId = resolveBabyId(joinPoint);
 
-        Baby baby = babyRepository.findById(babyId)
-                .orElseThrow(() -> new NotFoundException(msg("baby.notfound")));
+        if (!babyRepository.existsById(babyId)) {
+            throw new NotFoundException(msg("baby.notfound"));
+        }
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
@@ -53,7 +53,7 @@ public class OwnsBabyAspect {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AuthorizationException(msg("user.notfound")));
 
-        if (!baby.getUser().getId().equals(user.getId())) {
+        if (!babyRepository.existsByIdAndUserId(babyId, user.getId())) {
             throw new AuthorizationException(msg("baby.notaccess"));
         }
 

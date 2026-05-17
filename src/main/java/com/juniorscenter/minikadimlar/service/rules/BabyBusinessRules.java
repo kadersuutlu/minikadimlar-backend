@@ -51,7 +51,7 @@ public class BabyBusinessRules {
     }
 
     public void ensureBabyOwnership(Long callerUserId, Baby baby) {
-        if (baby == null || baby.getUser() == null || callerUserId == null || !callerUserId.equals(baby.getUser().getId())) {
+        if (baby == null || baby.getId() == null || callerUserId == null || !repository.existsByIdAndUserId(baby.getId(), callerUserId)) {
             throw new AuthorizationException(msg("auth.forbidden"));
         }
     }
@@ -65,7 +65,7 @@ public class BabyBusinessRules {
     public void checkOwnershipOfBaby(Baby baby) {
         Long currentUserId = securityService.getAuthenticatedUserId();
 
-        if (baby == null || !baby.getUser().getId().equals(currentUserId)) {
+        if (baby == null || baby.getId() == null || !repository.existsByIdAndUserId(baby.getId(), currentUserId)) {
             throw new AuthorizationException(msg("baby.notaccess"));
         }
     }
