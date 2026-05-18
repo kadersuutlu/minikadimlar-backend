@@ -850,13 +850,13 @@ Base: /api
 
 ### 15.1 Cihaz Token Kaydı (OneSignal)
 - Amaç: Uygulama kapalıyken de bildirim gelebilmesi için cihazın OneSignal kimliğini backend’e kaydetmek.
-- Not: Mobil taraf OneSignal SDK ile bir "player/subscription id" üretir. Bu değer backend’e gönderilir.
+- Not: Mobil taraf OneSignal SDK ile cihazın "subscription id" değerini üretir. Bu değer backend’e gönderilir.
 - Auth gerekir: Authorization: Bearer <accessToken>
 - URL: POST /api/device-tokens/register
 - Request (RegisterDeviceTokenRequest)
 ```json
 {
-  "token": "<onesignal_player_id>",
+  "token": "<onesignal_subscription_id>",
   "platform": "ios" 
 }
 ```
@@ -865,7 +865,7 @@ Base: /api
 {
   "id": 1,
   "provider": "onesignal",
-  "token": "<onesignal_player_id>",
+  "token": "<onesignal_subscription_id>",
   "platform": "ios",
   "active": true,
   "lastSeenAt": "2025-12-14T09:30:00"

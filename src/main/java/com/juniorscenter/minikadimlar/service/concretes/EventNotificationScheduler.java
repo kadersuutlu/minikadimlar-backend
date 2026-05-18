@@ -10,10 +10,12 @@ import com.juniorscenter.minikadimlar.repository.EventRepository;
 import com.juniorscenter.minikadimlar.repository.NotificationRepository;
 import com.juniorscenter.minikadimlar.repository.UserRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.PushNotificationService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -24,6 +26,7 @@ import java.util.List;
 @Service
 public class EventNotificationScheduler {
 
+    private static final Logger logger = LoggerFactory.getLogger(EventNotificationScheduler.class);
     private static final long DAY_MS = 24L * 60L * 60L * 1000L;
 
     private final EventRepository eventRepository;
@@ -98,7 +101,7 @@ public class EventNotificationScheduler {
                     Notification notification = new Notification();
                     notification.setUser(user);
                     notification.setTitle(title);
-                    notification.setBody(event.getNotes());
+                    notification.setBody(buildBody(event));
                     notification.setType(event.getEventType() != null ? event.getEventType().name() : null);
                     notification.setData(buildData(event));
                     notification.setSourceType("EVENT");
@@ -112,6 +115,7 @@ public class EventNotificationScheduler {
                         inserted = true;
                     } catch (DataIntegrityViolationException ex) {
                         inserted = false;
+                        logger.debug("Notification already exists or could not be inserted for eventId={}, sourceKey={}", event.getId(), spec.key, ex);
                     }
 
                     if (!inserted) {
@@ -120,10 +124,16 @@ public class EventNotificationScheduler {
 
                     List<DeviceToken> tokens = deviceTokenRepository.findByUser_IdAndActiveTrue(user.getId());
                     List<String> playerIds = tokens.stream().map(DeviceToken::getToken).toList();
+                    if (playerIds.isEmpty()) {
+                        logger.info("Skipping push for event notification id={} because userId={} has no active device token", notification.getId(), user.getId());
+                        continue;
+                    }
 
                     pushNotificationService.sendToPlayerIds(playerIds, notification.getTitle(), notification.getBody(), notification.getData());
                 }
-            } catch (Exception ignored) {
+            } catch (Exception ex) {
+                Long eventId = event != null ? event.getId() : null;
+                logger.error("Failed to process event notification. eventId={}", eventId, ex);
             }
         }
     }
@@ -175,6 +185,7 @@ public class EventNotificationScheduler {
                     inserted = true;
                 } catch (DataIntegrityViolationException ex) {
                     inserted = false;
+                    logger.debug("Weekly nudge already exists or could not be inserted for userId={}, slotKey={}, yearWeek={}", user.getId(), slotKey, yearWeek, ex);
                 }
 
                 if (!inserted) {
@@ -183,9 +194,15 @@ public class EventNotificationScheduler {
 
                 List<DeviceToken> tokens = deviceTokenRepository.findByUser_IdAndActiveTrue(user.getId());
                 List<String> playerIds = tokens.stream().map(DeviceToken::getToken).toList();
+                if (playerIds.isEmpty()) {
+                    logger.info("Skipping weekly push for notification id={} because userId={} has no active device token", notification.getId(), user.getId());
+                    continue;
+                }
+
                 pushNotificationService.sendToPlayerIds(playerIds, notification.getTitle(), notification.getBody(), notification.getData());
             }
-        } catch (Exception ignored) {
+        } catch (Exception ex) {
+            logger.error("Failed to process weekly notification slotKey={}", slotKey, ex);
         }
     }
 
@@ -205,6 +222,18 @@ public class EventNotificationScheduler {
             return "7 gün içerisinde gerçekleşecek " + kind;
         }
         return "Yaklaşan " + kind;
+    }
+
+    private String buildBody(Event event) {
+        if (event.getNotes() != null && !event.getNotes().isBlank()) {
+            return event.getNotes();
+        }
+
+        if (event.getTitle() != null && !event.getTitle().isBlank()) {
+            return event.getTitle();
+        }
+
+        return "Detayları uygulamada görebilirsin.";
     }
 
     private String buildData(Event event) {
