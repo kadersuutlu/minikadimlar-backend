@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import com.juniorscenter.minikadimlar.entity.DiaperTracking;
 import com.juniorscenter.minikadimlar.repository.DiaperTrackingRepository;
@@ -61,8 +62,7 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
     public List<DiaperTrackingListResponse> getDiaperTrackingListByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
-        java.time.ZoneId zone = java.time.ZoneId.of("UTC");
-        java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        java.time.ZonedDateTime startZdt = date.toInstant().atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());

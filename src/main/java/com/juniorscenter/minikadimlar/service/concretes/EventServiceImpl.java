@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.entity.Event;
 import com.juniorscenter.minikadimlar.entity.enums.EventType;
 import com.juniorscenter.minikadimlar.repository.EventRepository;
@@ -90,8 +91,7 @@ public class EventServiceImpl implements EventService {
     public AppointmentListResponse getAppointmentsByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
-        java.time.ZoneId zone = java.time.ZoneId.of("UTC");
-        java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        java.time.ZonedDateTime startZdt = date.toInstant().atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());
@@ -117,8 +117,7 @@ public class EventServiceImpl implements EventService {
     @Override
     public ReminderListResponse getRemindersByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
-        java.time.ZoneId zone = java.time.ZoneId.of("UTC");
-        java.time.ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        java.time.ZonedDateTime startZdt = date.toInstant().atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         java.time.ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());

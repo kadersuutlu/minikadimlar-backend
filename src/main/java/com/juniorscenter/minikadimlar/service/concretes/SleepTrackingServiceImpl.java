@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.repository.SleepTrackingRepository;
 import com.juniorscenter.minikadimlar.service.abstracts.SleepTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.CreateSleepTrackingRequest;
@@ -16,15 +17,12 @@ import org.springframework.stereotype.Service;
 
 import com.juniorscenter.minikadimlar.entity.SleepTracking;
 
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.List;
 
 @Service
 public class SleepTrackingServiceImpl implements SleepTrackingService {
-    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
-
     private final SleepTrackingRules sleepTrackingRules;
     private final SleepTrackingMapper sleepTrackingMapper;
     private final SleepTrackingRepository sleepTrackingRepository;
@@ -100,7 +98,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
-        ZonedDateTime startZdt = date.toInstant().atZone(APP_ZONE).toLocalDate().atStartOfDay(APP_ZONE);
+        ZonedDateTime startZdt = date.toInstant().atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());

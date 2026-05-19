@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.service.abstracts.NutritionTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.CreateBottleFeedingTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.nutritionTracking.CreateBreastFeedingTrackingManuelRequest;
@@ -57,8 +58,7 @@ public class NutritionTrackingController {
             @RequestParam String date
     ) {
         java.time.LocalDate localDate = parseDateFlexible(date);
-        java.time.ZoneId zone = java.time.ZoneId.of("UTC");
-        java.time.ZonedDateTime zdt = localDate.atStartOfDay(zone);
+        java.time.ZonedDateTime zdt = localDate.atStartOfDay(AppTime.ZONE);
         java.util.Date queryDate = java.util.Date.from(zdt.toInstant());
         java.util.List<NutritionTrackingListResponse> response = nutritionTrackingService.getNutritionTrackingListByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);

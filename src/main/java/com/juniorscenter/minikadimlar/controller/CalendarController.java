@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.service.abstracts.CalendarService;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarDayResponse;
 import org.springframework.http.HttpStatus;
@@ -7,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -28,8 +28,7 @@ public class CalendarController {
             @RequestParam String date
     ){
         LocalDate localDate = parseDateFlexible(date);
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime zdt = localDate.atStartOfDay(zone);
+        ZonedDateTime zdt = localDate.atStartOfDay(AppTime.ZONE);
         Date queryDate = Date.from(zdt.toInstant());
         CalendarDayResponse response = calendarService.getDay(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);

@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.entity.BottleFeedingTracking;
 import com.juniorscenter.minikadimlar.entity.BreastFeedingTracking;
 import com.juniorscenter.minikadimlar.entity.NutritionTracking;
@@ -16,7 +17,6 @@ import com.juniorscenter.minikadimlar.service.rules.NutritionTrackingRules;
 import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import org.springframework.stereotype.Service;
 
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.List;
@@ -114,8 +114,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        ZonedDateTime startZdt = date.toInstant().atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());

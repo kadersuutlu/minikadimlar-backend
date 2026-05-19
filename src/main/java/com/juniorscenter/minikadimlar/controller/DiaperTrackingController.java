@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.service.abstracts.DiaperTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.diaperTracking.CreateDiaperTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.diaperTracking.DiaperTrackingListResponse;
@@ -9,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -38,8 +38,7 @@ public class DiaperTrackingController {
             @RequestParam String date
     ){
         LocalDate localDate = parseDateFlexible(date);
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime zdt = localDate.atStartOfDay(zone);
+        ZonedDateTime zdt = localDate.atStartOfDay(AppTime.ZONE);
         Date queryDate = Date.from(zdt.toInstant());
         List<DiaperTrackingListResponse> response = diaperTrackingService.getDiaperTrackingListByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);

@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.entity.*;
 import org.springframework.stereotype.Service;
 import com.juniorscenter.minikadimlar.service.abstracts.RecapService;
@@ -13,7 +14,6 @@ import com.juniorscenter.minikadimlar.service.rules.BabyBusinessRules;
 import com.juniorscenter.minikadimlar.service.rules.RecapRules;
 import com.juniorscenter.minikadimlar.service.mappers.RecapMapper;
 
-import java.time.ZoneId;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
 import java.util.Date;
@@ -21,7 +21,6 @@ import java.util.List;
 
 @Service
 public class RecapServiceImpl implements RecapService {
-    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
 
     private final SleepTrackingRepository sleepRepo;
     private final NutritionTrackingRepository nutritionRepo;
@@ -59,14 +58,14 @@ public class RecapServiceImpl implements RecapService {
         recapRules.checkMonths(months);
 
         int m = (months == null) ? 3 : months;
-        recapRules.ensureBabyOldEnoughForRecap(baby.getCreatedAt(), m, APP_ZONE);
+        recapRules.ensureBabyOldEnoughForRecap(baby.getCreatedAt(), m, AppTime.ZONE);
 
-        ZonedDateTime endZdt = ZonedDateTime.now(APP_ZONE).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
+        ZonedDateTime endZdt = ZonedDateTime.now(AppTime.ZONE).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
 
         LocalDateTime createdAt = baby.getCreatedAt();
         ZonedDateTime startZdt = (createdAt == null)
                 ? endZdt.minusMonths(m).withHour(0).withMinute(0).withSecond(0).withNano(0)
-                : createdAt.atZone(APP_ZONE).toLocalDate().atStartOfDay(APP_ZONE);
+                : createdAt.atZone(AppTime.ZONE).toLocalDate().atStartOfDay(AppTime.ZONE);
         Date start = Date.from(startZdt.toInstant());
         Date end = Date.from(endZdt.toInstant());
 

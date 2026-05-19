@@ -1,6 +1,7 @@
 package com.juniorscenter.minikadimlar.controller;
 
 import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types.BusinessException;
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.service.abstracts.EventService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateAppointmentRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.event.CreateReminderRequest;
@@ -18,7 +19,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -52,7 +52,7 @@ public class EventController {
             @PathVariable Long babyId,
             @RequestParam String date
     ) {
-        Date queryDate = toUtcStartOfDay(date);
+        Date queryDate = toAppStartOfDay(date);
         AppointmentListResponse response = eventService.getAppointmentsByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -75,7 +75,7 @@ public class EventController {
             @PathVariable Long babyId,
             @RequestParam String date
     ) {
-        Date queryDate = toUtcStartOfDay(date);
+        Date queryDate = toAppStartOfDay(date);
         ReminderListResponse response = eventService.getRemindersByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
@@ -95,10 +95,9 @@ public class EventController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    private Date toUtcStartOfDay(String value) {
+    private Date toAppStartOfDay(String value) {
         LocalDate localDate = parseDateFlexible(value);
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime zdt = localDate.atStartOfDay(zone);
+        ZonedDateTime zdt = localDate.atStartOfDay(AppTime.ZONE);
         return Date.from(zdt.toInstant());
     }
 

@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.core.utils.AppTime;
 import com.juniorscenter.minikadimlar.service.abstracts.SleepTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.CreateSleepTrackingRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.sleepSession.StartSleepTrackingRequest;
@@ -21,7 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.List;
@@ -29,8 +29,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/sleep-tracking")
 public class SleepTrackingController {
-    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
-
     private final SleepTrackingService sleepTrackingService;
 
     public SleepTrackingController(SleepTrackingService sleepTrackingService) {
@@ -49,7 +47,7 @@ public class SleepTrackingController {
             @RequestParam String date
     ){
         LocalDate localDate = parseDateFlexible(date);
-        ZonedDateTime zdt = localDate.atStartOfDay(APP_ZONE);
+        ZonedDateTime zdt = localDate.atStartOfDay(AppTime.ZONE);
         Date queryDate = Date.from(zdt.toInstant());
         List<SleepTrackingListResponse> response = sleepTrackingService.getSleepTrackingListByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);
