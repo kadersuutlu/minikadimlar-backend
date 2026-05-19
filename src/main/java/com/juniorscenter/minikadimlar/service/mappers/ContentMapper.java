@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = FileUrlMapper.class)
 public interface ContentMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -21,6 +21,7 @@ public interface ContentMapper {
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "contentAudience", expression = "java(entity.getContentAudience() != null ? entity.getContentAudience().name() : null)")
+    @Mapping(target = "photo", source = "photo", qualifiedByName = "toPublicFileUrl")
     @Mapping(target = "readingTime", expression = "java(com.juniorscenter.minikadimlar.entity.Content.calculateReadingTime(entity.getText()))")
     ContentResponse toResponse(Content entity);
 

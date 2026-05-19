@@ -11,7 +11,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.factory.Mappers;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = FileUrlMapper.class)
 public interface BabyMapper {
 
     //BabyMapper INSTANCE = Mappers.getMapper(BabyMapper.class);
@@ -19,13 +19,16 @@ public interface BabyMapper {
     Baby babyFromAddRequest(AddBabyRequest request);
 
     @Mapping(target = "userId", source = "user.id")
+    @Mapping(target = "photo", source = "photo", qualifiedByName = "toPublicFileUrl")
     AddBabyResponse addBabyResponseFromBaby(Baby baby);
 
     @Mapping(target = "userId", source = "user.id")
+    @Mapping(target = "photo", source = "photo", qualifiedByName = "toPublicFileUrl")
     GetBabyResponse getBabyResponseFromBaby(Baby baby);
 
     void updateBabyFromRequest(UpdateBabyRequest request, @MappingTarget Baby baby);
 
     @Mapping(target = "userId", source = "user.id")
+    @Mapping(target = "photo", source = "photo", qualifiedByName = "toPublicFileUrl")
     UpdateBabyResponse updateBabyResponseFromBaby(Baby baby);
 }

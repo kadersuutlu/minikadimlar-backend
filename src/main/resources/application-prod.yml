@@ -59,4 +59,4 @@ supabase:
     bucket: ""
 
 app:
-  public-base-url: ${APP_PUBLIC_BASE_URL}
+  public-base-url: ${APP_PUBLIC_BASE_URL:https://minikadimlar.site}

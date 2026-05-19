@@ -13,7 +13,7 @@ import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = FileUrlMapper.class)
 public interface FirstMomentTrackingMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -30,6 +30,7 @@ public interface FirstMomentTrackingMapper {
 
     @Mapping(target = "babyId", source = "baby.id")
     @Mapping(target = "date", expression = "java(toDate(entity.getDate()))")
+    @Mapping(target = "photo", source = "photo", qualifiedByName = "toPublicFileUrl")
     FirstMomentResponse toResponse(FirstMomentTracking entity);
 
     List<FirstMomentResponse> toResponseList(List<FirstMomentTracking> entities);
