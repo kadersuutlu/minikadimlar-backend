@@ -103,14 +103,15 @@ public class Content extends BaseEntity {
 
     @PrePersist
     @PreUpdate
-    public void calculateReadingTime(){
-        if(text==null || text.isBlank()){
-            this.readingTime=1;
+    public void calculateReadingTime() {
+        if (text == null || text.isBlank()) {
+            this.readingTime = 1;
             return;
         }
-        int wordCount = text.trim().split("\\s+").length;
-        int minutes = Math.max(1, wordCount/200);
 
-        this.readingTime=minutes;
+        int wordCount = text.trim().split("\\s+").length;
+        int minutes = (int) Math.ceil(wordCount / 120.0);
+
+        this.readingTime = Math.max(1, minutes);
     }
 }
