@@ -21,7 +21,7 @@ public interface ContentMapper {
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "contentAudience", expression = "java(entity.getContentAudience() != null ? entity.getContentAudience().name() : null)")
-    @Mapping(target = "readingTime", source = "readingTime")
+    @Mapping(target = "readingTime", expression = "java(com.juniorscenter.minikadimlar.entity.Content.calculateReadingTime(entity.getText()))")
     ContentResponse toResponse(Content entity);
 
     List<ContentResponse> toResponseList(List<Content> entities);

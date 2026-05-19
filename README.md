@@ -608,7 +608,7 @@ Base: /api/content
   "text": "...",
   "photo": "https://<supabase-url>/storage/v1/object/public/<bucket>/contents/<file>",
   "contentAudience": "PARENT",
-  "readingTime": 1
+  "readingTime": 2
 }
 ```
 

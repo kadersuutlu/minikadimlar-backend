@@ -7,6 +7,8 @@ import jakarta.persistence.*;
 @Entity
 @Table(name = "contents")
 public class Content extends BaseEntity {
+    private static final double CHILDREN_READING_WORDS_PER_MINUTE = 80.0;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -104,14 +106,17 @@ public class Content extends BaseEntity {
     @PrePersist
     @PreUpdate
     public void calculateReadingTime() {
+        this.readingTime = calculateReadingTime(text);
+    }
+
+    public static int calculateReadingTime(String text) {
         if (text == null || text.isBlank()) {
-            this.readingTime = 1;
-            return;
+            return 1;
         }
 
         int wordCount = text.trim().split("\\s+").length;
-        int minutes = (int) Math.ceil(wordCount / 120.0);
+        int minutes = (int) Math.ceil(wordCount / CHILDREN_READING_WORDS_PER_MINUTE);
 
-        this.readingTime = Math.max(1, minutes);
+        return Math.max(1, minutes);
     }
 }
