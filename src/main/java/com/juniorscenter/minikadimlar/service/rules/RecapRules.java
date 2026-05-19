@@ -8,6 +8,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.text.DecimalFormat;
@@ -32,7 +33,19 @@ public class RecapRules {
 
     public void checkMonths(Integer months) {
         if (months != null && months < 1) {
-            throw new BusinessException("getQuarterlyRecap.months: '1' değerinden büyük ya da eşit olmalı");
+            throw new BusinessException(msg("recap.months.invalid"));
+        }
+    }
+
+    public void ensureBabyOldEnoughForRecap(LocalDateTime babyCreatedAt, int months, ZoneId zone) {
+        if (babyCreatedAt == null) {
+            return;
+        }
+
+        ZoneId resolvedZone = zone == null ? ZoneId.of("Europe/Istanbul") : zone;
+        ZonedDateTime availableAt = babyCreatedAt.atZone(resolvedZone).plusMonths(months);
+        if (ZonedDateTime.now(resolvedZone).isBefore(availableAt)) {
+            throw new BusinessException(msg("recap.notAvailableYet", months));
         }
     }
 

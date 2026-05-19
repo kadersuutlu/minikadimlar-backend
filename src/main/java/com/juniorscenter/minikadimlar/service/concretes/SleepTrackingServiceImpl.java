@@ -23,6 +23,8 @@ import java.util.List;
 
 @Service
 public class SleepTrackingServiceImpl implements SleepTrackingService {
+    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
+
     private final SleepTrackingRules sleepTrackingRules;
     private final SleepTrackingMapper sleepTrackingMapper;
     private final SleepTrackingRepository sleepTrackingRepository;
@@ -98,8 +100,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime startZdt = date.toInstant().atZone(zone).toLocalDate().atStartOfDay(zone);
+        ZonedDateTime startZdt = date.toInstant().atZone(APP_ZONE).toLocalDate().atStartOfDay(APP_ZONE);
         ZonedDateTime endZdt = startZdt.plusDays(1).minusNanos(1);
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());

@@ -21,6 +21,7 @@ import java.util.List;
 
 @Service
 public class RecapServiceImpl implements RecapService {
+    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
 
     private final SleepTrackingRepository sleepRepo;
     private final NutritionTrackingRepository nutritionRepo;
@@ -58,13 +59,14 @@ public class RecapServiceImpl implements RecapService {
         recapRules.checkMonths(months);
 
         int m = (months == null) ? 3 : months;
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime endZdt = ZonedDateTime.now(zone).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
+        recapRules.ensureBabyOldEnoughForRecap(baby.getCreatedAt(), m, APP_ZONE);
+
+        ZonedDateTime endZdt = ZonedDateTime.now(APP_ZONE).withHour(23).withMinute(59).withSecond(59).withNano(999_000_000);
 
         LocalDateTime createdAt = baby.getCreatedAt();
         ZonedDateTime startZdt = (createdAt == null)
                 ? endZdt.minusMonths(m).withHour(0).withMinute(0).withSecond(0).withNano(0)
-                : createdAt.atZone(zone).toLocalDate().atStartOfDay(zone);
+                : createdAt.atZone(APP_ZONE).toLocalDate().atStartOfDay(APP_ZONE);
         Date start = Date.from(startZdt.toInstant());
         Date end = Date.from(endZdt.toInstant());
 

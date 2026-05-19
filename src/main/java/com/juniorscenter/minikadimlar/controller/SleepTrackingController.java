@@ -29,6 +29,8 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/sleep-tracking")
 public class SleepTrackingController {
+    private static final ZoneId APP_ZONE = ZoneId.of("Europe/Istanbul");
+
     private final SleepTrackingService sleepTrackingService;
 
     public SleepTrackingController(SleepTrackingService sleepTrackingService) {
@@ -47,8 +49,7 @@ public class SleepTrackingController {
             @RequestParam String date
     ){
         LocalDate localDate = parseDateFlexible(date);
-        ZoneId zone = ZoneId.of("UTC");
-        ZonedDateTime zdt = localDate.atStartOfDay(zone);
+        ZonedDateTime zdt = localDate.atStartOfDay(APP_ZONE);
         Date queryDate = Date.from(zdt.toInstant());
         List<SleepTrackingListResponse> response = sleepTrackingService.getSleepTrackingListByBabyIdAndDate(babyId, queryDate);
         return new ResponseEntity<>(response, HttpStatus.OK);
