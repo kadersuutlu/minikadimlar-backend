@@ -24,15 +24,16 @@ spring:
 
   mail:
     host: mail.spacemail.com
-    port: 465
+    port: 587
     username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
           auth: true
-          ssl:
+          starttls:
             enable: true
+            required: true
 
   jpa:
     hibernate:
