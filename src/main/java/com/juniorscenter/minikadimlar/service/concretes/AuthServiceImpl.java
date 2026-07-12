@@ -74,6 +74,9 @@ public class AuthServiceImpl implements AuthService {
         if (userRepository.existsByEmail(request.email())) {
             throw new BusinessException(msg("user.email.exists"));
         }
+        if (userRepository.existsByPhoneNumber(request.phoneNumber())) {
+            throw new BusinessException(msg("user.phoneNumber.exists"));
+        }
         if (!PasswordRules.strongEnough(request.password())) {
             throw new BusinessException(msg("auth.password.weak"));
         }
@@ -198,10 +201,8 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
 
-        logger.info("Account deletion started for userId={}", user.getId());
         userRepository.deleteByIdNative(user.getId());
         userRepository.flush();
-        logger.info("Account deletion completed for userId={}", user.getId());
     }
 
     private String msg(String key) {

@@ -56,7 +56,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({DataIntegrityViolationException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
     public BusinessProblemDetails handleDataIntegrityViolationException(DataIntegrityViolationException ex) {
-        logger.error("Database integrity violation", ex);
 
         BusinessProblemDetails details = new BusinessProblemDetails();
         details.setDetail("Database constraint violation.");
