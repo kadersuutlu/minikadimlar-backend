@@ -22,6 +22,19 @@ spring:
     default-schema: public
     schemas: public
 
+  mail:
+    host: smtp.spacemail.com
+    port: 587
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
   jpa:
     hibernate:
       ddl-auto: validate
