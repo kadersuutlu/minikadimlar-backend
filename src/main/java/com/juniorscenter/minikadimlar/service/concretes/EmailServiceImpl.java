@@ -4,6 +4,7 @@ import com.juniorscenter.minikadimlar.core.crosscuttingconcerns.exceptions.types
 import com.juniorscenter.minikadimlar.service.abstracts.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ByteArrayResource;
@@ -17,6 +18,9 @@ public class EmailServiceImpl implements EmailService {
     private final JavaMailSender mailSender;
     private final MessageSource messageSource;
 
+    @Value("${spring.mail.username}")
+    private String fromEmail;
+
     public EmailServiceImpl(JavaMailSender mailSender, MessageSource messageSource) {
         this.mailSender = mailSender;
         this.messageSource = messageSource;
@@ -28,6 +32,7 @@ public class EmailServiceImpl implements EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
+            helper.setFrom(fromEmail);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(body, true);
@@ -52,6 +57,7 @@ public class EmailServiceImpl implements EmailService {
                     "UTF-8"
             );
 
+            helper.setFrom(fromEmail);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
