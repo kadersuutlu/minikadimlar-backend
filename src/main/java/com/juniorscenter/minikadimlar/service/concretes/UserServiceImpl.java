@@ -48,6 +48,11 @@ public class UserServiceImpl implements UserService {
             userRules.ensureEmailNotExists(normalizedRequest.email());
         }
 
+        boolean phoneChangeRequested = userRules.isPhoneNumberChangeRequested(user, normalizedRequest);
+        if (phoneChangeRequested) {
+            userRules.ensurePhoneNumberNotExists(normalizedRequest.phoneNumber());
+        }
+
         userMapper.updateUserFromRequest(normalizedRequest, user);
 
         User saved = userRepository.save(user);

@@ -68,6 +68,26 @@ public class UserRules {
         }
     }
 
+    public boolean isPhoneNumberChangeRequested(User user, UpdateUserProfileRequest request) {
+        if (user == null || request == null || !hasText(request.phoneNumber())) {
+            return false;
+        }
+
+        String newPhone = request.phoneNumber().trim();
+        return user.getPhoneNumber() == null || !user.getPhoneNumber().equals(newPhone);
+    }
+
+    public void ensurePhoneNumberNotExists(String phoneNumber) {
+        if (!hasText(phoneNumber)) {
+            return;
+        }
+
+        String normalized = phoneNumber.trim();
+        if (userRepository.existsByPhoneNumber(normalized)) {
+            throw new BusinessException(msg("user.phoneNumber.exists"));
+        }
+    }
+
     private boolean hasText(String value) {
         return value != null && !value.trim().isEmpty();
     }
