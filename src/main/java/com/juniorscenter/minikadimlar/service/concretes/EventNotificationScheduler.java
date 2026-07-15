@@ -1,14 +1,8 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
-import com.juniorscenter.minikadimlar.entity.DeviceToken;
-import com.juniorscenter.minikadimlar.entity.Event;
-import com.juniorscenter.minikadimlar.entity.Notification;
-import com.juniorscenter.minikadimlar.entity.User;
+import com.juniorscenter.minikadimlar.entity.*;
 import com.juniorscenter.minikadimlar.entity.enums.EventType;
-import com.juniorscenter.minikadimlar.repository.DeviceTokenRepository;
-import com.juniorscenter.minikadimlar.repository.EventRepository;
-import com.juniorscenter.minikadimlar.repository.NotificationRepository;
-import com.juniorscenter.minikadimlar.repository.UserRepository;
+import com.juniorscenter.minikadimlar.repository.*;
 import com.juniorscenter.minikadimlar.service.abstracts.PushNotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +12,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.temporal.WeekFields;
 import java.util.Date;
@@ -34,6 +29,7 @@ public class EventNotificationScheduler {
     private final DeviceTokenRepository deviceTokenRepository;
     private final PushNotificationService pushNotificationService;
     private final UserRepository userRepository;
+    private  final BabyRepository babyRepository;
 
     @Value("${notifications.scheduler.lookback-ms:120000}")
     private long lookBackMs;
@@ -45,12 +41,14 @@ public class EventNotificationScheduler {
                                       NotificationRepository notificationRepository,
                                       DeviceTokenRepository deviceTokenRepository,
                                       PushNotificationService pushNotificationService,
-                                      UserRepository userRepository) {
+                                      UserRepository userRepository,
+                                      BabyRepository babyRepository) {
         this.eventRepository = eventRepository;
         this.notificationRepository = notificationRepository;
         this.deviceTokenRepository = deviceTokenRepository;
         this.pushNotificationService = pushNotificationService;
         this.userRepository = userRepository;
+        this.babyRepository = babyRepository;
     }
 
     @Scheduled(fixedDelayString = "${notifications.scheduler.fixed-delay-ms:60000}")
@@ -153,6 +151,63 @@ public class EventNotificationScheduler {
         sendWeeklyNudge("SAT_12", "Küçük anlar büyük hatıralara dönüşür", "Bebeğinin ilklerini kaydetmeyi unutma!");
     }
 
+    @Scheduled(cron = "0 0 10 * * ?", zone = "Europe/Istanbul")
+    public void sendThreeMonthRecapNudge() {
+        try {
+            ZoneId zone = ZoneId.of("Europe/Istanbul");
+            LocalDate today = LocalDate.now(zone);
+
+            LocalDate targetDate = today.minusMonths(3);
+            LocalDateTime startOfDay = targetDate.atStartOfDay();
+            LocalDateTime endOfDay = targetDate.atTime(23, 59, 59, 999_999_999);
+
+            List<Baby> dueBabies = babyRepository.findByCreatedAtBetween(startOfDay, endOfDay);
+
+            for (Baby baby : dueBabies) {
+                if (baby == null || baby.getUser() == null) continue;
+
+                User user = baby.getUser();
+                String title = "Harika Haber! " + baby.getName() + " ile 3 Ayı Geride Bıraktınız!";
+                String body = "Bebeğinin bu süredeki uyku, beslenme ve gelişim özetini incelemek için hemen tıkla.";
+                String slotKey = "RECAP_3_MONTHS_" + baby.getId();
+
+                Notification notification = new Notification();
+                notification.setUser(user);
+                notification.setTitle(title);
+                notification.setBody(body);
+                notification.setType("QUARTERLY_RECAP");
+                notification.setData("{\"sourceType\":\"QUARTERLY_RECAP\",\"babyId\":" + baby.getId() + ",\"months\":3}");
+                notification.setSourceType("QUARTERLY_RECAP");
+                notification.setSourceId(baby.getId());
+                notification.setSourceKey(slotKey);
+                notification.setRead(false);
+
+                boolean inserted;
+                try {
+                    notificationRepository.save(notification);
+                    inserted = true;
+                } catch (DataIntegrityViolationException ex) {
+                    inserted = false;
+                    logger.debug("3-month recap nudge already exists for babyId={}", baby.getId());
+                }
+
+                if (!inserted) {
+                    continue;
+                }
+
+                List<DeviceToken> tokens = deviceTokenRepository.findByUser_IdAndActiveTrue(user.getId());
+                List<String> playerIds = tokens.stream().map(DeviceToken::getToken).toList();
+                if (playerIds.isEmpty()) {
+                    logger.info("Skipping recap push because userId={} has no active device token", user.getId());
+                    continue;
+                }
+
+                pushNotificationService.sendToPlayerIds(playerIds, notification.getTitle(), notification.getBody(), notification.getData());
+            }
+        } catch (Exception ex) {
+            logger.error("Failed to process 3-month recap notifications", ex);
+        }
+    }
     private void sendWeeklyNudge(String slotKey, String title, String body) {
         try {
             ZoneId zone = ZoneId.of("Europe/Istanbul");
