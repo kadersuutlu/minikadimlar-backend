@@ -6,6 +6,8 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.chatbot.ChatRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.ChatResponse;
 import com.juniorscenter.minikadimlar.service.rules.ChatBusinessRules;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.vertexai.gemini.VertexAiGeminiChatOptions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -13,9 +15,13 @@ public class ChatManager implements ChatService {
 
     private final ChatClient chatClient;
     private final ChatBusinessRules chatBusinessRules;
+    private final String chatModel;
 
-    public ChatManager(ChatClient.Builder chatClientBuilder, ChatBusinessRules chatBusinessRules) {
+    public ChatManager(ChatClient.Builder chatClientBuilder,
+                       ChatBusinessRules chatBusinessRules,
+                       @Value("${app.ai.chat.model:gemini-2.0-flash}") String chatModel) {
         this.chatBusinessRules = chatBusinessRules;
+        this.chatModel = chatModel;
         this.chatClient = chatClientBuilder
                 .defaultSystem("""
                     Sen MinikAdımlar uygulamasının uzman, empatik ve güvenilir bebek bakım asistanısın.
@@ -42,6 +48,10 @@ public class ChatManager implements ChatService {
 
         String reply = chatClient.prompt()
                 .user(prompt)
+                .options(VertexAiGeminiChatOptions.builder()
+                        .model(chatModel)
+                        .temperature(0.7)
+                        .build())
                 .functions("getDailyCalendarSummary", "getQuarterlyRecap")
                 .call()
                 .content();
