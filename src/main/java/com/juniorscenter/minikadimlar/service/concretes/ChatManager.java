@@ -6,7 +6,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.chatbot.ChatRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.ChatResponse;
 import com.juniorscenter.minikadimlar.service.rules.ChatBusinessRules;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.vertexai.gemini.VertexAiGeminiChatOptions;
+import org.springframework.ai.google.genai.GoogleGenAiChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -48,11 +48,7 @@ public class ChatManager implements ChatService {
 
         String reply = chatClient.prompt()
                 .user(prompt)
-                .options(VertexAiGeminiChatOptions.builder()
-                        .model(chatModel)
-                        .temperature(0.7)
-                        .build())
-                .functions("getDailyCalendarSummary", "getQuarterlyRecap")
+                .tools("getDailyCalendarSummary", "getQuarterlyRecap")
                 .call()
                 .content();
 
