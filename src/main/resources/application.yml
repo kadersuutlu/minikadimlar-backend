@@ -34,6 +34,23 @@ spring:
     locale: tr_TR
     locale-resolver: fixed
 
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          model: ${GEMINI_MODEL:gemini-2.0-flash}
+          temperature: 0.7
+    vertex:
+      ai:
+        gemini:
+          project-id: ${GOOGLE_CLOUD_PROJECT:}
+          location: ${GOOGLE_CLOUD_LOCATION:europe-west1}
+          chat:
+            options:
+              model: ${GEMINI_MODEL:gemini-2.0-flash}
+              temperature: 0.7
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -88,12 +105,3 @@ supabase:
 
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
-
-ai:
-  google:
-    genai:
-      api-key: ${GEMINI_API_KEY}
-      chat:
-        options:
-          model: gemini-1.5-flash
-          temperature: 0.7
