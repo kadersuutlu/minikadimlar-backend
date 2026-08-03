@@ -1,0 +1,125 @@
+spring:
+  jackson:
+    time-zone: Europe/Istanbul
+
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-2.0-flash}
+            temperature: 0.7
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:${JDBC_DATABASE_URL:${SUPABASE_DB_URL}}}
+    username: ${SPRING_DATASOURCE_USERNAME:${JDBC_DATABASE_USERNAME:${SUPABASE_DB_USER}}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${JDBC_DATABASE_PASSWORD:${SUPABASE_DB_PASSWORD}}}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 30000
+      connection-init-sql: SET TIME ZONE 'Europe/Istanbul'
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 11
+    validate-on-migrate: false
+    default-schema: public
+    schemas: public
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: true
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/Istanbul
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+  web:
+    locale: tr_TR
+    locale-resolver: fixed
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+      enabled: true
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+
+jwt:
+  secret-key: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:3600000}
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000000}
+  password-reset-expiration: ${JWT_PASSWORD_RESET_EXPIRATION:900000}
+
+
+onesignal:
+  app-id: ${ONESIGNAL_APP_ID:}
+  rest-api-key: ${ONESIGNAL_REST_API_KEY:}
+
+
+notifications:
+  scheduler:
+    fixed-delay-ms: ${NOTIFICATIONS_SCHEDULER_FIXED_DELAY_MS:60000}
+    lookback-ms: ${NOTIFICATIONS_SCHEDULER_LOOKBACK_MS:120000}
+    lookahead-ms: ${NOTIFICATIONS_SCHEDULER_LOOKAHEAD_MS:120000}
+
+
+file:
+  storage:
+    type: ${FILE_STORAGE_TYPE:supabase}
+  upload-dir: uploads
+
+
+supabase:
+  url: ${SUPABASE_URL}
+  service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
+  storage:
+    bucket: ${SUPABASE_STORAGE_BUCKET}
+
+
+logging:
+  level:
+    org.flywaydb: INFO
+    org.springframework.boot.autoconfigure.flyway: INFO
+    root: INFO
+
+
+server:
+  port: ${PORT:8080}
+
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  ai:
+    chat:
+      model: ${APP_AI_CHAT_MODEL:gemini-2.0-flash}
