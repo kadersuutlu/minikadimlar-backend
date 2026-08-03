@@ -7,47 +7,99 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.calendar.CalendarToo
 import com.juniorscenter.minikadimlar.service.dtos.requests.quarterlyRecap.QuarterlyRecapRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarDayResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
+
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Description;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.function.Function;
 
+
 @Configuration
 public class ChatToolsConfig {
+
 
     private final CalendarService calendarService;
     private final RecapService recapService;
 
-    public ChatToolsConfig(CalendarService calendarService, RecapService recapService) {
+
+    public ChatToolsConfig(
+            CalendarService calendarService,
+            RecapService recapService
+    ) {
         this.calendarService = calendarService;
         this.recapService = recapService;
     }
 
+
     @Bean
-    @Description("Bebeğin belirtilen tarihteki (yyyy-MM-dd) tüm günlük aktivitelerini (uyku, beslenme, bez, randevu, sağlık kayıtları, boy/kilo) getirir.")
-    public Function<CalendarToolRequest, CalendarDayResponse> getDailyCalendarSummary() {
-        return request -> {
+    public ToolCallback getDailyCalendarSummary() {
 
-            LocalDate localDate = LocalDate.parse(request.date());
-            Date targetDate = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Function<CalendarToolRequest, CalendarDayResponse> function =
+                request -> {
 
-            CalendarDayResponse rawData = calendarService.getDay(request.babyId(), targetDate);
+                    LocalDate localDate = LocalDate.parse(request.date());
 
-            return AiAnonymizerUtil.anonymizeCalendar(rawData);
-        };
+                    Date targetDate =
+                            Date.from(
+                                    localDate
+                                            .atStartOfDay(ZoneId.systemDefault())
+                                            .toInstant()
+                            );
+
+
+                    CalendarDayResponse data =
+                            calendarService.getDay(
+                                    request.babyId(),
+                                    targetDate
+                            );
+
+
+                    return AiAnonymizerUtil.anonymizeCalendar(data);
+                };
+
+
+        return FunctionToolCallback
+                .builder(
+                        "getDailyCalendarSummary",
+                        function
+                )
+                .description(
+                        "Bebeğin belirtilen tarihteki günlük aktivitelerini getirir."
+                )
+                .build();
     }
 
+
+
     @Bean
-    @Description("Bebeğin son N aydaki gelişim, kilo, boy, beslenme ve uyku istatistiklerini getirir.")
-    public Function<QuarterlyRecapRequest, QuarterlyRecapResponse> getQuarterlyRecap() {
-        return request -> {
-            int months = (request.months() != null) ? request.months() : 3;
-            QuarterlyRecapResponse rawData = recapService.getQuarterlyRecap(request);
-            return AiAnonymizerUtil.anonymizeRecap(rawData);
-        };
+    public ToolCallback getQuarterlyRecap() {
+
+
+        Function<QuarterlyRecapRequest, QuarterlyRecapResponse> function =
+                request -> {
+
+
+                    QuarterlyRecapResponse data =
+                            recapService.getQuarterlyRecap(request);
+
+
+                    return AiAnonymizerUtil.anonymizeRecap(data);
+                };
+
+
+        return FunctionToolCallback
+                .builder(
+                        "getQuarterlyRecap",
+                        function
+                )
+                .description(
+                        "Bebeğin son aylardaki gelişim özetini getirir."
+                )
+                .build();
     }
 }
