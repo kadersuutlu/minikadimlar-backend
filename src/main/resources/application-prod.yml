@@ -2,6 +2,14 @@ spring:
   jackson:
     time-zone: Europe/Istanbul
 
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-2.0-flash}
+            temperature: 0.7
   datasource:
     url: ${JDBC_DATABASE_URL}
     username: ${JDBC_DATABASE_USERNAME}
@@ -86,11 +94,3 @@ supabase:
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:https://minikadimlar.site}
 
-ai:
-  google:
-    genai:
-      api-key: ${GEMINI_API_KEY:}
-      chat:
-        model: ${GEMINI_MODEL:gemini-2.0-flash}
-        options:
-          temperature: 0.7
