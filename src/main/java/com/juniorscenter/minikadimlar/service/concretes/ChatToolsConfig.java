@@ -7,7 +7,6 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.calendar.CalendarToo
 import com.juniorscenter.minikadimlar.service.dtos.requests.quarterlyRecap.QuarterlyRecapRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.calendar.CalendarDayResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.quarterlyRecap.QuarterlyRecapResponse;
-
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.context.annotation.Bean;
@@ -34,6 +33,7 @@ public class ChatToolsConfig {
         this.calendarService = calendarService;
         this.recapService = recapService;
     }
+
 
 
     @Bean
@@ -69,10 +69,12 @@ public class ChatToolsConfig {
                         function
                 )
                 .description(
-                        "Bebeğin belirtilen tarihteki günlük aktivitelerini getirir."
+                        "Bebeğin belirtilen tarihteki günlük aktivitelerini getirir. Uyku, beslenme, bez, randevu, sağlık ve gelişim bilgileri içerir."
                 )
+                .inputType(CalendarToolRequest.class)
                 .build();
     }
+
 
 
 
@@ -82,7 +84,6 @@ public class ChatToolsConfig {
 
         Function<QuarterlyRecapRequest, QuarterlyRecapResponse> function =
                 request -> {
-
 
                     QuarterlyRecapResponse data =
                             recapService.getQuarterlyRecap(request);
@@ -98,8 +99,10 @@ public class ChatToolsConfig {
                         function
                 )
                 .description(
-                        "Bebeğin son aylardaki gelişim özetini getirir."
+                        "Bebeğin son aylardaki gelişim, kilo, boy, beslenme ve uyku istatistiklerini getirir."
                 )
+                .inputType(QuarterlyRecapRequest.class)
                 .build();
     }
+
 }
