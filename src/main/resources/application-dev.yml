@@ -25,11 +25,7 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
-    baseline-on-migrate: true
-    baseline-version: 11
     validate-on-migrate: false
-    default-schema: public
-    schemas: public
 
   jpa:
     hibernate:
