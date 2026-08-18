@@ -11,7 +11,10 @@ import org.springframework.stereotype.Repository;
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUserName(String userName);
     boolean existsByEmail(String email);
-    boolean existsByPhoneNumber(String phoneNumber);
+
+    @Query("SELECT COUNT(u) > 0 FROM User u WHERE u.phoneNumber = :phoneNumber")
+    boolean existsByPhoneNumber(@Param("phoneNumber") String phoneNumber);
+
     boolean existsByEmailIgnoreCase(String email);
     java.util.Optional<User> findByEmail(String email);
 
