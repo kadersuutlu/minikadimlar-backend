@@ -39,6 +39,8 @@ public class DiaperTrackingServiceImpl implements DiaperTrackingService {
     public DiaperTrackingResponse createDiaperTracking(CreateDiaperTrackingRequest request) {
         Baby baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
         diaperTrackingRules.checkIfDateIsNotInFuture(request.date());
+        // Geçmişe dönük ekleme serbest, ancak doğumdan önceki bir tarihe kayıt eklenemez
+        babyBusinessRules.checkDateNotBeforeBirth(baby, request.date());
 
         DiaperTracking entity = diaperTrackingMapper.diaperTrackingFromCreateRequest(request);
 

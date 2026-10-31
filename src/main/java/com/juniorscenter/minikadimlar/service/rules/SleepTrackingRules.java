@@ -9,12 +9,20 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 
 @Service
 public class SleepTrackingRules {
+
+    /**
+     * Tek bir uyku kaydı en fazla bu kadar sürebilir. Bitirilmemiş (endedAt = null) bir kayıt da
+     * en fazla bu kadar süre "devam ediyor" sayılır; daha eskisi yeni uykuları engellemez ve
+     * listede günlerce uzamaz (ör. uyku başlatılıp unutulduğunda).
+     */
+    public static final Duration MAX_SLEEP_DURATION = Duration.ofHours(24);
 
     private final SleepTrackingRepository sleepTrackingRepository;
     private final MessageSource messageSource;
@@ -31,6 +39,29 @@ public class SleepTrackingRules {
         if (endedAt.getTime() < startedAt.getTime()) {
             throw new BusinessException(msg("sleepTracking.end.before.start"));
         }
+    }
+
+    /** Uyku süresi MAX_SLEEP_DURATION'dan uzunsa kaydı reddeder. */
+    public void checkSleepDurationNotTooLong(Instant startedAt, Instant endedAt) {
+        if (startedAt == null || endedAt == null) {
+            return;
+        }
+        if (Duration.between(startedAt, endedAt).compareTo(MAX_SLEEP_DURATION) > 0) {
+            throw new BusinessException(msg("sleepTracking.tooLong"));
+        }
+    }
+
+    /** Açık kaydın etkin bitişi: şu an, ama başlangıçtan en fazla MAX_SLEEP_DURATION sonrası. */
+    public Instant effectiveOpenEnd(Instant startedAt) {
+        Instant cap = startedAt.plus(MAX_SLEEP_DURATION);
+        Instant now = Instant.now();
+        Instant end = now.isBefore(cap) ? now : cap;
+        return end.isBefore(startedAt) ? startedAt : end;
+    }
+
+    /** Başlangıcının üzerinden MAX_SLEEP_DURATION geçmiş açık kayıt artık aktif sayılmaz. */
+    public boolean isStaleOpenSession(Instant startedAt) {
+        return Instant.now().isAfter(startedAt.plus(MAX_SLEEP_DURATION));
     }
 
     public SleepTracking checkIfSleepTrackingExists(Long id){
@@ -51,10 +82,11 @@ public class SleepTrackingRules {
 
         for (SleepTracking s : existing) {
 
+            if (s.getStartedAt() == null) continue;
             Instant sStart = s.getStartedAt().toInstant();
             Instant sEnd = (s.getEndedAt() != null)
                     ? s.getEndedAt().toInstant()
-                    : Instant.MAX;
+                    : effectiveOpenEnd(sStart);
 
             boolean overlaps = startedAt.isBefore(sEnd) && endedAt.isAfter(sStart);
 
@@ -69,7 +101,9 @@ public class SleepTrackingRules {
                 .map(s -> {
                     Date sessionStart = s.getStartedAt();
                     Date sessionEnd = s.getEndedAt();
-                    Date effectiveEnd = sessionEnd != null ? sessionEnd : endOfDay;
+                    Date effectiveEnd = sessionEnd != null
+                            ? sessionEnd
+                            : Date.from(effectiveOpenEnd(sessionStart.toInstant()));
 
                     Date overlapStart = sessionStart.after(startOfDay) ? sessionStart : startOfDay;
                     Date overlapEnd = effectiveEnd.before(endOfDay) ? effectiveEnd : endOfDay;
@@ -96,7 +130,10 @@ public class SleepTrackingRules {
     }
 
     public void ensureNoActiveSleepForBaby(Long babyId) {
-        boolean activeExists = sleepTrackingRepository.existsByBabyIdAndEndedAtIsNull(babyId);
+        boolean activeExists = sleepTrackingRepository.findByBabyId(babyId).stream()
+                .anyMatch(s -> s.getEndedAt() == null
+                        && s.getStartedAt() != null
+                        && !isStaleOpenSession(s.getStartedAt().toInstant()));
         if (activeExists) {
             throw new BusinessException(msg("sleepTracking.active.exists"));
         }

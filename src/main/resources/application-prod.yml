@@ -85,3 +85,6 @@ supabase:
 
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:https://minikadimlar.site}
+
+jwt:
+  password-reset-expiration: ${JWT_PASSWORD_RESET_EXPIRATION:600000}

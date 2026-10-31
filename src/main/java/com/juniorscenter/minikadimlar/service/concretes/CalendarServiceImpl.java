@@ -134,7 +134,7 @@ public class CalendarServiceImpl implements CalendarService {
         List<SleepTracking> sleeps = sleepRepository.findByBabyIdAndStartedAtBetween(babyId, startOfDay, endOfDay);
         if (!sleeps.isEmpty()) {
             long totalMillis = sleeps.stream()
-                    .map(s -> durationMillis(s.getStartedAt(), s.getEndedAt()))
+                    .map(s -> durationMillis(s.getStartedAt(), effectiveSleepEnd(s)))
                     .filter(Objects::nonNull)
                     .mapToLong(Long::longValue)
                     .sum();
@@ -213,6 +213,18 @@ public class CalendarServiceImpl implements CalendarService {
     }
 
     private String nullSafe(String s) { return s == null ? "" : s; }
+
+    /**
+     * Bitirilmemiş uyku için o ana kadarki süre hesaplanır (en fazla SleepTrackingRules.MAX_SLEEP_DURATION).
+     * Önceden bitiş saati olmayan uyku takvimde "0 dk" görünüyordu.
+     */
+    private Date effectiveSleepEnd(SleepTracking s) {
+        if (s.getEndedAt() != null || s.getStartedAt() == null) return s.getEndedAt();
+        java.time.Instant start = s.getStartedAt().toInstant();
+        java.time.Instant cap = start.plus(com.juniorscenter.minikadimlar.service.rules.SleepTrackingRules.MAX_SLEEP_DURATION);
+        java.time.Instant now = java.time.Instant.now();
+        return Date.from(now.isBefore(cap) ? now : cap);
+    }
 
     private Long durationMillis(Date start, Date end) {
         if (start == null || end == null) return 0L;

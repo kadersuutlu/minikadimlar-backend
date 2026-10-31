@@ -11,6 +11,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
@@ -18,6 +19,12 @@ import java.util.Objects;
 
 @Service
 public class NutritionTrackingRules {
+    /**
+     * Bitirilmemiş (endedAt = null) bir emzirme kaydı en fazla bu kadar süre "devam ediyor" sayılır.
+     * Uygulama kapanıp kayıt bitirilmezse, eski açık kayıt sonraki tüm beslenme girişlerini
+     * sonsuza kadar engellemesin ve listede günlerce uzamasın diye.
+     */
+    public static final Duration OPEN_BREAST_MAX_DURATION = Duration.ofHours(3);
     private final NutritionTrackingRepository nutritionTrackingRepository;
     private final MessageSource messageSource;
 
@@ -54,7 +61,7 @@ public class NutritionTrackingRules {
                 .map(it -> {
                     if (it instanceof BreastFeedingTracking b) {
                         Date s = b.getStartedAt();
-                        Date e = b.getEndedAt() != null ? b.getEndedAt() : endOfDay;
+                        Date e = b.getEndedAt() != null ? b.getEndedAt() : Date.from(effectiveOpenEnd(s.toInstant()));
 
                         Date overlapStart = s.after(startOfDay) ? s : startOfDay;
                         Date overlapEnd = e.before(endOfDay) ? e : endOfDay;
@@ -113,7 +120,10 @@ public class NutritionTrackingRules {
 
     public void ensureNoActiveBreastForBaby(Long babyId) {
         boolean activeExists = nutritionTrackingRepository.findByBabyId(babyId).stream()
-                .anyMatch(t -> t instanceof BreastFeedingTracking && t.getEndedAt() == null);
+                .anyMatch(t -> t instanceof BreastFeedingTracking
+                        && t.getEndedAt() == null
+                        && t.getStartedAt() != null
+                        && !isStaleOpenSession(t.getStartedAt().toInstant()));
         if (activeExists) {
             throw new BusinessException(msg("nutritionTracking.breast.active.exists"));
         }
@@ -137,7 +147,7 @@ public class NutritionTrackingRules {
             Instant sEnd;
 
             if (t instanceof BreastFeedingTracking b) {
-                sEnd = (b.getEndedAt() != null) ? b.getEndedAt().toInstant() : Instant.MAX;
+                sEnd = (b.getEndedAt() != null) ? b.getEndedAt().toInstant() : effectiveOpenEnd(sStart);
             } else {
                 sEnd = sStart;
             }
@@ -156,6 +166,19 @@ public class NutritionTrackingRules {
         }
     }
 
+
+    /** Açık emzirme kaydının etkin bitişi: şu an, ama başlangıçtan en fazla OPEN_BREAST_MAX_DURATION sonrası. */
+    public Instant effectiveOpenEnd(Instant startedAt) {
+        Instant cap = startedAt.plus(OPEN_BREAST_MAX_DURATION);
+        Instant now = Instant.now();
+        Instant end = now.isBefore(cap) ? now : cap;
+        return end.isBefore(startedAt) ? startedAt : end;
+    }
+
+    /** Başlangıcının üzerinden OPEN_BREAST_MAX_DURATION geçmiş açık kayıt artık aktif sayılmaz. */
+    public boolean isStaleOpenSession(Instant startedAt) {
+        return Instant.now().isAfter(startedAt.plus(OPEN_BREAST_MAX_DURATION));
+    }
 
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());

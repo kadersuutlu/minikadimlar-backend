@@ -12,6 +12,8 @@ public interface NutritionTrackingRepository extends JpaRepository<NutritionTrac
 
     List<NutritionTracking> findByBabyId(Long babyId);
 
+    List<NutritionTracking> findByBabyIdOrderByStartedAtAsc(Long babyId);
+
     boolean existsByBabyId(Long babyId);
 
     List<NutritionTracking> findByBabyIdAndStartedAtBetween(Long babyId, Date startOfDay, Date endOfDay);

@@ -8,7 +8,10 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.RefreshTokenReq
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ForgotPasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResetPasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResendVerificationCodeRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.VerifyEmailRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.auth.RegisterResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.ForgotPasswordTokenResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,9 +34,32 @@ public class AuthController {
         this.resetPasswordLinkPageRenderer = resetPasswordLinkPageRenderer;
     }
 
+    /**
+     * E-posta doğrulama kapalıyken cevap, eski mobil sürümün beklediği AuthResponse formatıyla
+     * birebir aynıdır. Açıkken RegisterResponse (verificationRequired=true) döner.
+     */
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody RegisterRequest request){
-        return ResponseEntity.ok(authService.register(request));
+    public ResponseEntity<Object> register(@Valid @RequestBody RegisterRequest request){
+        RegisterResponse response = authService.register(request);
+        if (!response.verificationRequired()) {
+            return ResponseEntity.ok(new AuthResponse(
+                    response.accessToken(),
+                    response.refreshToken(),
+                    response.tokenType(),
+                    response.expiresIn()));
+        }
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<AuthResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request){
+        return ResponseEntity.ok(authService.verifyEmail(request));
+    }
+
+    @PostMapping("/resend-verification-code")
+    public ResponseEntity<Void> resendVerificationCode(@Valid @RequestBody ResendVerificationCodeRequest request){
+        authService.resendVerificationCode(request);
+        return ResponseEntity.ok().build();
     }
 
     @PostMapping("/login")

@@ -15,6 +15,9 @@ Base: /api/auth
 
 ### 1.1 Register
 - URL: POST /api/auth/register
+- E-posta doğrulama bir ayarla açılıp kapanır: `app.email-verification.enabled` (ortam değişkeni: `APP_EMAIL_VERIFICATION_ENABLED`). **Varsayılan: kapalı.**
+  - **Kapalıyken** davranış eskisiyle birebir aynıdır: kullanıcı oluşturulur ve cevapta token'lar döner. Mobil doğrulama ekranı hazır olana kadar bu modda kalınmalıdır.
+  - **Açıkken** kayıt token döndürmez; kullanıcıya 6 haneli kod gönderilir ve token almak için 1.1.1 ile kod doğrulanır. Aynı e-posta ile doğrulanmamış bir kayıt varsa yeni bilgilerle güncellenir. Sunucuda mail ayarları (`MAIL_USERNAME`, `MAIL_PASSWORD`) tanımlı olmalıdır.
 - Request
 ```json
 {
@@ -23,6 +26,30 @@ Base: /api/auth
   "password": "Ceyda123",
   "phoneNumber": "+905551112233"
 }
+```
+- Response 200 OK (doğrulama kapalı — varsayılan)
+```json
+{
+  "accessToken": "<jwt>",
+  "refreshToken": "<jwt>",
+  "tokenType": "Bearer",
+  "expiresIn": 1712345678
+}
+```
+- Response 200 OK (doğrulama açık)
+```json
+{
+  "email": "ceyda@example.com",
+  "verificationRequired": true,
+  "codeExpiresInSeconds": 600
+}
+```
+
+### 1.1.1 Verify Email
+- URL: POST /api/auth/verify-email
+- Request
+```json
+{ "email": "ceyda@example.com", "code": "123456" }
 ```
 - Response 200 OK
 ```json
@@ -33,6 +60,21 @@ Base: /api/auth
   "expiresIn": 1712345678
 }
 ```
+- Hatalar (400, `detail` alanında Türkçe mesaj): kod hatalı, kodun süresi dolmuş, çok fazla hatalı deneme (5), e-posta zaten doğrulanmış.
+- Kod 10 dakika geçerlidir.
+
+### 1.1.2 Resend Verification Code
+- URL: POST /api/auth/resend-verification-code
+- Request
+```json
+{ "email": "ceyda@example.com" }
+```
+- Response 200 OK (no body). Hesap yoksa veya zaten doğrulanmışsa da 200 döner.
+- Aynı e-posta için 60 saniyede bir kod istenebilir; daha erken istenirse 400 döner.
+
+> Not: Doğrulanmamış bir hesapla `login` çağrılırsa **403** ve "E-posta adresiniz henüz doğrulanmadı" mesajı döner. Mobil taraf bu durumda kod ekranına yönlendirebilir.
+>
+> Local geliştirme: mail ayarı yoksa `application.yml` içine `app.email-verification.log-code: true` eklenirse kod mail yerine konsola yazılır. **Prod'da kapalı olmalıdır.**
 
 ### 1.2 Login
 - URL: POST /api/auth/login
@@ -204,12 +246,13 @@ Base: /api/baby
 - Form alanları:
   - request: JSON (UpdateBabyRequest)
   - photo: opsiyonel binary
-- request örneği
+- request örneği (tüm alanlar zorunludur: name, birthDate, gender, relationship)
 ```json
 {
   "name": "Azra Nur",
   "gender": "FEMALE",
-  "birthDate": "2025-01-10"
+  "birthDate": "2025-01-10",
+  "relationship": "MOTHER"
 }
 ```
 - Response 200 OK
@@ -457,6 +500,35 @@ Base: /api/growth-tracking
 
 ---
 
+### 6.10 Boy Kaydı Güncelle
+- URL: PUT /api/growth-tracking/height/{id}
+- Request
+```json
+{ "height": 63.0, "heightDate": "2025-12-14T00:00:00Z" }
+```
+- Response 200 OK
+```json
+{ "id": 40, "height": 63.0, "heightDate": "2025-12-14T00:00:00Z" }
+```
+
+### 6.11 Kilo Kaydı Güncelle
+- URL: PUT /api/growth-tracking/weight/{id}
+- Request
+```json
+{ "weight": 7.2, "weightDate": "2025-12-14T00:00:00Z" }
+```
+- Response 200 OK (WeightResponse)
+
+### 6.12 Baş Çevresi Kaydı Güncelle
+- URL: PUT /api/growth-tracking/head-circumference/{id}
+- Request
+```json
+{ "headCircumference": 41.5, "headCircumferenceDate": "2025-12-14T00:00:00Z" }
+```
+- Response 200 OK (HeadCircumferenceResponse)
+
+> Not: Ekleme ve güncellemede ölçüm değeri pozitif olmalı; tarih gelecekte veya bebeğin doğum tarihinden önce olamaz (400). Düzenlenecek kaydın `id` değeri liste uçlarındaki `data[].id` alanından alınır.
+
 ## 7) Diaper Tracking
 Base: /api/diaper-tracking
 
@@ -486,6 +558,8 @@ Base: /api/diaper-tracking
 ```json
 { "id": 50, "date": "2025-12-14T09:00:00Z" }
 ```
+
+> Not (geçmişe dönük ekleme): `date` alanına geçmiş bir tarih/saat gönderilerek geriye dönük bez kaydı eklenebilir. Gelecek tarih ve bebeğin doğum tarihinden önceki tarih kabul edilmez (400).
 
 ### 7.4 Bez Kaydı Sil
 - URL: DELETE /api/diaper-tracking/{id}

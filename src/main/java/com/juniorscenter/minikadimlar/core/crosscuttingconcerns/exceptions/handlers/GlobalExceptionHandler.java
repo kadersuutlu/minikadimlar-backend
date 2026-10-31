@@ -102,6 +102,10 @@ public class GlobalExceptionHandler {
 
         ValidationProblemDetails problemDetails = new ValidationProblemDetails();
         problemDetails.setErrors(errorDetails);
+        // Mobil taraf tek bir mesaj gösterebilsin diye ilk hatayı "detail" alanına da yazıyoruz
+        if (!fieldErrors.isEmpty()) {
+            problemDetails.setDetail(errorDetails.get(fieldErrors.get(0).getField()));
+        }
         return problemDetails;
     }
 

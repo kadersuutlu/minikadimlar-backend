@@ -57,15 +57,17 @@ public class BaseSecurityService {
                     req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
                     req.requestMatchers(WHITE_LIST_URLS).permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/verify-email").permitAll();
+                    req.requestMatchers(HttpMethod.POST, "/api/auth/resend-verification-code").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/forgot-password").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/forgot-password-token").permitAll();
                     req.requestMatchers(HttpMethod.POST, "/api/auth/reset-password").permitAll();
                     req.requestMatchers(HttpMethod.GET, "/api/auth/reset-password-link").permitAll();
-                    req.requestMatchers(HttpMethod.POST, "/api/content").permitAll();
-                    req.requestMatchers(HttpMethod.POST, "/api/content/").permitAll();
-                    req.requestMatchers(HttpMethod.POST, "/api/content/**").permitAll();
+                    // İçerik ekleme ve silme sadece ADMIN rolüne açık
+                    req.requestMatchers(HttpMethod.POST, "/api/content", "/api/content/**").hasRole("ADMIN");
+                    req.requestMatchers(HttpMethod.DELETE, "/api/content/**").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.GET, "/uploads/**").permitAll();
                     req.anyRequest().authenticated();
                 })

@@ -80,6 +80,22 @@ public class BabyBusinessRules {
     }
 
 
+    /**
+     * Geçmişe dönük kayıtlarda tarihin bebeğin doğum gününden önce olmamasını sağlar
+     * (bez, büyüme vb. tüm takip kayıtları için ortak kural).
+     */
+    public void checkDateNotBeforeBirth(Baby baby, java.time.Instant date) {
+        if (baby == null || baby.getBirthDate() == null || date == null) {
+            return;
+        }
+        java.time.Instant birthStart = baby.getBirthDate()
+                .atStartOfDay(com.juniorscenter.minikadimlar.core.utils.AppTime.ZONE)
+                .toInstant();
+        if (date.isBefore(birthStart)) {
+            throw new BusinessException(msg("tracking.dateBeforeBirth"));
+        }
+    }
+
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());
     }

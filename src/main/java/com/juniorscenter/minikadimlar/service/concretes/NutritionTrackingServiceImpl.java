@@ -104,7 +104,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
     @Override
     public List<NutritionTrackingListResponse> getNutritionTrackingListByBabyId(Long babyId) {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
-        List<NutritionTracking> sessions = nutritionTrackingRepository.findByBabyId(babyId);
+        List<NutritionTracking> sessions = nutritionTrackingRepository.findByBabyIdOrderByStartedAtAsc(babyId);
         List<NutritionTrackingResponse> responses = nutritionTrackingMapper.toResponseList(sessions);
         Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
         return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));
@@ -119,7 +119,7 @@ public class NutritionTrackingServiceImpl implements NutritionTrackingService {
         Date startOfDay = Date.from(startZdt.toInstant());
         Date endOfDay = Date.from(endZdt.toInstant());
 
-        List<NutritionTracking> allSessions = nutritionTrackingRepository.findByBabyId(babyId);
+        List<NutritionTracking> allSessions = nutritionTrackingRepository.findByBabyIdOrderByStartedAtAsc(babyId);
         List<NutritionTrackingResponse> responses = nutritionTrackingRules.clipSessionsToDay(allSessions, startOfDay, endOfDay);
         Long totalBreastMinutes = nutritionTrackingRules.computeTotalBreastMinutes(responses);
         return List.of(new NutritionTrackingListResponse(babyId, responses, totalBreastMinutes));

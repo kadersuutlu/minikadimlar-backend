@@ -66,6 +66,14 @@ public class GrowthTrackingRules {
                 .orElseThrow(() -> new NotFoundException(msg("growthTracking.head.notFound")));
     }
 
+    public void checkIfDateIsNotInFuture(java.time.Instant date) {
+        // Mobil saat dilimi farkı (örn. yerel saatin "Z" ile gönderilmesi) kayıtları reddetmesin diye
+        // 1 günlük tolerans; sadece açıkça ileri bir tarih engellenir.
+        if (date != null && date.isAfter(java.time.Instant.now().plus(java.time.Duration.ofDays(1)))) {
+            throw new BusinessException(msg("growthTracking.futureDateNotAllowed"));
+        }
+    }
+
     private String msg(String key) {
         return messageSource.getMessage(key, null, LocaleContextHolder.getLocale());}
 }

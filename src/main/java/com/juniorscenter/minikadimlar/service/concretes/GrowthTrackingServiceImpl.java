@@ -10,6 +10,12 @@ import com.juniorscenter.minikadimlar.service.abstracts.GrowthTrackingService;
 import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateHeadCircumferenceRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateHeightRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.CreateWeightRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.UpdateHeadCircumferenceRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.UpdateHeightRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.UpdateWeightRequest;
+import com.juniorscenter.minikadimlar.entity.Baby;
+import java.time.Instant;
+import java.util.Date;
 import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.*;
 import com.juniorscenter.minikadimlar.service.mappers.HeightRecordMapper;
 import com.juniorscenter.minikadimlar.service.mappers.WeightRecordMapper;
@@ -54,6 +60,7 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
     @Override
     public HeightResponse createHeight(CreateHeightRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+        checkDate(baby, request.heightDate());
 
         HeightRecord entity = heightRecordMapper.fromCreateRequest(request);
         entity.setBaby(baby);
@@ -65,6 +72,7 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
     @Override
     public WeightResponse createWeight(CreateWeightRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+        checkDate(baby, request.weightDate());
 
         WeightRecord entity = weightRecordMapper.fromCreateRequest(request);
         entity.setBaby(baby);
@@ -76,6 +84,7 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
     @Override
     public HeadCircumferenceResponse createHeadCircumference(CreateHeadCircumferenceRequest request) {
         var baby = babyBusinessRules.checkOwnershipByBabyId(request.babyId());
+        checkDate(baby, request.headCircumferenceDate());
 
         HeadCircumferenceRecord entity = headCircumferenceRecordMapper.fromCreateRequest(request);
         entity.setBaby(baby);
@@ -113,6 +122,45 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
         List<HeadCircumferenceRecord> records = headCircumferenceRecordRepository.findByBabyId(babyId);
         HeadCircumferenceListResponse response = headCircumferenceRecordMapper.toListResponse(babyId, records);
         return List.of(response);
+    }
+
+    @Override
+    public HeightResponse updateHeight(Long id, UpdateHeightRequest request) {
+        HeightRecord entity = growthTrackingRules.checkIfHeightRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        checkDate(entity.getBaby(), request.heightDate());
+
+        entity.setHeight(request.height());
+        entity.setHeightDate(Date.from(request.heightDate()));
+        return heightRecordMapper.toResponse(heightRecordRepository.save(entity));
+    }
+
+    @Override
+    public WeightResponse updateWeight(Long id, UpdateWeightRequest request) {
+        WeightRecord entity = growthTrackingRules.checkIfWeightRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        checkDate(entity.getBaby(), request.weightDate());
+
+        entity.setWeight(request.weight());
+        entity.setWeightDate(Date.from(request.weightDate()));
+        return weightRecordMapper.toResponse(weightRecordRepository.save(entity));
+    }
+
+    @Override
+    public HeadCircumferenceResponse updateHeadCircumference(Long id, UpdateHeadCircumferenceRequest request) {
+        HeadCircumferenceRecord entity = growthTrackingRules.checkIfHeadCircumferenceRecordExists(id);
+        babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
+        checkDate(entity.getBaby(), request.headCircumferenceDate());
+
+        entity.setHeadCircumference(request.headCircumference());
+        entity.setHeadCircumferenceDate(Date.from(request.headCircumferenceDate()));
+        return headCircumferenceRecordMapper.toResponse(headCircumferenceRecordRepository.save(entity));
+    }
+
+    /** Ölçüm tarihi gelecekte veya bebeğin doğumundan önce olamaz. */
+    private void checkDate(Baby baby, Instant date) {
+        growthTrackingRules.checkIfDateIsNotInFuture(date);
+        babyBusinessRules.checkDateNotBeforeBirth(baby, date);
     }
 
     @Override

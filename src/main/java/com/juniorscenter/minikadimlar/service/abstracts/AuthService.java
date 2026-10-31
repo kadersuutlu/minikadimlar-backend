@@ -5,10 +5,15 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.RegisterRequest
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ForgotPasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResetPasswordRequest;
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ChangePasswordRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResendVerificationCodeRequest;
+import com.juniorscenter.minikadimlar.service.dtos.requests.auth.VerifyEmailRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.auth.RegisterResponse;
 
 public interface AuthService {
-    AuthResponse register(RegisterRequest request);
+    RegisterResponse register(RegisterRequest request);
+    AuthResponse verifyEmail(VerifyEmailRequest request);
+    void resendVerificationCode(ResendVerificationCodeRequest request);
     AuthResponse login(LoginRequest request);
     AuthResponse refresh(String refreshToken);
     void forgotPassword(ForgotPasswordRequest request);

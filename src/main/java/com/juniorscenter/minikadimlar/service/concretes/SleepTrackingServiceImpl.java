@@ -46,6 +46,7 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
                 request.endedAt() == null ? null : java.util.Date.from(request.endedAt())
         );
 
+        sleepTrackingRules.checkSleepDurationNotTooLong(request.startedAt(), request.endedAt());
         sleepTrackingRules.ensureNoOverlappingSleep(request.babyId(), request.startedAt(), request.endedAt());
 
         SleepTracking entity = sleepTrackingMapper.sleepTrackingFromCreateRequest(request);
@@ -78,6 +79,10 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
                 entity.getStartedAt(),
                 request.endedAt() == null ? null : Date.from(request.endedAt())
         );
+        sleepTrackingRules.checkSleepDurationNotTooLong(
+                entity.getStartedAt() == null ? null : entity.getStartedAt().toInstant(),
+                request.endedAt()
+        );
 
         sleepTrackingMapper.updateSleepSessionFromRequest(request, entity);
         SleepTracking saved = sleepTrackingRepository.save(entity);
@@ -86,7 +91,8 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
 
     @Override
     public List<SleepTrackingListResponse> getSleepTrackingListByBabyId(Long babyId) {
-        babyBusinessRules.checkIfBabyExists(babyId);
+        // Güvenlik: bebeğin giriş yapan kullanıcıya ait olduğu kontrol edilir (önceden sadece varlığı kontrol ediliyordu).
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         List<SleepTracking> sessions = sleepTrackingRepository.findByBabyId(babyId);
         List<SleepTrackingResponse> sessionResponses = sleepTrackingMapper.toResponseList(sessions);

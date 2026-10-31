@@ -32,6 +32,8 @@ public class ResetPasswordLinkPageRenderer {
         html = html.replace("__FALLBACK_HINT__", msg("resetPassword.page.fallbackHint", locale));
         html = html.replace("__APP_NOT_OPENED__", escapeJsSingleQuoted(msg("resetPassword.page.appNotOpened", locale)));
         html = html.replace("__INVALID_LINK__", escapeJsSingleQuoted(msg("resetPassword.page.invalidLink", locale)));
+        html = html.replace("__EXPIRED_MESSAGE__", escapeJsSingleQuoted(msg("resetPassword.page.expiredMessage", locale)));
+        html = html.replace("__EXPIRED_HINT__", escapeJsSingleQuoted(msg("resetPassword.page.expiredHint", locale)));
 
         return html;
     }
