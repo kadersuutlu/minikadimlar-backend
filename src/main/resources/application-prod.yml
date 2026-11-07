@@ -85,6 +85,8 @@ supabase:
 
 app:
   public-base-url: ${APP_PUBLIC_BASE_URL:https://minikadimlar.site}
+  email-verification:
+    enabled: ${APP_EMAIL_VERIFICATION_ENABLED:false}
 
 jwt:
   password-reset-expiration: ${JWT_PASSWORD_RESET_EXPIRATION:600000}

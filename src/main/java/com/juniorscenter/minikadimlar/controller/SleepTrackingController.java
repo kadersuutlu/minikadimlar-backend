@@ -41,6 +41,18 @@ public class SleepTrackingController {
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
+    /**
+     * Devam eden uyku kaydı. Varsa 200 + kayıt (endedAt boş), yoksa 204 (gövde yok).
+     */
+    @GetMapping("/babies/{babyId}/active")
+    public ResponseEntity<SleepTrackingResponse> getActiveSleepTracking(@PathVariable Long babyId){
+        SleepTrackingResponse response = sleepTrackingService.getActiveSleepTracking(babyId);
+        if (response == null) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/babies/{babyId}/by-date")
     public ResponseEntity<List<SleepTrackingListResponse>> getSleepTrackingListByBabyIdAndDate(
             @PathVariable Long babyId,

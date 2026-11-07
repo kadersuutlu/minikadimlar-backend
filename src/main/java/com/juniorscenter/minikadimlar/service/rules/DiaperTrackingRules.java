@@ -39,7 +39,8 @@ public class DiaperTrackingRules {
     }
 
     public void checkIfDateIsNotInFuture(Instant date) {
-        if (date.isAfter(Instant.now())) {
+        // Telefon saati sunucudan birkaç dakika ileri olabilir; "şimdi" girilen kayıt reddedilmesin diye 5 dk tolerans
+        if (date.isAfter(Instant.now().plus(java.time.Duration.ofMinutes(5)))) {
             throw new BusinessException(msg("diaperTracking.futureDateNotAllowed"));
         }
     }

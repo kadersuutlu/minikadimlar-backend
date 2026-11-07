@@ -20,6 +20,9 @@ public interface SleepTrackingService {
     List<SleepTrackingListResponse> getSleepTrackingListByBabyId(Long babyId);
     List<SleepTrackingListResponse> getSleepTrackingListByBabyIdAndDate(Long babyId, Date date);
 
+    // Devam eden (bitirilmemiş, 24 saati geçmemiş) uyku kaydı; yoksa null
+    SleepTrackingResponse getActiveSleepTracking(Long babyId);
+
     void deleteSleepTracking(Long id);
 
 }

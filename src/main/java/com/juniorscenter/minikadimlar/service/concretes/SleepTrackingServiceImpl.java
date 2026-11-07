@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import com.juniorscenter.minikadimlar.entity.SleepTracking;
 
 import java.time.ZonedDateTime;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 
@@ -98,6 +99,20 @@ public class SleepTrackingServiceImpl implements SleepTrackingService {
         List<SleepTrackingResponse> sessionResponses = sleepTrackingMapper.toResponseList(sessions);
 
         return List.of(new SleepTrackingListResponse(babyId, sessionResponses));
+    }
+
+    @Override
+    public SleepTrackingResponse getActiveSleepTracking(Long babyId) {
+        babyBusinessRules.checkOwnershipByBabyId(babyId);
+
+        // Uygulama kapatılıp açılınca ya da çıkış/giriş sonrası mobil sayacı buradan geri yükler
+        return sleepTrackingRepository.findByBabyId(babyId).stream()
+                .filter(s -> s.getEndedAt() == null
+                        && s.getStartedAt() != null
+                        && !sleepTrackingRules.isStaleOpenSession(s.getStartedAt().toInstant()))
+                .max(Comparator.comparing(SleepTracking::getStartedAt))
+                .map(sleepTrackingMapper::toResponse)
+                .orElse(null);
     }
 
     @Override

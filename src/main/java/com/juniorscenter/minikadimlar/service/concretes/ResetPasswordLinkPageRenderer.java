@@ -1,5 +1,6 @@
 package com.juniorscenter.minikadimlar.service.concretes;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.core.io.ClassPathResource;
@@ -14,9 +15,12 @@ import java.util.Locale;
 public class ResetPasswordLinkPageRenderer {
 
     private final MessageSource messageSource;
+    private final long passwordResetExpirationMs;
 
-    public ResetPasswordLinkPageRenderer(MessageSource messageSource) {
+    public ResetPasswordLinkPageRenderer(MessageSource messageSource,
+                                         @Value("${jwt.password-reset-expiration:900000}") long passwordResetExpirationMs) {
         this.messageSource = messageSource;
+        this.passwordResetExpirationMs = passwordResetExpirationMs;
     }
 
     public String render(Locale locale) throws IOException {
@@ -33,7 +37,7 @@ public class ResetPasswordLinkPageRenderer {
         html = html.replace("__APP_NOT_OPENED__", escapeJsSingleQuoted(msg("resetPassword.page.appNotOpened", locale)));
         html = html.replace("__INVALID_LINK__", escapeJsSingleQuoted(msg("resetPassword.page.invalidLink", locale)));
         html = html.replace("__EXPIRED_MESSAGE__", escapeJsSingleQuoted(msg("resetPassword.page.expiredMessage", locale)));
-        html = html.replace("__EXPIRED_HINT__", escapeJsSingleQuoted(msg("resetPassword.page.expiredHint", locale)));
+        html = html.replace("__EXPIRED_HINT__", escapeJsSingleQuoted(msg("resetPassword.page.expiredHint", locale, expiryMinutes())));
 
         return html;
     }
@@ -49,12 +53,18 @@ public class ResetPasswordLinkPageRenderer {
                 .replace("\n", "\\n");
     }
 
-    private String msg(String key, Locale locale) {
+    // Süre, token süresiyle (jwt.password-reset-expiration) aynı değerden hesaplanır
+    private long expiryMinutes() {
+        return Math.max(1, passwordResetExpirationMs / 60_000);
+    }
+
+    private String msg(String key, Locale locale, Object... args) {
+        Object[] params = args.length == 0 ? null : args;
         try {
-            return messageSource.getMessage(key, null, locale);
+            return messageSource.getMessage(key, params, locale);
         } catch (NoSuchMessageException ex) {
             try {
-                return messageSource.getMessage(key, null, Locale.ENGLISH);
+                return messageSource.getMessage(key, params, Locale.ENGLISH);
             } catch (NoSuchMessageException ex2) {
                 return key;
             }
