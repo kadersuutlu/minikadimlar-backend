@@ -74,11 +74,11 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
         healthTrackingRepository.delete(entity);
     }
 
-    // Kayıt tarihine göre yeniden eskiye: en yeni kayıt her zaman listenin en üstünde
+    // Kayıt tarihine göre eskiden yeniye (mobil listeyi ters çevirip en yeniyi üstte gösteriyor)
     private List<HealthTracking> sortNewestFirst(List<HealthTracking> records) {
         return records.stream()
-                .sorted(Comparator.comparing(HealthTracking::getRecordTime, Comparator.nullsLast(Comparator.reverseOrder()))
-                        .thenComparing(HealthTracking::getId, Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(HealthTracking::getRecordTime, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparing(HealthTracking::getId))
                 .toList();
     }
 }
