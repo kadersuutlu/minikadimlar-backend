@@ -11,6 +11,7 @@ import com.juniorscenter.minikadimlar.service.rules.HealthCategoryRules;
 import com.juniorscenter.minikadimlar.service.rules.HealthTrackingRules;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -53,7 +54,7 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         List<HealthTracking> records = healthTrackingRepository.findByBabyId(babyId);
-        return healthTrackingMapper.toResponseList(records);
+        return healthTrackingMapper.toResponseList(sortNewestFirst(records));
     }
 
     @Override
@@ -63,7 +64,7 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
         var category = healthCategoryRules.getCategoryByNameOrThrow(categoryName);
 
         List<HealthTracking> records = healthTrackingRepository.findByBabyIdAndCategoryId(babyId, category.getId());
-        return healthTrackingMapper.toResponseList(records);
+        return healthTrackingMapper.toResponseList(sortNewestFirst(records));
     }
 
     @Override
@@ -71,5 +72,13 @@ public class HealthTrackingServiceImpl implements HealthTrackingService {
         HealthTracking entity = healthTrackingRules.checkIfHealthTrackingExists(id);
         babyBusinessRules.checkOwnershipOfBaby(entity.getBaby());
         healthTrackingRepository.delete(entity);
+    }
+
+    // Kayıt tarihine göre yeniden eskiye: en yeni kayıt her zaman listenin en üstünde
+    private List<HealthTracking> sortNewestFirst(List<HealthTracking> records) {
+        return records.stream()
+                .sorted(Comparator.comparing(HealthTracking::getRecordTime, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(HealthTracking::getId, Comparator.reverseOrder()))
+                .toList();
     }
 }
