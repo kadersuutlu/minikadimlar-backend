@@ -15,6 +15,7 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.Updat
 import com.juniorscenter.minikadimlar.service.dtos.requests.growthTracking.UpdateWeightRequest;
 import com.juniorscenter.minikadimlar.entity.Baby;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Date;
 import com.juniorscenter.minikadimlar.service.dtos.responses.growthTracking.*;
 import com.juniorscenter.minikadimlar.service.mappers.HeightRecordMapper;
@@ -39,13 +40,13 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
 
 
     public GrowthTrackingServiceImpl(BabyBusinessRules babyBusinessRules,
-                                    HeightRecordMapper heightRecordMapper,
-                                    WeightRecordMapper weightRecordMapper,
-                                    HeadCircumferenceRecordMapper headCircumferenceRecordMapper,
-                                    HeightRecordRepository heightRecordRepository,
-                                    WeightRecordRepository weightRecordRepository,
-                                    HeadCircumferenceRecordRepository headCircumferenceRecordRepository,
-                                    GrowthTrackingRules growthTrackingRules) {
+                                     HeightRecordMapper heightRecordMapper,
+                                     WeightRecordMapper weightRecordMapper,
+                                     HeadCircumferenceRecordMapper headCircumferenceRecordMapper,
+                                     HeightRecordRepository heightRecordRepository,
+                                     WeightRecordRepository weightRecordRepository,
+                                     HeadCircumferenceRecordRepository headCircumferenceRecordRepository,
+                                     GrowthTrackingRules growthTrackingRules) {
         this.babyBusinessRules = babyBusinessRules;
         this.heightRecordMapper = heightRecordMapper;
         this.weightRecordMapper = weightRecordMapper;
@@ -98,7 +99,10 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         growthTrackingRules.checkIfBabyHasHeightRecords(babyId);
-        List<HeightRecord> records = heightRecordRepository.findByBabyId(babyId);
+        // Ölçüm tarihine göre eskiden yeniye sıralı: listenin son elemanı her zaman tarihi en geç olan ölçümdür
+        List<HeightRecord> records = heightRecordRepository.findByBabyId(babyId).stream()
+                .sorted(Comparator.comparing(HeightRecord::getHeightDate).thenComparing(HeightRecord::getId))
+                .toList();
         HeightListResponse response = heightRecordMapper.toListResponse(babyId, records);
         return List.of(response);
     }
@@ -108,7 +112,9 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         growthTrackingRules.checkIfBabyHasWeightRecords(babyId);
-        List<WeightRecord> records = weightRecordRepository.findByBabyId(babyId);
+        List<WeightRecord> records = weightRecordRepository.findByBabyId(babyId).stream()
+                .sorted(Comparator.comparing(WeightRecord::getWeightDate).thenComparing(WeightRecord::getId))
+                .toList();
         WeightListResponse response = weightRecordMapper.toListResponse(babyId, records);
         return List.of(response);
     }
@@ -119,7 +125,9 @@ public class GrowthTrackingServiceImpl implements GrowthTrackingService {
         babyBusinessRules.checkOwnershipByBabyId(babyId);
 
         growthTrackingRules.checkIfBabyHasHeadCircumferenceRecords(babyId);
-        List<HeadCircumferenceRecord> records = headCircumferenceRecordRepository.findByBabyId(babyId);
+        List<HeadCircumferenceRecord> records = headCircumferenceRecordRepository.findByBabyId(babyId).stream()
+                .sorted(Comparator.comparing(HeadCircumferenceRecord::getHeadCircumferenceDate).thenComparing(HeadCircumferenceRecord::getId))
+                .toList();
         HeadCircumferenceListResponse response = headCircumferenceRecordMapper.toListResponse(babyId, records);
         return List.of(response);
     }
