@@ -12,7 +12,6 @@ import com.juniorscenter.minikadimlar.service.dtos.requests.auth.ResendVerificat
 import com.juniorscenter.minikadimlar.service.dtos.requests.auth.VerifyEmailRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.AuthResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.auth.RegisterResponse;
-import com.juniorscenter.minikadimlar.service.dtos.responses.auth.ForgotPasswordTokenResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -78,11 +77,6 @@ public class AuthController {
         return ResponseEntity.ok().build();
     }
 
-    @PostMapping("/forgot-password-token")
-    public ResponseEntity<ForgotPasswordTokenResponse> forgotPasswordToken(@Valid @RequestBody ForgotPasswordRequest request){
-        String token = authService.forgotPasswordToken(request);
-        return ResponseEntity.ok(new ForgotPasswordTokenResponse(token));
-    }
 
     @PostMapping("/reset-password")
     public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request){

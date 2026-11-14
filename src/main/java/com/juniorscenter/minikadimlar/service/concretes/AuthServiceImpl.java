@@ -316,12 +316,6 @@ public class AuthServiceImpl implements AuthService {
         });
     }
 
-    @Override
-    public String forgotPasswordToken(ForgotPasswordRequest request) {
-        User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new AuthorizationException(msg("user.email.notfound")));
-        return jwtService.generatePasswordResetToken(user.getEmail());
-    }
 
     @Override
     public void resetPassword(ResetPasswordRequest request) {

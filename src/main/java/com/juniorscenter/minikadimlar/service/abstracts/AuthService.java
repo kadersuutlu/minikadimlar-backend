@@ -17,7 +17,6 @@ public interface AuthService {
     AuthResponse login(LoginRequest request);
     AuthResponse refresh(String refreshToken);
     void forgotPassword(ForgotPasswordRequest request);
-    String forgotPasswordToken(ForgotPasswordRequest request);
     void resetPassword(ResetPasswordRequest request);
     void changePassword(ChangePasswordRequest request);
     void deleteAccount();
