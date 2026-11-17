@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -156,6 +157,24 @@ public class GlobalExceptionHandler {
         ValidationProblemDetails pd = new ValidationProblemDetails();
         pd.setErrors(errors);
         return pd;
+    }
+
+    // Olmayan adres -> 404 (önceden genel handler'a düşüp 500 dönüyordu)
+    @ExceptionHandler({NoResourceFoundException.class})
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public NotFoundProblemDetails handleNoResourceFound(NoResourceFoundException ex) {
+        NotFoundProblemDetails details = new NotFoundProblemDetails();
+        details.setDetail("Endpoint bulunamadı.");
+        return details;
+    }
+
+    // Adres var ama yanlış metot (ör. GET yerine POST) -> 405
+    @ExceptionHandler({HttpRequestMethodNotSupportedException.class})
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    public BusinessProblemDetails handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+        BusinessProblemDetails details = new BusinessProblemDetails();
+        details.setDetail("Bu istek metodu desteklenmiyor.");
+        return details;
     }
 
     @ExceptionHandler({Exception.class})
