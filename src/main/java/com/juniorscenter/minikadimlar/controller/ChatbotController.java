@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.ChatbotSearchResponse;
 
 import java.util.List;
 import java.util.Map;
@@ -26,10 +27,9 @@ public class ChatbotController {
      * mobil bu durumda "Bu konuda içeriğimiz yok, lütfen doktorunuza danışın" gösterebilir.
      */
     @GetMapping("/search")
-    public ResponseEntity<List<KnowledgeSearchResponse>> search(
-            @RequestParam String q,
-            @RequestParam(defaultValue = "3") int limit) {
-        return ResponseEntity.ok(knowledgeBaseService.search(q, limit));
+    public ChatbotSearchResponse search(@RequestParam String q,
+                                        @RequestParam(defaultValue = "3") int limit) {
+        return knowledgeBaseService.search(q, limit);
     }
 
     /** Bilgi tabanına soru-cevap ekler. Sadece ADMIN. */
