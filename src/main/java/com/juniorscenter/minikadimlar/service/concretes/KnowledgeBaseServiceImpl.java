@@ -4,6 +4,7 @@ import com.juniorscenter.minikadimlar.service.abstracts.KnowledgeBaseService;
 import com.juniorscenter.minikadimlar.service.dtos.CreateKnowledgeRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.ChatbotSearchResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.KnowledgeSearchResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.UnansweredQueryResponse;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     private static final Locale TR = Locale.forLanguageTag("tr");
     private static final int MAX_LIMIT = 10;
     private static final int MAX_WORDS = 12;
+    private static final int MAX_LOG_LENGTH = 500;
 
     // Neredeyse her içerikte geçtiği için aramayı bozan kelimeler (bebek, bebeğim, çocuk...)
     private static final List<String> COMMON_PREFIXES = List.of("bebe", "çocu");
@@ -56,27 +58,29 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     public ChatbotSearchResponse search(String query, int limit) {
         List<String> words = words(query);
         boolean emergency = isEmergency(words);
-        String tsQuery = toOrQuery(words);
+        List<String> terms = searchTerms(words);
 
-        if (tsQuery.isEmpty()) {
+        if (terms.isEmpty()) {
             return new ChatbotSearchResponse(emergency, emergency ? EMERGENCY_MESSAGE : null, List.of());
         }
         int safeLimit = Math.max(1, Math.min(limit, MAX_LIMIT));
 
-        // Acil durumda sadece "acil" işaretli içerikler gösterilir, alakasız makale gelmez
+        // Filtre: en az bir kelime başlıkta veya anahtar kelimelerde geçmeli (:A).
+        // Sıralama: tüm metne göre. Böylece sadece metinde geçen tesadüfi kelimeler alakasız makale getirmez.
         String sql = """
                 SELECT id, question, answer, age_range, source, urgent,
                        ts_rank_cd(search_vector, to_tsquery('turkish', :q)) AS score
                 FROM knowledge_base
                 WHERE approved = TRUE
                   AND (:emergency = FALSE OR urgent = TRUE)
-                  AND search_vector @@ to_tsquery('turkish', :q)
+                  AND search_vector @@ to_tsquery('turkish', :qTitle)
                 ORDER BY score DESC, id
                 LIMIT :limit
                 """;
 
         MapSqlParameterSource params = new MapSqlParameterSource()
-                .addValue("q", tsQuery)
+                .addValue("q", String.join(" | ", terms))
+                .addValue("qTitle", terms.stream().map(t -> t + ":A").collect(Collectors.joining(" | ")))
                 .addValue("emergency", emergency)
                 .addValue("limit", safeLimit);
 
@@ -90,6 +94,9 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 rs.getDouble("score")
         ));
 
+        if (results.isEmpty() && !emergency) {
+            logUnanswered(query);
+        }
         return new ChatbotSearchResponse(emergency, emergency ? EMERGENCY_MESSAGE : null, results);
     }
 
@@ -113,6 +120,34 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
         return jdbc.queryForObject(sql, params, Long.class);
     }
 
+    @Override
+    public List<UnansweredQueryResponse> listUnanswered(int days) {
+        int safeDays = Math.max(1, Math.min(days, 365));
+        String sql = """
+                SELECT query_text, COUNT(*) AS cnt, MAX(created_at) AS last_asked
+                FROM chatbot_unanswered_queries
+                WHERE created_at >= now() - make_interval(days => :days)
+                GROUP BY query_text
+                ORDER BY cnt DESC, last_asked DESC
+                LIMIT 200
+                """;
+        return jdbc.query(sql, new MapSqlParameterSource("days", safeDays), (rs, i) -> new UnansweredQueryResponse(
+                rs.getString("query_text"),
+                rs.getLong("cnt"),
+                rs.getTimestamp("last_asked").toLocalDateTime()
+        ));
+    }
+
+    // Sadece soru metni kaydedilir, kullanıcı bilgisi tutulmaz
+    private void logUnanswered(String query) {
+        String text = query.trim().toLowerCase(TR);
+        if (text.length() > MAX_LOG_LENGTH) {
+            text = text.substring(0, MAX_LOG_LENGTH);
+        }
+        jdbc.update("INSERT INTO chatbot_unanswered_queries (query_text) VALUES (:text)",
+                new MapSqlParameterSource("text", text));
+    }
+
     // Soruyu küçük harfe çevirip kelimelere ayırır: "Bebeğim neden ağlıyor?" -> [bebeğim, neden, ağlıyor]
     private List<String> words(String query) {
         if (query == null || query.isBlank()) {
@@ -128,14 +163,14 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 EMERGENCY_WORDS.contains(w) || EMERGENCY_PREFIXES.stream().anyMatch(w::startsWith));
     }
 
-    // [bebeğim, neden, ağlıyor] -> "ağlıyor"
-    private String toOrQuery(List<String> words) {
+    // [bebeğim, neden, ağlıyor] -> [ağlıyor]
+    private List<String> searchTerms(List<String> words) {
         return words.stream()
                 .filter(w -> w.length() >= 2)
                 .filter(w -> COMMON_PREFIXES.stream().noneMatch(w::startsWith))
                 .filter(w -> !STOP_WORDS.contains(w))
                 .distinct()
                 .limit(MAX_WORDS)
-                .collect(Collectors.joining(" | "));
+                .toList();
     }
 }
