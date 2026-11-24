@@ -1,8 +1,11 @@
 package com.juniorscenter.minikadimlar.controller;
 
+import com.juniorscenter.minikadimlar.service.abstracts.ChatbotFeedbackService;
 import com.juniorscenter.minikadimlar.service.abstracts.KnowledgeBaseService;
+import com.juniorscenter.minikadimlar.service.dtos.ChatbotFeedbackRequest;
 import com.juniorscenter.minikadimlar.service.dtos.CreateKnowledgeRequest;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.ChatbotSearchResponse;
+import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.FeedbackSummaryResponse;
 import com.juniorscenter.minikadimlar.service.dtos.responses.chatbot.UnansweredQueryResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,9 +25,11 @@ import java.util.Map;
 public class ChatbotController {
 
     private final KnowledgeBaseService knowledgeBaseService;
+    private final ChatbotFeedbackService feedbackService;
 
-    public ChatbotController(KnowledgeBaseService knowledgeBaseService) {
+    public ChatbotController(KnowledgeBaseService knowledgeBaseService, ChatbotFeedbackService feedbackService) {
         this.knowledgeBaseService = knowledgeBaseService;
+        this.feedbackService = feedbackService;
     }
 
     // Kullanıcı sorusuna en uygun onaylı içerikler + acil durum uyarısı
@@ -32,6 +37,14 @@ public class ChatbotController {
     public ChatbotSearchResponse search(@RequestParam String q,
                                         @RequestParam(defaultValue = "3") int limit) {
         return knowledgeBaseService.search(q, limit);
+    }
+
+    // Kullanıcı: "Bu cevap faydalı mı?" geri bildirimi. Makale yoksa 404
+    @PostMapping("/feedback")
+    public ResponseEntity<Void> feedback(@Valid @RequestBody ChatbotFeedbackRequest request) {
+        return feedbackService.save(request)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
     // Admin: bilgi tabanına yeni soru-cevap ekler
@@ -45,5 +58,11 @@ public class ChatbotController {
     @GetMapping("/unanswered")
     public List<UnansweredQueryResponse> unanswered(@RequestParam(defaultValue = "30") int days) {
         return knowledgeBaseService.listUnanswered(days);
+    }
+
+    // Admin: makale bazında faydalı / faydalı değil sayıları
+    @GetMapping("/feedback/summary")
+    public List<FeedbackSummaryResponse> feedbackSummary() {
+        return feedbackService.summary();
     }
 }
