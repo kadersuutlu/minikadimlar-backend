@@ -94,6 +94,11 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 rs.getDouble("score")
         ));
 
+        // Zayıf eşleşmeleri ele: en iyi sonucun puanının %30'undan düşük olanlar gösterilmez
+        if (!results.isEmpty()) {
+            double topScore = results.get(0).score();
+            results = results.stream().filter(r -> r.score() >= topScore * 0.3).toList();
+        }
         if (results.isEmpty() && !emergency) {
             logUnanswered(query);
         }
