@@ -67,7 +67,8 @@ public class BaseSecurityService {
                     // İçerik ekleme ve silme sadece ADMIN rolüne açık
                     req.requestMatchers(HttpMethod.POST, "/api/content", "/api/content/**").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.DELETE, "/api/content/**").hasRole("ADMIN");
-                    // Chatbot: bilgi ekleme, cevapsız soru listesi ve geri bildirim özeti sadece ADMIN
+                    // Chatbot: içerik yönetimi, cevapsız sorular ve geri bildirim özeti sadece ADMIN
+                    req.requestMatchers("/api/chatbot/admin/**").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.POST, "/api/chatbot/knowledge").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.GET, "/api/chatbot/unanswered").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.GET, "/api/chatbot/feedback/summary").hasRole("ADMIN");
