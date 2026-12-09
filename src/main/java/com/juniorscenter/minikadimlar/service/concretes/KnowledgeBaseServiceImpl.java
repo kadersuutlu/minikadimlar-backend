@@ -23,6 +23,18 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     private static final int MAX_WORDS = 12;
     private static final int MAX_LOG_LENGTH = 500;
 
+    public static final String STATUS_OK = "OK";
+    public static final String STATUS_EMERGENCY = "EMERGENCY";
+    public static final String STATUS_OUT_OF_SCOPE = "OUT_OF_SCOPE";
+    public static final String STATUS_NO_RESULT = "NO_RESULT";
+
+    private static final String EMERGENCY_MESSAGE =
+            "Acil bir durum olduğunu düşünüyorsan beklemeden 112'yi ara ya da en yakın sağlık kuruluşuna başvur.";
+    private static final String OUT_OF_SCOPE_MESSAGE =
+            "Sağlık ve beslenme konularında bilgi veremiyorum. Bu konudaki soruların için aile hekimine ya da çocuk doktoruna danışabilirsin.";
+    private static final String NO_RESULT_MESSAGE =
+            "Bu konuda henüz bir bilgim yok. Sorunu not aldım, içeriklerimizi geliştirirken dikkate alacağız.";
+
     // Neredeyse her içerikte geçtiği için aramayı bozan kelimeler (bebek, bebeğim, çocuk...)
     private static final List<String> COMMON_PREFIXES = List.of("bebe", "çocu");
 
@@ -37,16 +49,38 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
             "normal", "doğru", "iyi", "kadar", "her", "nedir", "etmek"
     );
 
-    // Acil durum belirtileri: kelimenin başı eşleşirse (ateşi, ateşlendi, nefesi...)
+    // Acil durum: kelimenin başı eşleşirse (ateşi, ateşlendi, nefesi...)
     private static final List<String> EMERGENCY_PREFIXES = List.of(
             "ateş", "nefes", "solunum", "havale", "nöbet", "kasıl", "bayıl", "bilinc", "bilinç",
             "morar", "zehir", "yuttu", "çarptı", "kanıyor", "kanama", "yanık", "yandı", "kusuyor", "kustu"
     );
-    // Acil durum belirtileri: tam kelime eşleşmesi ("boğulur" BLW sorusu olduğu için listede değil)
+    // Acil durum: tam kelime ("boğulur" BLW sorusu olduğu için listede değil)
     private static final Set<String> EMERGENCY_WORDS = Set.of("düştü", "boğuluyor", "kan");
 
-    private static final String EMERGENCY_MESSAGE =
-            "Yazdığın belirtiler acil olabilir. Lütfen beklemeden bir çocuk doktoruna başvur ya da 112'yi ara.";
+    // Kapsam dışı (sağlık ve beslenme): kelimenin başı eşleşirse
+    private static final List<String> OUT_OF_SCOPE_PREFIXES = List.of(
+            // sağlık, hastalık, tedavi
+            "hasta", "hastal", "öksür", "nezle", "grip", "ishal", "kabız", "pişik", "döküntü", "kızarık",
+            "ilaç", "şurup", "antibiyot", "vitamin", "takviye", "doz", "doktor", "hekim", "tedavi", "teşhis",
+            "belirti", "ağrı", "sancı", "kolik", "alerji", "sarılık", "enfeksiyon", "mikrop", "virüs", "iltihap",
+            "akıntı", "bağışıklık", "reflü", "kusm", "kusar", "hıçkır", "tıkan", "sümük", "diş",
+            // beslenme
+            "beslen", "emzir", "mama", "gıda", "yemek", "iştah", "püre", "kilo",
+            // gelişim değerlendirmesi
+            "gelişim", "geriden", "gecikm"
+    );
+    // Kapsam dışı: tam kelime ("aşırı" yanlışlıkla eşleşmesin diye aşı ayrı)
+    private static final Set<String> OUT_OF_SCOPE_WORDS = Set.of(
+            "aşı", "aşısı", "aşılar", "aşıları", "aşıdan", "aşılama", "aşılandı",
+            "süt", "sütü", "sütüm", "sütle", "yemiyor", "yedirmeli", "gaz", "gazı", "gazını"
+    );
+
+    // Uygulama kullanımı soruları ("beslenme kaydı nasıl eklenir?") kapsam dışı sayılmaz
+    private static final List<String> APP_GUIDANCE_PREFIXES = List.of(
+            "ekle", "kayıt", "kayd", "kaydet", "sil", "düzenle", "güncelle", "uygulama", "ekran", "buton",
+            "menü", "nereden", "nerede", "takip", "bildirim", "hesab", "hesap", "şifre", "profil", "giriş",
+            "grafik", "geçmiş"
+    );
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -57,22 +91,28 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     @Override
     public ChatbotSearchResponse search(String query, int limit) {
         List<String> words = words(query);
-        boolean emergency = isEmergency(words);
-        List<String> terms = searchTerms(words);
 
+        // 1) Acil durum: arama yapılmaz, sadece 112 / doktor yönlendirmesi. Soru kaydedilmez.
+        if (isEmergency(words)) {
+            return new ChatbotSearchResponse(STATUS_EMERGENCY, EMERGENCY_MESSAGE, List.of());
+        }
+        // 2) Sağlık ve beslenme: arama yapılmaz, standart yönlendirme. Soru kaydedilmez (sağlık verisi).
+        if (isOutOfScope(words)) {
+            return new ChatbotSearchResponse(STATUS_OUT_OF_SCOPE, OUT_OF_SCOPE_MESSAGE, List.of());
+        }
+
+        List<String> terms = searchTerms(words);
         if (terms.isEmpty()) {
-            return new ChatbotSearchResponse(emergency, emergency ? EMERGENCY_MESSAGE : null, List.of());
+            return new ChatbotSearchResponse(STATUS_NO_RESULT, NO_RESULT_MESSAGE, List.of());
         }
         int safeLimit = Math.max(1, Math.min(limit, MAX_LIMIT));
 
-        // Filtre: en az bir kelime başlıkta veya anahtar kelimelerde geçmeli (:A).
-        // Sıralama: tüm metne göre. Böylece sadece metinde geçen tesadüfi kelimeler alakasız makale getirmez.
+        // Filtre: en az bir kelime başlıkta veya anahtar kelimelerde geçmeli (:A). Sıralama: tüm metne göre.
         String sql = """
                 SELECT id, question, answer, age_range, source, urgent,
                        ts_rank_cd(search_vector, to_tsquery('turkish', :q)) AS score
                 FROM knowledge_base
                 WHERE approved = TRUE
-                  AND (:emergency = FALSE OR urgent = TRUE)
                   AND search_vector @@ to_tsquery('turkish', :qTitle)
                 ORDER BY score DESC, id
                 LIMIT :limit
@@ -81,7 +121,6 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("q", String.join(" | ", terms))
                 .addValue("qTitle", terms.stream().map(t -> t + ":A").collect(Collectors.joining(" | ")))
-                .addValue("emergency", emergency)
                 .addValue("limit", safeLimit);
 
         List<KnowledgeSearchResponse> results = jdbc.query(sql, params, (rs, i) -> new KnowledgeSearchResponse(
@@ -99,10 +138,12 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
             double topScore = results.get(0).score();
             results = results.stream().filter(r -> r.score() >= topScore * 0.3).toList();
         }
-        if (results.isEmpty() && !emergency) {
+
+        if (results.isEmpty()) {
             logUnanswered(query);
+            return new ChatbotSearchResponse(STATUS_NO_RESULT, NO_RESULT_MESSAGE, List.of());
         }
-        return new ChatbotSearchResponse(emergency, emergency ? EMERGENCY_MESSAGE : null, results);
+        return new ChatbotSearchResponse(STATUS_OK, null, results);
     }
 
     @Override
@@ -153,7 +194,7 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
                 new MapSqlParameterSource("text", text));
     }
 
-    // Soruyu küçük harfe çevirip kelimelere ayırır: "Bebeğim neden ağlıyor?" -> [bebeğim, neden, ağlıyor]
+    // "Bebeğim neden ağlıyor?" -> [bebeğim, neden, ağlıyor]
     private List<String> words(String query) {
         if (query == null || query.isBlank()) {
             return List.of();
@@ -166,6 +207,15 @@ public class KnowledgeBaseServiceImpl implements KnowledgeBaseService {
     private boolean isEmergency(List<String> words) {
         return words.stream().anyMatch(w ->
                 EMERGENCY_WORDS.contains(w) || EMERGENCY_PREFIXES.stream().anyMatch(w::startsWith));
+    }
+
+    private boolean isOutOfScope(List<String> words) {
+        boolean appGuidance = words.stream().anyMatch(w -> APP_GUIDANCE_PREFIXES.stream().anyMatch(w::startsWith));
+        if (appGuidance) {
+            return false;
+        }
+        return words.stream().anyMatch(w ->
+                OUT_OF_SCOPE_WORDS.contains(w) || OUT_OF_SCOPE_PREFIXES.stream().anyMatch(w::startsWith));
     }
 
     // [bebeğim, neden, ağlıyor] -> [ağlıyor]
