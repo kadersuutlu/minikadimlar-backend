@@ -10,13 +10,47 @@
 
 ---
 
+## 0) Hızlı Başlangıç (Lokal Test)
+
+> Bu bölüm sadece **lokal geliştirme** içindir. Canlı (prod) sunucu bilgileri, şifreler ve gizli anahtarlar bu dosyaya yazılmaz.
+
+### 0.1 Lokal test hesabı
+| Alan | Değer |
+| --- | --- |
+| E-posta | `beyzatest2@test.com` |
+| Şifre | `Test1234` |
+| Lokal bebek id | `6` |
+
+### 0.2 Swagger ile giriş (token alma)
+1. Uygulamayı IntelliJ'den çalıştır (Environment variables dolu olmalı).
+2. Tarayıcıda aç: http://localhost:8080/swagger-ui/index.html
+3. `POST /api/auth/login` → **Try it out** → body:
+```json
+{ "email": "beyzatest2@test.com", "password": "Test1234" }
+```
+4. **Execute** → cevaptaki `accessToken` değerini kopyala (baştaki `eyJ...` dahil, eksik harf bırakma).
+5. Sağ üstteki **Authorize** butonuna yapıştır → **Authorize**.
+6. Token 1 saat geçerlidir; 401 alırsan 3–5. adımları tekrarla.
+
+### 0.3 Terminalden token alma (alternatif)
+```bash
+curl -s -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"email":"beyzatest2@test.com","password":"Test1234"}'
+```
+
+### 0.4 Lokal veritabanı
+```bash
+/Library/PostgreSQL/18/bin/psql "postgresql://postgres:<lokal-db-şifren>@localhost:5432/postgres"
+```
+
+---
+
 ## 1) Auth
 Base: /api/auth
 
 ### 1.1 Register
 - URL: POST /api/auth/register
-- E-posta doğrulama bir ayarla açılıp kapanır: `app.email-verification.enabled` (ortam değişkeni: `APP_EMAIL_VERIFICATION_ENABLED`). **Varsayılan: kapalı.**
-  - **Kapalıyken** davranış eskisiyle birebir aynıdır: kullanıcı oluşturulur ve cevapta token'lar döner. Mobil doğrulama ekranı hazır olana kadar bu modda kalınmalıdır.
+- E-posta doğrulama bir ayarla açılıp kapanır: `app.email-verification.enabled` (ortam değişkeni: `APP_EMAIL_VERIFICATION_ENABLED`). Kod içindeki varsayılan: kapalı. **Canlıda (prod) Aralık 2026'dan itibaren açıktır.**
+  - **Kapalıyken** kullanıcı oluşturulur ve cevapta token'lar döner (lokalde varsayılan davranış).
   - **Açıkken** kayıt token döndürmez; kullanıcıya 6 haneli kod gönderilir ve token almak için 1.1.1 ile kod doğrulanır. Aynı e-posta ile doğrulanmamış bir kayıt varsa yeni bilgilerle güncellenir. Sunucuda mail ayarları (`MAIL_USERNAME`, `MAIL_PASSWORD`) tanımlı olmalıdır.
 - Request
 ```json
@@ -991,6 +1025,69 @@ Base: /api
 
 ---
 
+## 16) Chatbot (Bilgi Tabanı – A Sürümü)
+Base: /api/chatbot
+
+> Yapay zeka kullanılmaz; cevaplar onaylı bilgi tabanından gelir. Sağlık ve beslenme soruları kapsam dışıdır.
+> Henüz son kullanıcıya açık değildir (`feature/chatbot` dalı).
+
+### 16.1 Soru Sor (Arama)
+- URL: GET /api/chatbot/search?q=<soru>&limit=3
+- Auth gerekir
+- Response 200 OK (ChatbotSearchResponse)
+```json
+{
+  "status": "OK",
+  "message": null,
+  "results": [
+    { "id": 1, "question": "Kucağa Almak Güven Verir", "answer": "...", "ageRange": null, "source": "Minik Adımlar içerik", "urgent": false, "score": 1.0 }
+  ]
+}
+```
+- status değerleri (mobil ekranı buna göre gösterir)
+  - OK: uygun içerik bulundu, `results` dolu
+  - EMERGENCY: acil durum kelimesi (ateş, nefes, havale, düşme...) → sadece `message` (112 / sağlık kuruluşu) gösterilir
+  - OUT_OF_SCOPE: sağlık veya beslenme sorusu → sadece `message` (doktora danış) gösterilir
+  - NO_RESULT: kapsam içinde ama içerik yok → `message` gösterilir; soru içerik ekibi için kaydedilir
+- Not: Uygulama kullanımı soruları ("beslenme kaydı nasıl eklenir") kapsam dışı sayılmaz.
+- Not: EMERGENCY ve OUT_OF_SCOPE soruları kaydedilmez (sağlık verisi tutulmaz).
+
+### 16.2 Geri Bildirim ("Bu cevap faydalı mı?")
+- URL: POST /api/chatbot/feedback
+- Auth gerekir
+- Request
+```json
+{ "knowledgeId": 1, "helpful": true }
+```
+- Response 204 No Content (içerik yoksa 404)
+
+### 16.3 Bilgi Ekle (ADMIN)
+- URL: POST /api/chatbot/knowledge
+- Request
+```json
+{ "question": "Soru başlığı", "answer": "Cevap metni", "keywords": "kelime çeşitleri", "ageRange": null, "source": "Kaynak", "urgent": false, "approved": false }
+```
+- Response 201 Created
+```json
+{ "id": 25 }
+```
+
+### 16.4 Cevapsız Sorular (ADMIN)
+- URL: GET /api/chatbot/unanswered?days=30
+- Response 200 OK
+```json
+[ { "query": "bebek arabası önerir misin", "count": 3, "lastAskedAt": "2026-12-09T23:20:00" } ]
+```
+
+### 16.5 Geri Bildirim Özeti (ADMIN)
+- URL: GET /api/chatbot/feedback/summary
+- Response 200 OK
+```json
+[ { "knowledgeId": 1, "question": "Kucağa Almak Güven Verir", "helpfulCount": 4, "notHelpfulCount": 1 } ]
+```
+
+---
+
 ## Notlar
 - Body’de ISO‑8601 Instant kullanın (örn. 2025-12-14T09:30:00Z)
 - Multipart isteklerde request JSON string, photo binary dosyadır
@@ -999,7 +1096,7 @@ Base: /api
 
 ---
 
-## Hata Yanıt Formatı 
+## Hata Yanıt Formatı
 
 > Hata durumlarında backend `ProblemDetails` tabanlı bir JSON döner.
 > Tüm hata yanıtlarında ortak alanlar:
